@@ -8,6 +8,7 @@ import 'package:gal/gal.dart';
 import 'package:photo_view/photo_view.dart';
 import 'package:symface/connected_overlay_lines.dart';
 import 'package:symface/overlay_line.dart';
+import 'package:symface/widgets/utils.dart';
 
 class OverlaidImage extends StatefulWidget {
   final String img;
@@ -62,14 +63,7 @@ class OverlaidImageState extends State<OverlaidImage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        toolbarTextStyle: Theme.of(context).textTheme.bodyMedium,
-        titleTextStyle: Theme.of(context).textTheme.titleLarge,
-        title: const Text("SymFace"),
-        centerTitle: true,
-        elevation: 0,
-        backgroundColor: Theme.of(context).colorScheme.secondary,
-      ),
+      appBar: getDefaultAppBar(ctx: context, title: "Editor"),
       body: Column(
         children: [
           Expanded(
@@ -104,14 +98,13 @@ class OverlaidImageState extends State<OverlaidImage> {
               children: [
                 IconButton(
                   icon: const Icon(Icons.rotate_90_degrees_ccw_sharp),
-                  color: Theme.of(context).colorScheme.primary,
                   onPressed: rotateImage,
                 ),
                 IconButton(
                   icon: const Icon(FontAwesomeIcons.snowflake),
                   color: freezeImage
-                      ? Colors.white
-                      : Theme.of(context).colorScheme.primary,
+                      ? Theme.of(context).colorScheme.primary
+                      : Colors.white,
                   onPressed: () {
                     setState(() {
                       freezeImage = !freezeImage;
@@ -120,12 +113,10 @@ class OverlaidImageState extends State<OverlaidImage> {
                 ),
                 IconButton(
                   icon: const Icon(FontAwesomeIcons.download),
-                  color: Theme.of(context).colorScheme.primary,
                   onPressed: saveImage,
                 ),
                 IconButton(
                   icon: const Icon(FontAwesomeIcons.rightFromBracket),
-                  color: Theme.of(context).colorScheme.primary,
                   onPressed: () {
                     setState(() {
                       Navigator.of(context).pop();

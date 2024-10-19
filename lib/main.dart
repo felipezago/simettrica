@@ -1,42 +1,68 @@
 import 'dart:convert';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:provider/provider.dart';
 import 'package:symface/overlaid_image.dart';
+import 'package:symface/pages/login.dart';
+import 'package:symface/pages/profile.dart';
+import 'package:symface/provider/user_provider.dart';
+import 'firebase_options.dart';
 
-void main() {
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
+
   runApp(const SymFace());
 }
 
 class SymFace extends StatelessWidget {
   const SymFace({super.key});
 
+  static final GlobalKey<NavigatorState> navigatorKey =
+      GlobalKey<NavigatorState>();
+
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
+      title: "SymFace",
+      navigatorKey: navigatorKey,
       home: Scaffold(
-        appBar: AppBar(
-          toolbarTextStyle: Theme.of(context).textTheme.bodyMedium,
-          titleTextStyle: Theme.of(context).textTheme.titleLarge,
-          title: const Text("SymFace"),
-          centerTitle: true,
-          elevation: 0,
-          backgroundColor: Color(0xFFA5C4D4),
+        body: MultiProvider(
+          providers: [
+            ChangeNotifierProvider(
+              create: (_) => UserProvider(),
+            )
+          ],
+          child: StreamBuilder(
+            stream: FirebaseAuth.instance.authStateChanges(),
+            builder: (ctx, snapshot) {
+              if (snapshot.connectionState == ConnectionState.active) {
+                if (snapshot.hasData) {
+                  return const ProfilePage();
+                } else if (snapshot.hasError) {
+                  return Center(
+                    child: Text(snapshot.error.toString()),
+                  );
+                }
+              }
+
+              if (snapshot.connectionState == ConnectionState.waiting) {
+                return const Center(child: CircularProgressIndicator());
+              }
+
+              return const LoginPage();
+            },
+          ),
         ),
-        body: const SelectImage(),
       ),
-      theme: ThemeData(
-        primaryColor: const Color(0xFF2C3E50),
-        colorScheme: ColorScheme.fromSwatch().copyWith(
-          primary: const Color(0xFF2C3E50),
-          secondary: const Color(0xFFA5C4D4),
-        ),
-        scaffoldBackgroundColor: const Color(0xFF2C3E50),
-        textTheme: const TextTheme(
-          bodyLarge: TextStyle(color: Colors.black),
-          titleLarge: TextStyle(color: Color(0xFF2C3E50)),
-        ),
-      ),
+      theme: ThemeData.dark(useMaterial3: true),
+      darkTheme: ThemeData.dark(useMaterial3: true),
     );
   }
 }
@@ -118,10 +144,11 @@ class _SelectImageState extends State<SelectImage> {
     return Center(
       child: ElevatedButton.icon(
         style: ButtonStyle(
-            backgroundColor: MaterialStatePropertyAll(
-                Theme.of(context).colorScheme.secondary),
-            foregroundColor: MaterialStatePropertyAll(
-                Theme.of(context).colorScheme.primary)),
+          backgroundColor:
+              WidgetStatePropertyAll(Theme.of(context).colorScheme.secondary),
+          foregroundColor:
+              WidgetStatePropertyAll(Theme.of(context).colorScheme.primary),
+        ),
         icon: const Icon(Icons.camera_alt),
         label: Text(
           "Selecione uma Foto",
