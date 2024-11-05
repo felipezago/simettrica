@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:symface/pages/login.dart';
-import 'package:symface/resources/auth_methods.dart';
+import 'package:symface/pages/login.page.dart';
+import 'package:symface/services/auth_service.dart';
 import 'package:symface/widgets/text_input_field.dart';
 import 'package:symface/widgets/utils.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class SignupPage extends StatefulWidget {
   const SignupPage({super.key});
@@ -15,6 +16,8 @@ class _SignupPageState extends State<SignupPage> {
   final TextEditingController _nameController = TextEditingController();
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
+  final TextEditingController _passwordConfirmationController =
+      TextEditingController();
 
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
 
@@ -23,6 +26,7 @@ class _SignupPageState extends State<SignupPage> {
     _nameController.dispose();
     _emailController.dispose();
     _passwordController.dispose();
+    _passwordConfirmationController.dispose();
     super.dispose();
   }
 
@@ -30,7 +34,9 @@ class _SignupPageState extends State<SignupPage> {
     if (formKey.currentState == null) return null;
     if (!formKey.currentState!.validate()) return null;
 
-    String? response = await AuthMethods().registerUser(
+    AppLocalizations? localization = AppLocalizations.of(context);
+
+    String? response = await AuthService().registerUser(
       email: _emailController.text,
       name: _nameController.text,
       password: _passwordController.text,
@@ -43,7 +49,7 @@ class _SignupPageState extends State<SignupPage> {
         barrierDismissible: false,
         builder: (BuildContext context) {
           return AlertDialog(
-            title: const Text('Erro'),
+            title: Text(localization!.error),
             content: SingleChildScrollView(
               child: ListBody(
                 children: <Widget>[
@@ -71,12 +77,28 @@ class _SignupPageState extends State<SignupPage> {
     );
   }
 
+  String? validatePasswordConfirmation(String? value) {
+    AppLocalizations? localization = AppLocalizations.of(context);
+
+    if (value == null || value.isEmpty) {
+      return localization!.requiredField;
+    }
+
+    if (value != _passwordController.text) {
+      return localization!.passwordDontMatch;
+    }
+
+    return null;
+  }
+
   @override
   Widget build(BuildContext context) {
+    AppLocalizations? localization = AppLocalizations.of(context);
+
     return Scaffold(
       appBar: getDefaultAppBar(
         ctx: context,
-        title: "Cadastro",
+        title: localization!.registration,
       ),
       body: SafeArea(
         child: Container(
@@ -98,7 +120,7 @@ class _SignupPageState extends State<SignupPage> {
                       margin: const EdgeInsets.only(top: 10),
                       child: DefaultTextFormField(
                         controller: _nameController,
-                        label: "Nome",
+                        label: localization.name,
                         required: true,
                       ),
                     ),
@@ -106,7 +128,7 @@ class _SignupPageState extends State<SignupPage> {
                       margin: const EdgeInsets.only(top: 10),
                       child: DefaultTextFormField(
                         controller: _emailController,
-                        label: "Email",
+                        label: localization.email,
                         required: true,
                       ),
                     ),
@@ -114,8 +136,17 @@ class _SignupPageState extends State<SignupPage> {
                       margin: const EdgeInsets.only(top: 10),
                       child: DefaultTextFormField(
                         controller: _passwordController,
-                        label: "Senha",
+                        label: localization.password,
                         required: true,
+                        isPassword: true,
+                      ),
+                    ),
+                    Container(
+                      margin: const EdgeInsets.only(top: 10),
+                      child: DefaultTextFormField(
+                        controller: _passwordConfirmationController,
+                        label: localization.confirmPassword,
+                        validator: validatePasswordConfirmation,
                         isPassword: true,
                       ),
                     ),
@@ -125,7 +156,7 @@ class _SignupPageState extends State<SignupPage> {
               const SizedBox(height: 24),
               ElevatedButton(
                 onPressed: registerUser,
-                child: const Text("Registrar"),
+                child: Text(localization.register("")),
               ),
             ],
           ),

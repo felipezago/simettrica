@@ -1,0 +1,154 @@
+import 'package:flutter/material.dart';
+
+import 'package:iconsax/iconsax.dart';
+import 'package:provider/provider.dart';
+import 'package:symface/pages/customer_form.page.dart';
+import 'package:symface/provider/customer_provider.dart';
+import 'package:symface/widgets/slide_route.dart';
+import 'package:symface/widgets/utils.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+
+class CustomersList extends StatefulWidget {
+  const CustomersList({super.key});
+
+  @override
+  State<CustomersList> createState() => _CustomersListState();
+}
+
+class _CustomersListState extends State<CustomersList> {
+  TextEditingController searchQuery = TextEditingController();
+
+  late final CustomerProvider customerProvider;
+
+  @override
+  void initState() {
+    super.initState();
+
+    customerProvider = Provider.of<CustomerProvider>(context, listen: false);
+    customerProvider.loadCustomers();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    AppLocalizations? localization = AppLocalizations.of(context);
+
+    return Scaffold(
+      appBar: getDefaultAppBar(
+        ctx: context,
+        title: localization!.customers,
+      ),
+      body: SafeArea(
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          margin: const EdgeInsets.only(top: 20),
+          child: Column(
+            children: [
+              TextFormField(
+                controller: searchQuery,
+                onChanged: customerProvider.searchCustomers,
+                decoration: InputDecoration(
+                  hintText: localization.search,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(20),
+                    borderSide: const BorderSide(
+                      color: Colors.white,
+                    ),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(20),
+                    borderSide: const BorderSide(
+                      color: Colors.deepPurple,
+                    ),
+                  ),
+                  prefixIcon: const Icon(Icons.search),
+                  suffixIcon: IconButton(
+                    icon: const Icon(Icons.clear),
+                    onPressed: () {
+                      searchQuery.text = '';
+                      customerProvider.searchCustomers(searchQuery.text);
+                    },
+                  ),
+                ),
+              ),
+              Expanded(
+                child: RefreshIndicator(
+                  onRefresh: customerProvider.loadCustomers,
+                  child: Consumer<CustomerProvider>(
+                    builder: (context, provider, child) {
+                      switch (provider.state) {
+                        case LoadingState.loading:
+                          return const Center(
+                              child: CircularProgressIndicator());
+
+                        case LoadingState.loaded:
+                          if (provider.filteredCustomers == null ||
+                              provider.filteredCustomers!.isEmpty) {
+                            return const Center(
+                                child: Text("Nenhum cliente encontrado..."));
+                          } else {
+                            return ListView.builder(
+                              itemCount: provider.filteredCustomers!.length,
+                              itemBuilder: (context, index) {
+                                final customer =
+                                    provider.filteredCustomers![index];
+                                return GestureDetector(
+                                  onTap: () async {
+                                    final formData =
+                                        await Navigator.of(context).push(
+                                      SlideRightRoute(
+                                        page: CustomerFormPage(
+                                          customer: customer,
+                                        ),
+                                      ),
+                                    );
+                                    if (formData != null &&
+                                        formData['needsUpdate']) {
+                                      customerProvider.loadCustomers();
+                                    }
+                                  },
+                                  child: ListTile(
+                                    leading: CircleAvatar(
+                                      child: Text(customer.name[0]),
+                                    ),
+                                    title: Text(customer.name),
+                                    subtitle: Text(customer.phone),
+                                    trailing:
+                                        const Icon(Icons.arrow_forward_ios),
+                                  ),
+                                );
+                              },
+                            );
+                          }
+
+                        case LoadingState.error:
+                          return const Center(
+                            child: Text(
+                                "Erro ao carregar os clientes. Tente novamente mais tarde."),
+                          );
+
+                        case LoadingState.initial:
+                        default:
+                          return const SizedBox.shrink();
+                      }
+                    },
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: () async {
+          final formData = await Navigator.of(context).push(
+            MaterialPageRoute(builder: (ctx) => const CustomerFormPage()),
+          );
+          if (formData != null && formData['needsUpdate']) {
+            customerProvider.loadCustomers();
+          }
+        },
+        child: const Icon(Iconsax.add),
+      ),
+    );
+  }
+}

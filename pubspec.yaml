@@ -9,6 +9,8 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  flutter_localizations:
+    sdk: flutter
   image_picker: ^1.1.2
   photo_view: ^0.15.0
   font_awesome_flutter: ^10.7.0
@@ -17,13 +19,20 @@ dependencies:
   firebase_auth: ^5.2.0
   cloud_firestore: ^5.4.0
   provider: ^6.1.2
+  intl: any
+  iconsax: ^0.0.8
+  skeleton_text: ^3.0.1
+  badges: ^3.1.2
+  extended_masked_text: ^3.0.1
+  dropdown_search: ^6.0.1
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  flutter_lints: ^3.0.0
+  flutter_lints: ^5.0.0
 
 flutter:
   assets:
     - assets/
   uses-material-design: true
+  generate: true

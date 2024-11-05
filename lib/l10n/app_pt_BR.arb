@@ -1,0 +1,189 @@
+{
+    "@@locale": "pt_BR",
+    "home": "Tela Principal",
+    "@home": {
+        "description": "Tela principal"
+    },
+    "profile": "Perfil",
+    "@profile": {
+        "description": "Perfil"
+    },
+    "settings": "Configurações",
+    "@settings": {
+        "description": "Configurações"
+    },
+    "logout": "Sair",
+    "@logout": {
+        "description": "Se desconectar do app"
+    },
+    "password": "Senha",
+    "@password": {
+        "description": "Senha"
+    },
+    "confirmPassword": "Confirme sua Senha",
+    "@confirmPassword": {
+        "description": "Confirmação da senha"
+    },
+    "name": "Nome",
+    "@name": {
+        "description": "Nome"
+    },
+    "phone": "Telefone",
+    "@phone": {
+        "description": "Telefone"
+    },
+    "register": "{verb, select, pronominal{Registre-se} other{Registrar}}",
+    "@register": {
+        "description": "Botão para se registrar",
+        "placeholders": {
+            "verb": {
+                "type": "String"
+            }
+        }
+    },
+    "registration": "Cadastro",
+    "@registration": {
+        "description": "Cadastro"
+    },
+    "login": "Entrar",
+    "@login": {
+        "description": "Botão para login"
+    },
+    "doesntHaveAcc": "Não tem uma conta?",
+    "@doesntHaveAcc": {
+        "description": "Mensagem na tela de login para se registrar"
+    },
+    "loginTitle": "Login",
+    "@loginTitle": {
+        "description": "Titulo do Login"
+    },
+    "email": "Email",
+    "@email": {
+        "description": "Email"
+    },
+    "requiredField": "Campo Obrigatório!",
+    "@requiredField": {
+        "description": "Mensagem de campo obrigatório"
+    },
+    "passwordDontMatch": "As senhas não são iguais.",
+    "@passwordDontMatch": {
+        "description": "Mensagem de erro onde as senhas não sao iguais no cadastro"
+    },
+    "emailInUse": "Já existe um usuário cadastrado com o mesmo email.",
+    "@emailInUse": {
+        "description": "Mensagem de erro onde já existe um usuario cadastrado com o mesmo email"
+    },
+    "invalidEmail": "Email inválido.",
+    "@invalidEmail": {
+        "description": "Mensagem de erro onde o email é inválido"
+    },
+    "operationNotAllowed": "Operação não permitida.",
+    "@operationNotAllowed": {
+        "description": "Mensagem de erro onde operação não é permitida"
+    },
+    "weakPassword": "Senha muito fraca.",
+    "@weakPassword": {
+        "description": "Mensagem de erro onde senha é muito fraca"
+    },
+    "invalidCredentials": "Credenciais inválidas.",
+    "@invalidCredentials": {
+        "description": "Mensagem de erro onde credenciais de login são inválidas"
+    },
+    "error": "Erro",
+    "@error": {
+        "description": "Mensagem de erro"
+    },
+    "customers": "Clientes",
+    "@customers": {
+        "description": "Clientes"
+    },
+    "customer": "Cliente",
+    "@customer": {
+        "description": "Cliente"
+    },
+    "symmetry": "Simetria",
+    "@symmetry": {
+        "description": "Simetria"
+    },
+    "welcome": "Bem Vindo (a)",
+    "@welcome": {
+        "description": "Mensagem de Bem vindo (a)"
+    },
+    "endsInHours": "Termina em {hours} horas.",
+    "@endsInHours": {
+        "description": "Mensagem para avisar que promoção termina em tantas horas.",
+        "placeholders": {
+            "hours": {
+                "type": "int",
+                "example": "2"
+            }
+        }
+    },
+    "endsInDays": "Termina em {days} dias.",
+    "@endsInDays": {
+        "description": "Mensagem para avisar que promoção termina em tantos dias.",
+        "placeholders": {
+            "days": {
+                "type": "int",
+                "example": "2"
+            }
+        }
+    },
+    "premiumTitle": "Seja Premium",
+    "@premiumTitle": {
+        "description": "Título do badge de recursos premium"
+    },
+    "premiumDescription": "Desbloqueie todos os recursos e armazenamento ilimitado.",
+    "@premiumDescription": {
+        "description": "Descrição do badge de recursos premium"
+    },
+    "shortcuts": "Atalhos",
+    "@shortcuts": {
+        "description": "Atalhos"
+    },
+    "startSymmetry": "Iniciar análise de simetria",
+    "@startSymmetry": {
+        "description": "Descrição do atalho de simetria"
+    },
+    "customersList": "Lista de Clientes",
+    "@customersList": {
+        "description": "Descrição do atalho de clientes"
+    },
+    "search": "Pesquisar",
+    "@search": {
+        "description": "Pesquisar"
+    },
+    "newStr": "{genero, select, fem{Nova} mult_fem{Novas} mult_masc{Novos} other{Novo}}",
+    "@newStr": {
+        "description": "Novo",
+        "placeholders": {
+            "genero": {
+                "type": "String"
+            }
+        }
+    },
+    "preferences": "Preferências",
+    "@preferences": {
+        "description": "Preferências"
+    },
+    "subscription": "Assinatura",
+    "@subscription": {
+        "description": "Assinatura"
+    },
+    "manageSubscription": "Gerenciar Assinatura",
+    "@manageSubscription": {
+        "description": "Gerenciar Assinatura"
+    },
+    "support": "Suporte",
+    "@support": {
+        "description": "Suporte"
+    },
+    "feedback": "Feedback",
+    "@feedback": {
+        "description": "Feedback"
+    },
+    "selectLang": "Selecione a Linguagem",
+    "@selectLang":{
+        "description": "Selecione a Linguagem"
+    }
+}

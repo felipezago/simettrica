@@ -60,9 +60,32 @@ class _ConnectedOverlayLinesState extends State<ConnectedOverlayLines> {
             top: centralLinePosition,
             left: 0,
             right: 0,
-            child: Container(
-              height: 1,
-              color: Colors.red,
+            child: GestureDetector(
+              onPanUpdate: (details) {
+                setState(() {
+                  // Atualiza a posição da linha central com limites de movimento
+                  double newCentralPosition =
+                      (centralLinePosition! + details.delta.dy).clamp(
+                          minDistanceFromCenter,
+                          screenHeight - minDistanceFromCenter);
+
+                  // Calcule o deslocamento da linha central
+                  double centralDelta =
+                      newCentralPosition - centralLinePosition!;
+
+                  // Atualize a posição da linha central
+                  centralLinePosition = newCentralPosition;
+
+                  // Atualize as posições das linhas superior e inferior, travando ao alcançar as bordas
+                  topLinePosition = (topLinePosition! + centralDelta)
+                      .clamp(0, screenHeight - 2);
+                  bottomLinePosition = bottomLinePosition! + centralDelta;
+                });
+              },
+              child: Container(
+                height: 1,
+                color: Colors.red,
+              ),
             ),
           ),
 
