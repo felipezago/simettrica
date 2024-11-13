@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:symface/pages/preferences.page.dart';
 import 'package:symface/pages/profile.page.dart';
-import 'package:symface/services/auth_service.dart';
+import 'package:symface/provider/customer_provider.dart';
+import 'package:symface/provider/language_provider.dart';
+import 'package:symface/provider/screen_index_provider.dart';
+import 'package:symface/provider/user_provider.dart';
 import 'package:symface/widgets/slide_route.dart';
 import 'package:symface/widgets/utils.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
@@ -24,7 +28,9 @@ class _SettingsPageState extends State<SettingsPage> {
 
   @override
   Widget build(BuildContext context) {
-    AppLocalizations? localization = AppLocalizations.of(context);
+    final AppLocalizations? localization = AppLocalizations.of(context);
+    final UserProvider userProvider =
+        Provider.of<UserProvider>(context, listen: false);
 
     return Scaffold(
       appBar: getDefaultAppBar(
@@ -38,8 +44,8 @@ class _SettingsPageState extends State<SettingsPage> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const SizedBox(height: 20),
-              const Text(
-                "Conta",
+              Text(
+                localization.account,
                 style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
               ),
               const SizedBox(height: 10),
@@ -146,7 +152,13 @@ class _SettingsPageState extends State<SettingsPage> {
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton(
-                  onPressed: AuthService().signOut,
+                  onPressed: () {
+                    userProvider.reset();
+                    context.read<LanguageProvider>().reset();
+                    context.read<CustomerProvider>().reset();
+                    context.read<ScreenIndexProvider>().reset();
+                    userProvider.signOut();
+                  },
                   style: ElevatedButton.styleFrom(
                     padding: const EdgeInsets.fromLTRB(20, 10, 20, 10),
                     shape: RoundedRectangleBorder(

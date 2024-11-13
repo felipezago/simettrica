@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:symface/widgets/triangle_line_border.dart';
 
 class ConnectedOverlayLines extends StatefulWidget {
   final Color color;
@@ -50,12 +51,34 @@ class _ConnectedOverlayLinesState extends State<ConnectedOverlayLines> {
                   bottomLinePosition = centralLinePosition! + displacement;
                 });
               },
-              child: Container(
-                height: 1,
-                color: widget.color,
+              child: Row(
+                children: [
+                  CustomPaint(
+                    size: const Size(20, 20),
+                    painter: TriangleLineBorder(
+                      color: widget.color,
+                      direction: TriangleDirection.right,
+                    ),
+                  ),
+
+                  Expanded(
+                    child: Container(
+                      height: 2,
+                      color: widget.color,
+                    ),
+                  ),
+                  // Triângulo direito (apontando para baixo)
+                  CustomPaint(
+                    size: const Size(20, 20),
+                    painter: TriangleLineBorder(
+                      color: widget.color,
+                      direction: TriangleDirection.left,
+                    ),
+                  ),
+                ],
               ),
             ),
-          ), // Linha horizontal central fixa
+          ),
           Positioned(
             top: centralLinePosition,
             left: 0,
@@ -82,14 +105,32 @@ class _ConnectedOverlayLinesState extends State<ConnectedOverlayLines> {
                   bottomLinePosition = bottomLinePosition! + centralDelta;
                 });
               },
-              child: Container(
-                height: 1,
-                color: Colors.red,
+              child: Row(
+                children: [
+                  CustomPaint(
+                    size: const Size(20, 20),
+                    painter: TriangleLineBorder(
+                      color: Colors.red,
+                      direction: TriangleDirection.right,
+                    ),
+                  ),
+                  Expanded(
+                    child: Container(
+                      height: 2,
+                      color: Colors.red,
+                    ),
+                  ),
+                  CustomPaint(
+                    size: const Size(20, 20),
+                    painter: TriangleLineBorder(
+                      color: Colors.red,
+                      direction: TriangleDirection.left,
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
-
-          // Linha horizontal inferior arrastável
           Positioned(
             top: bottomLinePosition,
             left: 0,
@@ -108,9 +149,29 @@ class _ConnectedOverlayLinesState extends State<ConnectedOverlayLines> {
                   topLinePosition = centralLinePosition! - displacement;
                 });
               },
-              child: Container(
-                height: 1,
-                color: widget.color,
+              child: Row(
+                children: [
+                  CustomPaint(
+                    size: const Size(20, 20),
+                    painter: TriangleLineBorder(
+                      color: widget.color,
+                      direction: TriangleDirection.right,
+                    ),
+                  ),
+                  Expanded(
+                    child: Container(
+                      height: 2,
+                      color: widget.color,
+                    ),
+                  ),
+                  CustomPaint(
+                    size: const Size(20, 20),
+                    painter: TriangleLineBorder(
+                      color: widget.color,
+                      direction: TriangleDirection.left,
+                    ),
+                  ),
+                ],
               ),
             ),
           ),

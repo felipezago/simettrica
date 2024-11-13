@@ -10,4 +10,9 @@ class ScreenIndexProvider extends ChangeNotifier {
     _currentIndex = index;
     notifyListeners();
   }
+
+  void reset() {
+    _currentIndex = ScreenIndex.home;
+    notifyListeners();
+  }
 }

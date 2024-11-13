@@ -2,10 +2,14 @@ import 'dart:convert';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:symface/widgets/overlaid_image.dart';
+import 'package:symface/model/customer.dart';
+import 'package:symface/widgets/symmetry_analyzer.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class SymmetryImagePicker extends StatelessWidget {
-  SymmetryImagePicker({super.key});
+  final Customer? customer;
+
+  SymmetryImagePicker({super.key, this.customer});
 
   final picker = ImagePicker();
 
@@ -27,10 +31,12 @@ class SymmetryImagePicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppLocalizations? localization = AppLocalizations.of(context);
+
     return CupertinoActionSheet(
       actions: [
         CupertinoActionSheetAction(
-          child: const Text('Escolher da Galeria'),
+          child: Text(localization!.chooseFromGallery),
           onPressed: () async {
             String? image = await getImageFromGallery();
             if (image != null && context.mounted) {
@@ -38,14 +44,17 @@ class SymmetryImagePicker extends StatelessWidget {
               Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (context) => SymmetryAnalyzer(img: image),
+                  builder: (context) => SymmetryAnalyzer(
+                    img: image,
+                    customer: customer,
+                  ),
                 ),
               );
             }
           },
         ),
         CupertinoActionSheetAction(
-          child: const Text('Tirar Foto'),
+          child: Text(localization.takePicture),
           onPressed: () async {
             String? image = await getImageFromCamera();
             if (image != null && context.mounted) {
@@ -53,7 +62,10 @@ class SymmetryImagePicker extends StatelessWidget {
               Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (context) => SymmetryAnalyzer(img: image),
+                  builder: (context) => SymmetryAnalyzer(
+                    img: image,
+                    customer: customer,
+                  ),
                 ),
               );
             }
@@ -61,7 +73,7 @@ class SymmetryImagePicker extends StatelessWidget {
         ),
       ],
       cancelButton: CupertinoActionSheetAction(
-        child: const Text('Cancelar'),
+        child: Text(localization.cancel),
         onPressed: () {
           Navigator.of(context).pop();
         },
@@ -69,11 +81,10 @@ class SymmetryImagePicker extends StatelessWidget {
     );
   }
 
-  // Função para mostrar o dialog com background transparente
-  static void showSymmetryPicker(BuildContext context) {
+  static void showSymmetryPicker(BuildContext context, {Customer? customer}) {
     showCupertinoModalPopup(
       context: context,
-      builder: (context) => SymmetryImagePicker(),
+      builder: (context) => SymmetryImagePicker(customer: customer),
     );
   }
 }

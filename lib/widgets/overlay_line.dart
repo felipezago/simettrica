@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:symface/widgets/triangle_line_border.dart';
 
 class OverlayLine extends StatefulWidget {
   final double position;
@@ -20,7 +21,6 @@ class _OverlayLineState extends State<OverlayLine> {
   @override
   void initState() {
     super.initState();
-
     pos = widget.position;
   }
 
@@ -32,17 +32,52 @@ class _OverlayLineState extends State<OverlayLine> {
       top: 0,
       bottom: 0,
       left: pos,
-      child: GestureDetector(
-        onPanUpdate: (details) {
-          setState(() {
-            // Impede que a linha saia da tela
-            pos = (pos + details.delta.dx).clamp(0, width - 1);
-          });
-        },
-        child: Container(
-          width: 1,
-          color: widget.color,
-        ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          // Controlador superior (triângulo apontando para baixo)
+          GestureDetector(
+            onPanUpdate: (details) {
+              setState(() {
+                pos = (pos + details.delta.dx).clamp(0, width - 1);
+              });
+            },
+            child: CustomPaint(
+              size: const Size(20, 20),
+              painter: TriangleLineBorder(
+                color: widget.color,
+                direction: TriangleDirection.down,
+              ),
+            ),
+          ),
+          Expanded(
+            child: GestureDetector(
+              onPanUpdate: (details) {
+                setState(() {
+                  pos = (pos + details.delta.dx).clamp(0, width - 1);
+                });
+              },
+              child: Container(
+                width: 2,
+                color: widget.color,
+              ),
+            ),
+          ),
+          GestureDetector(
+            onPanUpdate: (details) {
+              setState(() {
+                pos = (pos + details.delta.dx).clamp(0, width - 1);
+              });
+            },
+            child: CustomPaint(
+              size: const Size(20, 20),
+              painter: TriangleLineBorder(
+                color: widget.color,
+                direction: TriangleDirection.up,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

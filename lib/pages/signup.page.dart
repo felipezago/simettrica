@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:symface/pages/login.page.dart';
-import 'package:symface/services/auth_service.dart';
+import 'package:symface/provider/user_provider.dart';
+import 'package:symface/widgets/lang_select_dropdown.dart';
 import 'package:symface/widgets/text_input_field.dart';
 import 'package:symface/widgets/utils.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:loader_overlay/loader_overlay.dart';
 
 class SignupPage extends StatefulWidget {
   const SignupPage({super.key});
@@ -21,6 +24,8 @@ class _SignupPageState extends State<SignupPage> {
 
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
 
+  Locale preferredLang = Locale('pt', 'BR');
+
   @override
   void dispose() {
     _nameController.dispose();
@@ -34,47 +39,29 @@ class _SignupPageState extends State<SignupPage> {
     if (formKey.currentState == null) return null;
     if (!formKey.currentState!.validate()) return null;
 
-    AppLocalizations? localization = AppLocalizations.of(context);
+    final UserProvider userProvider =
+        Provider.of<UserProvider>(context, listen: false);
+    final loaderOverlay = context.loaderOverlay;
 
-    String? response = await AuthService().registerUser(
+    loaderOverlay.show();
+    String? response = await userProvider.register(
       email: _emailController.text,
       name: _nameController.text,
       password: _passwordController.text,
+      preferredLang: preferredLang,
     );
+    loaderOverlay.hide();
     if (!mounted) return;
 
     if (response != null) {
-      return showDialog<void>(
-        context: context,
-        barrierDismissible: false,
-        builder: (BuildContext context) {
-          return AlertDialog(
-            title: Text(localization!.error),
-            content: SingleChildScrollView(
-              child: ListBody(
-                children: <Widget>[
-                  Text(response),
-                ],
-              ),
-            ),
-            actions: <Widget>[
-              TextButton(
-                child: const Text('Ok'),
-                onPressed: () {
-                  Navigator.of(context).pop();
-                },
-              ),
-            ],
-          );
-        },
+      ScaffoldMessenger.of(context).showSnackBar(getErrorSnackBar(response));
+    } else {
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute(
+          builder: (ctx) => const LoginPage(),
+        ),
       );
     }
-
-    Navigator.of(context).pushReplacement(
-      MaterialPageRoute(
-        builder: (ctx) => const LoginPage(),
-      ),
-    );
   }
 
   String? validatePasswordConfirmation(String? value) {
@@ -106,6 +93,10 @@ class _SignupPageState extends State<SignupPage> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
+              LangSelectDropdown(
+                onChanged: (item) => preferredLang = item!['lang'],
+              ),
+              const SizedBox(height: 10),
               Form(
                 key: formKey,
                 child: ListView(

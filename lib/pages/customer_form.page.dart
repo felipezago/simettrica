@@ -1,10 +1,20 @@
+import 'dart:convert';
+
 import 'package:extended_masked_text/extended_masked_text.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_speed_dial/flutter_speed_dial.dart';
+import 'package:iconsax/iconsax.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:provider/provider.dart';
 import 'package:symface/model/customer.dart';
-import 'package:symface/services/customer_service.dart';
+import 'package:symface/pages/customer_gallery_page.dart';
+import 'package:symface/provider/customer_provider.dart';
+import 'package:symface/widgets/slide_route.dart';
+import 'package:symface/widgets/symmetry_image_picker.dart';
 import 'package:symface/widgets/text_input_field.dart';
 import 'package:symface/widgets/utils.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:loader_overlay/loader_overlay.dart';
 
 class CustomerFormPage extends StatefulWidget {
   final Customer? customer;
@@ -22,8 +32,9 @@ class _CustomerFormPageState extends State<CustomerFormPage> {
 
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
 
-  bool editMode = false;
   bool get isCreate => widget.customer == null;
+
+  String? profilePicture;
 
   @override
   void initState() {
@@ -32,6 +43,7 @@ class _CustomerFormPageState extends State<CustomerFormPage> {
     if (!isCreate) {
       _nameController.text = widget.customer!.name;
       _phoneController.text = widget.customer!.phone;
+      profilePicture = widget.customer!.profilePicture;
     }
   }
 
@@ -42,57 +54,59 @@ class _CustomerFormPageState extends State<CustomerFormPage> {
     super.dispose();
   }
 
-  void createOrUpdateCustomer() async {
+  void createOrUpdateCustomer(CustomerProvider customerProvider) async {
     if (!mounted) return;
     if (formKey.currentState == null) return;
     if (!formKey.currentState!.validate()) return;
 
+    final AppLocalizations? t = AppLocalizations.of(context);
     final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
     final NavigatorState navigator = Navigator.of(context);
+    final loaderOverlay = context.loaderOverlay;
 
     Customer customer;
     if (isCreate) {
       customer = Customer(
         name: _nameController.text,
         phone: _phoneController.text,
+        profilePicture: profilePicture,
       );
     } else {
       customer = widget.customer!.copyWith(
         name: _nameController.text,
         phone: _phoneController.text,
+        profilePicture: profilePicture,
       );
     }
 
-    String? error = await CustomerService().createOrUpdate(customer);
+    loaderOverlay.show();
+    String? error = await customerProvider.createOrUpdate(customer);
+    loaderOverlay.hide();
 
     if (error != null) {
       messenger.showSnackBar(getErrorSnackBar(error));
       return;
     }
 
-    String snackBarMessage;
-    if (isCreate) {
-      snackBarMessage = "Cliente criado com sucesso!";
-    } else {
-      snackBarMessage = "Cliente atualizado com sucesso!";
-    }
-
-    messenger.showSnackBar(getSuccessSnackBar(snackBarMessage));
+    messenger.showSnackBar(
+      getSuccessSnackBar(isCreate ? t!.customerCreated : t!.customerUpdated),
+    );
     navigator.pop({'needsUpdate': true});
   }
 
-  void _deleteCustomer() async {
+  void _deleteCustomer(CustomerProvider customerProvider) async {
     if (!mounted) return null;
 
+    final AppLocalizations? localization = AppLocalizations.of(context);
     final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
     final NavigatorState navigator = Navigator.of(context);
 
     String? error;
 
     if (widget.customer?.uid != null) {
-      error = await CustomerService().delete(widget.customer!.uid!);
+      await customerProvider.delete(widget.customer!.uid!);
     } else {
-      error = "Invalid Customer";
+      error = localization!.invalidCustomer;
     }
 
     if (error != null) {
@@ -100,25 +114,26 @@ class _CustomerFormPageState extends State<CustomerFormPage> {
       return null;
     }
 
-    messenger.showSnackBar(getSuccessSnackBar("Cliente removido com sucesso."));
+    messenger.showSnackBar(getSuccessSnackBar(localization!.customerRemoved));
     navigator.pop({'needsUpdate': true});
   }
 
-  void deleteCustomer() async {
+  void deleteCustomer(CustomerProvider customerProvider) async {
+    final AppLocalizations? localization = AppLocalizations.of(context);
+
     final navContext = await showDialog(
       context: context,
       builder: (BuildContext context) => AlertDialog(
-        title: const Text("Confirmação"),
-        content:
-            const Text("Você tem certeza que deseja excluir esse cliente?"),
+        title: Text(localization!.confirmation),
+        content: Text(localization.confirmRemoveCustomer),
         actions: [
           ElevatedButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text("Cancel"),
+            child: Text(localization.cancel),
           ),
           ElevatedButton(
-            onPressed: _deleteCustomer,
-            child: const Text("Sim"),
+            onPressed: () => _deleteCustomer(customerProvider),
+            child: Text(localization.yes),
           ),
         ],
       ),
@@ -128,47 +143,39 @@ class _CustomerFormPageState extends State<CustomerFormPage> {
     }
   }
 
+  ImageProvider? getProfilePicture() {
+    if (profilePicture == null) {
+      return AssetImage("assets/blank_avatar.png");
+    }
+
+    return Image.memory(base64Decode(profilePicture!), fit: BoxFit.fitHeight)
+        .image;
+  }
+
+  uploadProfilePicture() async {
+    final picker = ImagePicker();
+    final pickedFile = await picker.pickImage(source: ImageSource.gallery);
+    if (pickedFile != null) {
+      String newPic = base64Encode(await pickedFile.readAsBytes());
+      setState(() => profilePicture = newPic);
+    }
+  }
+
+  refreshProfilePicture() {
+    setState(() => profilePicture = widget.customer?.profilePicture);
+  }
+
   @override
   Widget build(BuildContext context) {
-    AppLocalizations? localization = AppLocalizations.of(context);
+    final AppLocalizations? localization = AppLocalizations.of(context);
+    final CustomerProvider customerProvider =
+        Provider.of<CustomerProvider>(context, listen: false);
 
     return Scaffold(
       appBar: getDefaultAppBar(
         ctx: context,
         title:
             "${isCreate ? localization!.newStr("") : ""} ${localization!.customer}",
-        actions: [
-          Visibility(
-            visible: isCreate || editMode,
-            child: GestureDetector(
-              onTap: createOrUpdateCustomer,
-              child: const Icon(
-                Icons.save,
-                color: Colors.green,
-              ),
-            ),
-          ),
-          const SizedBox(width: 10),
-          Visibility(
-            visible: editMode,
-            child: GestureDetector(
-              onTap: deleteCustomer,
-              child: const Icon(
-                Icons.delete,
-                color: Colors.red,
-              ),
-            ),
-          ),
-          Visibility(
-            visible: !isCreate && !editMode,
-            child: GestureDetector(
-              onTap: () {
-                setState(() => editMode = !editMode);
-              },
-              child: const Icon(Icons.edit),
-            ),
-          ),
-        ],
       ),
       body: SafeArea(
         child: Container(
@@ -176,41 +183,163 @@ class _CustomerFormPageState extends State<CustomerFormPage> {
           child: Column(
             children: [
               const SizedBox(height: 24),
-              Form(
-                key: formKey,
-                child: ListView(
-                  scrollDirection: Axis.vertical,
-                  shrinkWrap: true,
-                  key: const PageStorageKey<String>("customerForm"),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
+              SizedBox(
+                height: 150,
+                child: Center(
+                  child: CircleAvatar(
+                    radius: 58,
+                    backgroundImage: getProfilePicture(),
+                    child: Stack(
+                      children: [
+                        GestureDetector(
+                          onTap: uploadProfilePicture,
+                          child: Align(
+                            alignment: Alignment.bottomRight,
+                            child: CircleAvatar(
+                              radius: 18,
+                              backgroundColor: Colors.white,
+                              child: Icon(
+                                profilePicture == null ? Icons.add : Icons.edit,
+                                color: Colors.deepPurple,
+                              ),
+                            ),
+                          ),
+                        ),
+                        Visibility(
+                          visible:
+                              profilePicture != widget.customer?.profilePicture,
+                          child: GestureDetector(
+                            onTap: refreshProfilePicture,
+                            child: Align(
+                              alignment: Alignment.bottomLeft,
+                              child: CircleAvatar(
+                                radius: 18,
+                                backgroundColor: Colors.white,
+                                child: Icon(
+                                  Icons.refresh,
+                                  color: Colors.deepPurple,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                  children: [
-                    Container(
-                      margin: const EdgeInsets.only(top: 10),
-                      child: DefaultTextFormField(
-                        controller: _nameController,
-                        label: localization.name,
-                        required: isCreate,
-                        enabled: isCreate || editMode,
-                      ),
+                ),
+              ),
+              const SizedBox(height: 24),
+              Expanded(
+                child: SingleChildScrollView(
+                  child: Form(
+                    key: formKey,
+                    child: Column(
+                      children: [
+                        Container(
+                          margin: const EdgeInsets.only(top: 10),
+                          child: DefaultTextFormField(
+                            controller: _nameController,
+                            label: localization.name,
+                            required: isCreate,
+                          ),
+                        ),
+                        Container(
+                          margin: const EdgeInsets.only(top: 10),
+                          child: DefaultTextFormField(
+                            controller: _phoneController,
+                            label: localization.phone,
+                            required: isCreate,
+                          ),
+                        ),
+                        const SizedBox(height: 30),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: ElevatedButton.icon(
+                                onPressed: () =>
+                                    deleteCustomer(customerProvider),
+                                style: ElevatedButton.styleFrom(
+                                  padding:
+                                      const EdgeInsets.fromLTRB(20, 10, 20, 10),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(10.0),
+                                  ),
+                                ),
+                                label: Text(
+                                  localization.delete,
+                                  style: TextStyle(color: Colors.redAccent),
+                                ),
+                                icon: Icon(
+                                  Iconsax.trash,
+                                  color: Colors.redAccent,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: ElevatedButton.icon(
+                                onPressed: () =>
+                                    createOrUpdateCustomer(customerProvider),
+                                style: ElevatedButton.styleFrom(
+                                  padding:
+                                      const EdgeInsets.fromLTRB(20, 10, 20, 10),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(10.0),
+                                  ),
+                                ),
+                                label: Text(
+                                  localization.save,
+                                  style: TextStyle(color: Colors.green),
+                                ),
+                                icon: Icon(
+                                  Iconsax.verify,
+                                  color: Colors.green,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
                     ),
-                    Container(
-                      margin: const EdgeInsets.only(top: 10),
-                      child: DefaultTextFormField(
-                        controller: _phoneController,
-                        label: localization.phone,
-                        required: isCreate,
-                        enabled: isCreate || editMode,
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
               ),
             ],
           ),
         ),
       ),
+      floatingActionButton: isCreate
+          ? null
+          : SpeedDial(
+              icon: Icons.more_vert,
+              activeIcon: Icons.close,
+              spacing: 3,
+              childPadding: const EdgeInsets.all(5),
+              spaceBetweenChildren: 8,
+              children: [
+                SpeedDialChild(
+                  child: const Icon(Iconsax.camera),
+                  backgroundColor: Colors.deepPurple,
+                  label: localization.symmetry,
+                  onTap: () => SymmetryImagePicker.showSymmetryPicker(
+                    context,
+                    customer: widget.customer,
+                  ),
+                ),
+                SpeedDialChild(
+                  child: const Icon(Iconsax.gallery),
+                  backgroundColor: Colors.deepPurple,
+                  label: localization.gallery,
+                  onTap: () => Navigator.of(context).push(
+                    SlideRightRoute(
+                      page: CustomerGalleryPage(
+                        customer: widget.customer!,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
     );
   }
 }

@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:badges/badges.dart' as badges;
 import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
@@ -18,23 +20,34 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
+  UserProfile? user;
+  String? profilePicture;
+
   @override
   void initState() {
-    updateUserData();
     super.initState();
+
+    final UserProvider userProvider =
+        Provider.of<UserProvider>(context, listen: false);
+    userProvider.refreshUser();
   }
 
-  updateUserData() async {
-    UserProvider userProvider = Provider.of(context, listen: false);
-    await userProvider.refreshUser();
+  ImageProvider? getProfilePicture() {
+    profilePicture = user?.profilePicture;
+    if (profilePicture == null) {
+      return AssetImage("assets/blank_avatar.png");
+    }
+
+    return Image.memory(base64Decode(user!.profilePicture!)).image;
   }
 
   @override
   Widget build(BuildContext context) {
-    AppLocalizations? localization = AppLocalizations.of(context);
+    final AppLocalizations? localization = AppLocalizations.of(context);
     final ScreenIndexProvider screenIndexProvider =
         Provider.of<ScreenIndexProvider>(context);
-    final UserProfile? user = Provider.of<UserProvider>(context).user;
+
+    user = context.watch<UserProvider>().user;
 
     return Scaffold(
       body: SafeArea(
@@ -71,11 +84,13 @@ class _HomePageState extends State<HomePage> {
                                     mainAxisAlignment:
                                         MainAxisAlignment.spaceBetween,
                                     children: <Widget>[
-                                      Text(
-                                        user.name,
-                                        style: const TextStyle(
-                                          fontSize: 28,
-                                          fontWeight: FontWeight.bold,
+                                      Flexible(
+                                        child: Text(
+                                          user!.name ?? localization.unknown,
+                                          style: const TextStyle(
+                                            fontSize: 28,
+                                            fontWeight: FontWeight.bold,
+                                          ),
                                         ),
                                       ),
                                     ],
@@ -99,11 +114,10 @@ class _HomePageState extends State<HomePage> {
                       ),
                     ),
                   ),
-                  const Padding(
+                  Padding(
                     padding: EdgeInsets.only(right: 20),
                     child: CircleAvatar(
-                      backgroundImage: NetworkImage(
-                          'https://imgcdn.stablediffusionweb.com/2024/6/12/4d688bcf-f53b-42b6-a98d-3254619f3b58.jpg'),
+                      backgroundImage: getProfilePicture(),
                       radius: 40,
                     ),
                   ),

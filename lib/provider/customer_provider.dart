@@ -27,6 +27,34 @@ class CustomerProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  Future<String?> createOrUpdate(Customer customer) async {
+    _state = LoadingState.loading;
+
+    String? response;
+    try {
+      response = await _customerService.createOrUpdate(customer);
+      _state = LoadingState.loaded;
+    } catch (e) {
+      _state = LoadingState.error;
+    }
+
+    notifyListeners();
+    return response;
+  }
+
+  Future<void> delete(String uid) async {
+    _state = LoadingState.loading;
+
+    try {
+      await _customerService.delete(uid);
+      _state = LoadingState.loaded;
+    } catch (e) {
+      _state = LoadingState.error;
+    }
+
+    notifyListeners();
+  }
+
   void searchCustomers(String query) {
     if (query.isEmpty) {
       _filteredCustomers = _customers;
@@ -37,6 +65,25 @@ class CustomerProvider with ChangeNotifier {
               customer.phone.contains(query))
           .toList();
     }
+    notifyListeners();
+  }
+
+  Future<void> saveImage(String customerUid, CustomerImage customerImg) async {
+    _state = LoadingState.loading;
+
+    try {
+      await _customerService.saveImage(customerUid, customerImg);
+      _state = LoadingState.loaded;
+    } catch (e) {
+      _state = LoadingState.error;
+    }
+
+    notifyListeners();
+  }
+
+  void reset() {
+    _customers = null;
+    _filteredCustomers = null;
     notifyListeners();
   }
 }

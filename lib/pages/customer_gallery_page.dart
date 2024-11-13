@@ -1,0 +1,129 @@
+import 'dart:convert';
+import 'package:flutter/material.dart';
+import 'package:symface/model/customer.dart';
+import 'package:symface/widgets/gallery_filter_bar.dart';
+import 'package:symface/widgets/utils.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+
+class CustomerGalleryPage extends StatefulWidget {
+  final Customer customer;
+
+  const CustomerGalleryPage({super.key, required this.customer});
+
+  @override
+  State<CustomerGalleryPage> createState() => _CustomerGalleryPageState();
+}
+
+class _CustomerGalleryPageState extends State<CustomerGalleryPage> {
+  String? selectedYear;
+  String? selectedMonth;
+  Map<String, List<CustomerImage>> groupedImages = {};
+
+  @override
+  void initState() {
+    super.initState();
+    groupedImages = widget.customer.groupImagesByMonth();
+  }
+
+  void onFilterChanged(String? year, String? month) {
+    setState(() {
+      selectedYear = year;
+      selectedMonth = month;
+      groupedImages = widget.customer.filterImagesByDate(
+        year: year,
+        month: month,
+      );
+    });
+  }
+
+  void showFullScreenImage(BuildContext context, String base64Image) {
+    showDialog(
+      context: context,
+      builder: (context) => Dialog(
+        backgroundColor: Colors.transparent,
+        child: GestureDetector(
+          onTap: () => Navigator.of(context).pop(),
+          child: InteractiveViewer(
+            child: Image.memory(base64Decode(base64Image)),
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations? localization = AppLocalizations.of(context);
+
+    return Scaffold(
+      appBar: getDefaultAppBar(ctx: context, title: localization!.gallery),
+      body: Container(
+        padding: EdgeInsets.all(20),
+        child: Column(
+          children: [
+            const SizedBox(height: 10),
+            GalleryFilterBar(
+              onFilter: onFilterChanged,
+              availableYears: widget.customer.getAvailableYearsFromImages(),
+            ),
+            const SizedBox(height: 20),
+            Expanded(
+              child: groupedImages.isEmpty
+                  ? Center(
+                      child: Text(
+                        localization.noImgFound,
+                        style: TextStyle(fontSize: 18, color: Colors.grey),
+                      ),
+                    )
+                  : ListView.builder(
+                      itemCount: groupedImages.keys.length,
+                      itemBuilder: (context, index) {
+                        final monthYear = groupedImages.keys.elementAt(index);
+                        final imagesForMonth = groupedImages[monthYear]!;
+
+                        return Card(
+                          child: Padding(
+                            padding: const EdgeInsets.all(20),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  monthYear,
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 18,
+                                  ),
+                                ),
+                                GridView.builder(
+                                  shrinkWrap: true,
+                                  physics: NeverScrollableScrollPhysics(),
+                                  gridDelegate:
+                                      SliverGridDelegateWithFixedCrossAxisCount(
+                                    crossAxisCount: 3,
+                                    crossAxisSpacing: 4.0,
+                                    mainAxisSpacing: 4.0,
+                                  ),
+                                  itemCount: imagesForMonth.length,
+                                  itemBuilder: (context, index) {
+                                    final image = imagesForMonth[index];
+                                    return GestureDetector(
+                                      onTap: () => showFullScreenImage(
+                                          context, image.image),
+                                      child: Image.memory(
+                                          base64Decode(image.image)),
+                                    );
+                                  },
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

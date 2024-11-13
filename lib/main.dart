@@ -1,6 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
+import 'package:loader_overlay/loader_overlay.dart';
 import 'package:provider/provider.dart';
 import 'package:symface/pages/login.page.dart';
 import 'package:symface/pages/root.page.dart';
@@ -14,24 +15,27 @@ import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
   runApp(
-    MultiProvider(
-      providers: [
-        ChangeNotifierProvider(create: (_) => UserProvider()),
-        ChangeNotifierProvider(create: (_) => ScreenIndexProvider()),
-        ChangeNotifierProvider(create: (_) => CustomerProvider()),
-        ChangeNotifierProvider(create: (_) => LanguageProvider()),
-      ],
-      child: const SymFace(),
+    GlobalLoaderOverlay(
+      child: MultiProvider(
+        providers: [
+          ChangeNotifierProvider(create: (_) => UserProvider()),
+          ChangeNotifierProvider(create: (_) => ScreenIndexProvider()),
+          ChangeNotifierProvider(create: (_) => CustomerProvider()),
+          ChangeNotifierProvider(create: (_) => LanguageProvider()),
+        ],
+        child: const SymFace(),
+      ),
     ),
   );
 }
 
 class SymFace extends StatefulWidget {
+  static final GlobalKey<NavigatorState> navigatorKey =
+      GlobalKey<NavigatorState>();
+
   const SymFace({super.key});
 
   @override
@@ -39,17 +43,12 @@ class SymFace extends StatefulWidget {
 }
 
 class _SymFaceState extends State<SymFace> {
-  static final GlobalKey<NavigatorState> navigatorKey =
-      GlobalKey<NavigatorState>();
-
   @override
   Widget build(BuildContext context) {
-    LanguageProvider langProvider = Provider.of<LanguageProvider>(context);
-
     return MaterialApp(
       title: "SymFace",
-      navigatorKey: navigatorKey,
-      locale: langProvider.locale,
+      navigatorKey: SymFace.navigatorKey,
+      locale: context.watch<LanguageProvider>().locale,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(
@@ -58,7 +57,19 @@ class _SymFaceState extends State<SymFace> {
           builder: (ctx, snapshot) {
             if (snapshot.connectionState == ConnectionState.active) {
               if (snapshot.hasData) {
-                return const RootPage();
+                return FutureBuilder(
+                  future: context
+                      .read<LanguageProvider>()
+                      .loadUserPreferredLocale(snapshot.data?.uid),
+                  builder: (context, localeSnapshot) {
+                    if (localeSnapshot.connectionState ==
+                        ConnectionState.done) {
+                      return const RootPage();
+                    } else {
+                      return const Center(child: CircularProgressIndicator());
+                    }
+                  },
+                );
               } else if (snapshot.hasError) {
                 return Center(
                   child: Text(snapshot.error.toString()),

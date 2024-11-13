@@ -1,10 +1,18 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
+import 'package:iconsax/iconsax.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 import 'package:symface/model/user.dart';
+import 'package:symface/pages/confirm_delete_user.page.dart';
+import 'package:symface/pages/update_email.page.dart';
 import 'package:symface/provider/user_provider.dart';
+import 'package:symface/widgets/slide_route.dart';
 import 'package:symface/widgets/text_input_field.dart';
 import 'package:symface/widgets/utils.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:loader_overlay/loader_overlay.dart';
 
 class ProfilePage extends StatefulWidget {
   const ProfilePage({super.key});
@@ -16,25 +24,17 @@ class ProfilePage extends StatefulWidget {
 class _ProfilePageState extends State<ProfilePage> {
   final TextEditingController _nameController = TextEditingController();
   final TextEditingController _emailController = TextEditingController();
+  final TextEditingController _passwordController = TextEditingController();
 
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
 
   UserProfile? profile;
 
-  bool editMode = false;
-
-  late final UserProvider userProvider;
-
-  @override
-  void initState() {
-    super.initState();
-
-    userProvider = Provider.of<UserProvider>(context, listen: false);
-    userProvider.refreshUser();
-  }
+  String? profilePicture;
 
   @override
   void dispose() {
+    _passwordController.dispose();
     _nameController.dispose();
     _emailController.dispose();
     super.dispose();
@@ -45,118 +45,214 @@ class _ProfilePageState extends State<ProfilePage> {
     if (formKey.currentState == null) return;
     if (!formKey.currentState!.validate()) return;
 
-    /*final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+    final AppLocalizations? localization = AppLocalizations.of(context);
+    final UserProvider userProvider =
+        Provider.of<UserProvider>(context, listen: false);
+    final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
     final NavigatorState navigator = Navigator.of(context);
+    final loaderOverlay = context.loaderOverlay;
 
     UserProfile profileToSave = profile!.copyWith(
       name: _nameController.text,
-      email: _emailController.text,
+      profilePicture: profilePicture,
     );
 
-    String? error = "Erro ao atualizar dados";
+    loaderOverlay.show();
+    String? error = await userProvider.update(profileToSave);
+    loaderOverlay.hide();
+
     if (error != null) {
       messenger.showSnackBar(getErrorSnackBar(error));
       return;
     }
 
-    messenger
-        .showSnackBar(getSuccessSnackBar("Perfil atualizado com sucesso!"));
-    navigator.pop({'needsUpdate': true});*/
+    messenger.showSnackBar(getSuccessSnackBar(localization!.profileUpdated));
+    navigator.pop({'needsUpdate': true});
+  }
+
+  ImageProvider? getProfilePicture() {
+    if (profilePicture == null) {
+      return AssetImage("assets/blank_avatar.png");
+    }
+
+    return Image.memory(base64Decode(profilePicture!)).image;
+  }
+
+  uploadProfilePicture() async {
+    final picker = ImagePicker();
+    final pickedFile = await picker.pickImage(source: ImageSource.gallery);
+    if (pickedFile != null) {
+      String newPic = base64Encode(await pickedFile.readAsBytes());
+      setState(() => profilePicture = newPic);
+    }
+  }
+
+  refreshProfilePicture() {
+    setState(() => profilePicture = profile?.profilePicture);
   }
 
   @override
   Widget build(BuildContext context) {
-    AppLocalizations? localization = AppLocalizations.of(context);
+    final AppLocalizations? localization = AppLocalizations.of(context);
+    final UserProvider userProvider =
+        Provider.of<UserProvider>(context, listen: false);
+
+    userProvider.refreshUser();
+    if (userProvider.user == null) {
+      return Center(child: CircularProgressIndicator());
+    }
+
+    profile = userProvider.user;
+    _nameController.text = profile!.name ?? "";
+    _emailController.text = profile!.email ?? "";
+    profilePicture ??= profile!.profilePicture;
 
     return Scaffold(
       appBar: getDefaultAppBar(
         ctx: context,
         title: localization!.profile,
-        actions: [
-          Visibility(
-            visible: editMode,
-            child: GestureDetector(
-              onTap: saveProfile,
-              child: const Icon(
-                Icons.save,
-                color: Colors.green,
-              ),
-            ),
-          ),
-          Visibility(
-            visible: !editMode,
-            child: GestureDetector(
-              onTap: () {
-                setState(() => editMode = !editMode);
-              },
-              child: const Icon(Icons.edit),
-            ),
-          ),
-        ],
       ),
       body: Consumer<UserProvider>(builder: (context, provider, _) {
         switch (provider.state) {
           case LoadingState.loading:
             return const Center(child: CircularProgressIndicator());
           case LoadingState.loaded:
-            _nameController.text = provider.user!.name;
-            _emailController.text = provider.user!.email;
-
             return SafeArea(
-                child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 32),
-              child: Column(
-                children: [
-                  const SizedBox(height: 24),
-                  Form(
-                    key: formKey,
-                    child: ListView(
-                      scrollDirection: Axis.vertical,
-                      shrinkWrap: true,
-                      key: const PageStorageKey<String>("customerForm"),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 32),
+                child: Column(
+                  children: [
+                    const SizedBox(height: 24),
+                    Expanded(
+                      flex: 1,
+                      child: Center(
+                        child: CircleAvatar(
+                          radius: 58,
+                          backgroundImage: getProfilePicture(),
+                          child: Stack(
+                            children: [
+                              GestureDetector(
+                                onTap: uploadProfilePicture,
+                                child: Align(
+                                  alignment: Alignment.bottomRight,
+                                  child: CircleAvatar(
+                                    radius: 18,
+                                    backgroundColor: Colors.white,
+                                    child: Icon(
+                                      profilePicture == null
+                                          ? Icons.add
+                                          : Icons.edit,
+                                      color: Colors.deepPurple,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              Visibility(
+                                visible:
+                                    profilePicture != profile!.profilePicture,
+                                child: GestureDetector(
+                                  onTap: refreshProfilePicture,
+                                  child: Align(
+                                    alignment: Alignment.bottomLeft,
+                                    child: CircleAvatar(
+                                      radius: 18,
+                                      backgroundColor: Colors.white,
+                                      child: Icon(
+                                        Icons.refresh,
+                                        color: Colors.deepPurple,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
                       ),
-                      children: [
-                        Container(
-                          margin: const EdgeInsets.only(top: 10),
-                          child: DefaultTextFormField(
-                            controller: _nameController,
-                            label: "Nome",
-                            enabled: editMode,
-                          ),
-                        ),
-                        const SizedBox(height: 15),
-                        DefaultTextFormField(
-                          controller: _emailController,
-                          label: "Email",
-                          enabled: editMode,
-                        ),
-                        const SizedBox(height: 20),
-                        ElevatedButton(
-                          onPressed: () {},
-                          style: ElevatedButton.styleFrom(
-                            padding: const EdgeInsets.fromLTRB(20, 10, 20, 10),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(10.0),
-                            ),
-                          ),
-                          child: const Text(
-                            "Deletar Conta",
-                            style: TextStyle(color: Colors.redAccent),
-                          ),
-                        ),
-                      ],
                     ),
-                  ),
-                ],
+                    const SizedBox(height: 24),
+                    Expanded(
+                      flex: 5,
+                      child: Form(
+                        key: formKey,
+                        child: ListView(
+                          scrollDirection: Axis.vertical,
+                          shrinkWrap: true,
+                          key: const PageStorageKey<String>("customerForm"),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                          ),
+                          children: [
+                            Container(
+                              margin: const EdgeInsets.only(top: 10),
+                              child: DefaultTextFormField(
+                                controller: _nameController,
+                                label: localization.name,
+                              ),
+                            ),
+                            const SizedBox(height: 20),
+                            GestureDetector(
+                              onTap: () => Navigator.of(context).push(
+                                SlideRightRoute(page: UpdateEmailPage()),
+                              ),
+                              child: DefaultTextFormField(
+                                controller: _emailController,
+                                label: localization.email,
+                                enabled: false,
+                                trailing: Icon(Icons.arrow_forward_ios),
+                              ),
+                            ),
+                            const SizedBox(height: 20),
+                            Expanded(
+                              child: ElevatedButton.icon(
+                                onPressed: saveProfile,
+                                style: ElevatedButton.styleFrom(
+                                  padding:
+                                      const EdgeInsets.fromLTRB(20, 10, 20, 10),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(10.0),
+                                  ),
+                                ),
+                                label: Text(
+                                  localization.save,
+                                  style: TextStyle(color: Colors.green),
+                                ),
+                                icon: Icon(Iconsax.verify, color: Colors.green),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton(
+                        onPressed: () => Navigator.of(context).push(
+                          SlideRightRoute(page: ConfirmDeleteUserPage()),
+                        ),
+                        style: ElevatedButton.styleFrom(
+                          padding: const EdgeInsets.fromLTRB(20, 10, 20, 10),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10.0),
+                          ),
+                        ),
+                        child: Text(
+                          localization.deleteAccount,
+                          style: TextStyle(
+                            color: Colors.redAccent,
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                  ],
+                ),
               ),
-            ));
-          case LoadingState.error:
-            return const Center(
-              child:
-                  Text("Erro ao carregar perfil. Tente novamente mais tarde."),
             );
+          case LoadingState.error:
+            return Center(child: Text(localization.errorLoadingProfile));
 
           case LoadingState.initial:
           default:

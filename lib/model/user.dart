@@ -1,29 +1,26 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
+import 'dart:ui';
 
 class UserProfile {
   final String uid;
-  final String name;
-  final String email;
+  final String? name;
+  final String? email;
   final String? profilePicture;
+  final Locale preferredLang;
 
   const UserProfile({
     required this.uid,
-    required this.name,
-    required this.email,
+    this.preferredLang = const Locale('pt', 'BR'),
+    this.name,
+    this.email,
     this.profilePicture,
   });
 
-  Map<String, dynamic> toJson() =>
-      {"uid": uid, "name": name, "email": email, "profile_pic": profilePicture};
-
-  static UserProfile fromSnap(DocumentSnapshot snap) {
-    Map<String, dynamic> snapshot = snap.data() as Map<String, dynamic>;
-    return UserProfile(
-      uid: snapshot['uid'],
-      name: snapshot['name'],
-      email: snapshot['email'],
-      profilePicture: snapshot['profile_pic'],
-    );
+  Map<String, dynamic> toJson() {
+    return {
+      "uid": uid,
+      "lang": preferredLang.toString(),
+      if (profilePicture != null) "profile_pic": profilePicture,
+    };
   }
 
   UserProfile copyWith({
@@ -32,12 +29,14 @@ class UserProfile {
     String? name,
     String? profilePicture,
     List<String>? images,
+    Locale? preferredLang,
   }) {
     return UserProfile(
       uid: uid ?? this.uid,
       email: email ?? this.email,
       name: name ?? this.name,
       profilePicture: profilePicture ?? this.profilePicture,
+      preferredLang: preferredLang ?? this.preferredLang,
     );
   }
 }

@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:symface/pages/signup.page.dart';
-import 'package:symface/services/auth_service.dart';
+import 'package:symface/provider/user_provider.dart';
 import 'package:symface/widgets/text_input_field.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:symface/widgets/utils.dart';
+import 'package:loader_overlay/loader_overlay.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -25,41 +28,22 @@ class _LoginPageState extends State<LoginPage> {
   }
 
   void loginUser() async {
-    AppLocalizations? localization = AppLocalizations.of(context);
-
     if (formKey.currentState == null) return null;
     if (!formKey.currentState!.validate()) return null;
 
-    String? response = await AuthService().loginUser(
+    final UserProvider userProvider =
+        Provider.of<UserProvider>(context, listen: false);
+    final loaderOverlay = context.loaderOverlay;
+
+    loaderOverlay.show();
+    String? response = await userProvider.login(
       email: _emailController.text,
       password: _passwordController.text,
     );
+    loaderOverlay.hide();
 
     if (response != null && mounted) {
-      return showDialog<void>(
-        context: context,
-        barrierDismissible: false,
-        builder: (BuildContext context) {
-          return AlertDialog(
-            title: Text(localization!.error),
-            content: SingleChildScrollView(
-              child: ListBody(
-                children: <Widget>[
-                  Text(response),
-                ],
-              ),
-            ),
-            actions: <Widget>[
-              TextButton(
-                child: const Text('Ok'),
-                onPressed: () {
-                  Navigator.of(context).pop();
-                },
-              ),
-            ],
-          );
-        },
-      );
+      ScaffoldMessenger.of(context).showSnackBar(getErrorSnackBar(response));
     }
   }
 

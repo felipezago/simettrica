@@ -1,7 +1,10 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 
 import 'package:iconsax/iconsax.dart';
 import 'package:provider/provider.dart';
+import 'package:symface/model/customer.dart';
 import 'package:symface/pages/customer_form.page.dart';
 import 'package:symface/provider/customer_provider.dart';
 import 'package:symface/widgets/slide_route.dart';
@@ -9,7 +12,9 @@ import 'package:symface/widgets/utils.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class CustomersList extends StatefulWidget {
-  const CustomersList({super.key});
+  final Function(BuildContext context, Customer customer)? onSelectCustomer;
+
+  const CustomersList({super.key, this.onSelectCustomer});
 
   @override
   State<CustomersList> createState() => _CustomersListState();
@@ -26,6 +31,32 @@ class _CustomersListState extends State<CustomersList> {
 
     customerProvider = Provider.of<CustomerProvider>(context, listen: false);
     customerProvider.loadCustomers();
+  }
+
+  CircleAvatar getProfilePicture(Customer customer) {
+    Widget? child;
+    ImageProvider? img;
+
+    if (customer.profilePicture != null) {
+      img = Image.memory(base64Decode(customer.profilePicture!)).image;
+    } else {
+      child = Text(customer.name[0]);
+    }
+
+    return CircleAvatar(backgroundImage: img, child: child);
+  }
+
+  Future<void> openCustomerForm(Customer customer) async {
+    final formData = await Navigator.of(context).push(
+      SlideRightRoute(
+        page: CustomerFormPage(
+          customer: customer,
+        ),
+      ),
+    );
+    if (formData != null && formData['needsUpdate']) {
+      customerProvider.loadCustomers();
+    }
   }
 
   @override
@@ -74,7 +105,7 @@ class _CustomersListState extends State<CustomersList> {
                 child: RefreshIndicator(
                   onRefresh: customerProvider.loadCustomers,
                   child: Consumer<CustomerProvider>(
-                    builder: (context, provider, child) {
+                    builder: (ctx, provider, child) {
                       switch (provider.state) {
                         case LoadingState.loading:
                           return const Center(
@@ -83,8 +114,7 @@ class _CustomersListState extends State<CustomersList> {
                         case LoadingState.loaded:
                           if (provider.filteredCustomers == null ||
                               provider.filteredCustomers!.isEmpty) {
-                            return const Center(
-                                child: Text("Nenhum cliente encontrado..."));
+                            return Center(child: Text(localization.noCustomer));
                           } else {
                             return ListView.builder(
                               itemCount: provider.filteredCustomers!.length,
@@ -93,23 +123,15 @@ class _CustomersListState extends State<CustomersList> {
                                     provider.filteredCustomers![index];
                                 return GestureDetector(
                                   onTap: () async {
-                                    final formData =
-                                        await Navigator.of(context).push(
-                                      SlideRightRoute(
-                                        page: CustomerFormPage(
-                                          customer: customer,
-                                        ),
-                                      ),
-                                    );
-                                    if (formData != null &&
-                                        formData['needsUpdate']) {
-                                      customerProvider.loadCustomers();
-                                    }
+                                    return widget.onSelectCustomer != null
+                                        ? widget.onSelectCustomer!(
+                                            context,
+                                            customer,
+                                          )
+                                        : await openCustomerForm(customer);
                                   },
                                   child: ListTile(
-                                    leading: CircleAvatar(
-                                      child: Text(customer.name[0]),
-                                    ),
+                                    leading: getProfilePicture(customer),
                                     title: Text(customer.name),
                                     subtitle: Text(customer.phone),
                                     trailing:
@@ -121,9 +143,8 @@ class _CustomersListState extends State<CustomersList> {
                           }
 
                         case LoadingState.error:
-                          return const Center(
-                            child: Text(
-                                "Erro ao carregar os clientes. Tente novamente mais tarde."),
+                          return Center(
+                            child: Text(localization.errorLoadingCustomers),
                           );
 
                         case LoadingState.initial:

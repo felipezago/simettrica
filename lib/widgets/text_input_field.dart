@@ -10,14 +10,14 @@ class DefaultTextFormField extends StatelessWidget {
   final bool isPassword;
   final String? Function(String?)? validator;
   final bool enabled;
-  final List<TextInputFormatter>? formatters;
+  final Widget? trailing;
 
   const DefaultTextFormField({
     super.key,
     required this.controller,
     required this.label,
     this.validator,
-    this.formatters,
+    this.trailing,
     this.required = false,
     this.isPassword = false,
     this.enabled = true,
@@ -45,13 +45,13 @@ class DefaultTextFormField extends StatelessWidget {
       decoration: getFormFieldInputDecorationDefault(
         context: context,
         label: label,
+        trailing: trailing,
       ),
       controller: controller,
       textInputAction: TextInputAction.done,
       validator: selectedValidator,
       obscureText: isPassword,
       enabled: enabled,
-      inputFormatters: formatters,
     );
   }
 }
