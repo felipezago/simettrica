@@ -203,22 +203,20 @@ class _ProfilePageState extends State<ProfilePage> {
                               ),
                             ),
                             const SizedBox(height: 20),
-                            Expanded(
-                              child: ElevatedButton.icon(
-                                onPressed: saveProfile,
-                                style: ElevatedButton.styleFrom(
-                                  padding:
-                                      const EdgeInsets.fromLTRB(20, 10, 20, 10),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(10.0),
-                                  ),
+                            ElevatedButton.icon(
+                              onPressed: saveProfile,
+                              style: ElevatedButton.styleFrom(
+                                padding:
+                                    const EdgeInsets.fromLTRB(20, 10, 20, 10),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(10.0),
                                 ),
-                                label: Text(
-                                  localization.save,
-                                  style: TextStyle(color: Colors.green),
-                                ),
-                                icon: Icon(Iconsax.verify, color: Colors.green),
                               ),
+                              label: Text(
+                                localization.save,
+                                style: TextStyle(color: Colors.green),
+                              ),
+                              icon: Icon(Iconsax.verify, color: Colors.green),
                             ),
                           ],
                         ),
