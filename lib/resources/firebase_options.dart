@@ -50,19 +50,19 @@ class DefaultFirebaseOptions {
   }
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyDxIZt6znPQ7Xfw1FvCpLZvqlC06Yxhin8',
-    appId: '1:57912890425:android:a71c1805db0a96950029e8',
-    messagingSenderId: '57912890425',
-    projectId: 'symface-a257c',
-    storageBucket: 'symface-a257c.appspot.com',
+    apiKey: 'AIzaSyAIwJt5xAXvDhD15_FAVvkq3uGPbNmmtKg',
+    appId: '1:528430613397:android:1ebd61fb6899c0a395ac9c',
+    messagingSenderId: '528430613397',
+    projectId: 'simettrica-2ffec',
+    storageBucket: 'simettrica-2ffec.firebasestorage.app',
   );
 
   static const FirebaseOptions ios = FirebaseOptions(
-    apiKey: 'AIzaSyAdJ5DizAUHZx4XY3CsSYarpsF2zDVwPAY',
-    appId: '1:57912890425:ios:af48dfbe8bceff1a0029e8',
-    messagingSenderId: '57912890425',
-    projectId: 'symface-a257c',
-    storageBucket: 'symface-a257c.appspot.com',
-    iosBundleId: 'com.example.symface',
+    apiKey: 'AIzaSyCum4MIIVlL8WeA5XFJykBworX9gKIgL_o',
+    appId: '1:528430613397:ios:95347c1cd051bf1195ac9c',
+    messagingSenderId: '528430613397',
+    projectId: 'simettrica-2ffec',
+    storageBucket: 'simettrica-2ffec.firebasestorage.app',
+    iosBundleId: 'br.com.simettrica',
   );
 }

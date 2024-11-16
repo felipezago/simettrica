@@ -1,21 +1,21 @@
 {
   "project_info": {
-    "project_number": "57912890425",
-    "project_id": "symface-a257c",
-    "storage_bucket": "symface-a257c.appspot.com"
+    "project_number": "528430613397",
+    "project_id": "simettrica-2ffec",
+    "storage_bucket": "simettrica-2ffec.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:57912890425:android:a71c1805db0a96950029e8",
+        "mobilesdk_app_id": "1:528430613397:android:1ebd61fb6899c0a395ac9c",
         "android_client_info": {
-          "package_name": "com.example.symface"
+          "package_name": "br.com.simettrica"
         }
       },
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyDxIZt6znPQ7Xfw1FvCpLZvqlC06Yxhin8"
+          "current_key": "AIzaSyAIwJt5xAXvDhD15_FAVvkq3uGPbNmmtKg"
         }
       ],
       "services": {

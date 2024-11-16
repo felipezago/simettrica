@@ -1,9 +1,9 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:symface/model/customer.dart';
+import 'package:simettrica/model/customer.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
-import 'package:symface/services/user_service.dart';
-import 'package:symface/widgets/utils.dart';
+import 'package:simettrica/services/user_service.dart';
+import 'package:simettrica/widgets/utils.dart';
 
 class CustomerService {
   final UserService userService = UserService();

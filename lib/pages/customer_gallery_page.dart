@@ -1,8 +1,8 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
-import 'package:symface/model/customer.dart';
-import 'package:symface/widgets/gallery_filter_bar.dart';
-import 'package:symface/widgets/utils.dart';
+import 'package:simettrica/model/customer.dart';
+import 'package:simettrica/widgets/gallery_filter_bar.dart';
+import 'package:simettrica/widgets/utils.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class CustomerGalleryPage extends StatefulWidget {

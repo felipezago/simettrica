@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:symface/pages/login.page.dart';
-import 'package:symface/provider/user_provider.dart';
-import 'package:symface/widgets/lang_select_dropdown.dart';
-import 'package:symface/widgets/text_input_field.dart';
-import 'package:symface/widgets/utils.dart';
+import 'package:simettrica/pages/login.page.dart';
+import 'package:simettrica/provider/user_provider.dart';
+import 'package:simettrica/widgets/lang_select_dropdown.dart';
+import 'package:simettrica/widgets/text_input_field.dart';
+import 'package:simettrica/widgets/utils.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 
@@ -94,7 +94,7 @@ class _SignupPageState extends State<SignupPage> {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               LangSelectDropdown(
-                onChanged: (item) => preferredLang = item!['lang'],
+                onChanged: (item) => preferredLang = item!['locale'],
               ),
               const SizedBox(height: 10),
               Form(

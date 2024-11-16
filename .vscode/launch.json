@@ -6,18 +6,18 @@
     "configurations": [
         
         {
-            "name": "symface",
+            "name": "simettrica",
             "request": "launch",
             "type": "dart"
         },
         {
-            "name": "symface (profile mode)",
+            "name": "simettrica (profile mode)",
             "request": "launch",
             "type": "dart",
             "flutterMode": "profile"
         },
         {
-            "name": "symface (release mode)",
+            "name": "simettrica (release mode)",
             "request": "launch",
             "type": "dart",
             "flutterMode": "release"

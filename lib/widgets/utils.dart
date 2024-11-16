@@ -3,8 +3,8 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
-import 'package:symface/main.dart';
-import 'package:symface/provider/language_provider.dart';
+import 'package:simettrica/main.dart';
+import 'package:simettrica/provider/language_provider.dart';
 
 enum LoadingState { initial, loading, loaded, error }
 
@@ -81,7 +81,7 @@ InputDecoration getFormFieldInputDecorationDefault({
 
 Future<AppLocalizations> loadLocalization() async {
   final LanguageProvider langProvider = Provider.of<LanguageProvider>(
-    SymFace.navigatorKey.currentContext!,
+    Simettrica.navigatorKey.currentContext!,
     listen: false,
   );
   return await AppLocalizations.delegate.load(langProvider.locale);

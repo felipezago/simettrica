@@ -2,8 +2,8 @@ import 'dart:convert';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:symface/model/customer.dart';
-import 'package:symface/widgets/symmetry_analyzer.dart';
+import 'package:simettrica/model/customer.dart';
+import 'package:simettrica/widgets/symmetry_analyzer.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class SymmetryImagePicker extends StatelessWidget {

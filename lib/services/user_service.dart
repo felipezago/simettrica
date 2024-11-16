@@ -2,10 +2,10 @@ import 'dart:ui';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:symface/model/user.dart';
-import 'package:symface/resources/firebase_error_handler.dart';
+import 'package:simettrica/model/user.dart';
+import 'package:simettrica/resources/firebase_error_handler.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
-import 'package:symface/widgets/utils.dart';
+import 'package:simettrica/widgets/utils.dart';
 
 class UserService {
   final FirebaseAuth _auth = FirebaseAuth.instance;

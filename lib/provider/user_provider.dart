@@ -1,7 +1,7 @@
 import 'package:flutter/cupertino.dart';
-import 'package:symface/model/user.dart';
-import 'package:symface/services/user_service.dart';
-import 'package:symface/widgets/utils.dart';
+import 'package:simettrica/model/user.dart';
+import 'package:simettrica/services/user_service.dart';
+import 'package:simettrica/widgets/utils.dart';
 
 class UserProvider extends ChangeNotifier {
   UserProfile? _user;
