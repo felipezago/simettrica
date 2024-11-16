@@ -4,11 +4,11 @@ import 'package:flutter/material.dart';
 
 import 'package:iconsax/iconsax.dart';
 import 'package:provider/provider.dart';
-import 'package:symface/model/customer.dart';
-import 'package:symface/pages/customer_form.page.dart';
-import 'package:symface/provider/customer_provider.dart';
-import 'package:symface/widgets/slide_route.dart';
-import 'package:symface/widgets/utils.dart';
+import 'package:simettrica/model/customer.dart';
+import 'package:simettrica/pages/customer_form.page.dart';
+import 'package:simettrica/provider/customer_provider.dart';
+import 'package:simettrica/widgets/slide_route.dart';
+import 'package:simettrica/widgets/utils.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class CustomersList extends StatefulWidget {

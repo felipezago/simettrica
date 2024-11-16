@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
 
-import 'package:symface/pages/customers_list.page.dart';
-import 'package:symface/pages/home.page.dart';
-import 'package:symface/pages/settings.page.dart';
-import 'package:symface/provider/screen_index_provider.dart';
+import 'package:simettrica/pages/customers_list.page.dart';
+import 'package:simettrica/pages/home.page.dart';
+import 'package:simettrica/pages/settings.page.dart';
+import 'package:simettrica/provider/screen_index_provider.dart';
 
 import 'package:provider/provider.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';

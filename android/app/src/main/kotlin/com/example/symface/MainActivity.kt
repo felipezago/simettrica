@@ -1,4 +1,4 @@
-package com.example.symface
+package br.com.simettrica
 
 import io.flutter.embedding.android.FlutterActivity
 

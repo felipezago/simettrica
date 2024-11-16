@@ -1,5 +1,5 @@
 import 'package:flutter/cupertino.dart';
-import 'package:symface/pages/root.page.dart';
+import 'package:simettrica/pages/root.page.dart';
 
 class ScreenIndexProvider extends ChangeNotifier {
   ScreenIndex _currentIndex = ScreenIndex.home;

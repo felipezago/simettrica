@@ -7,13 +7,13 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:gal/gal.dart';
 import 'package:photo_view/photo_view.dart';
 import 'package:provider/provider.dart';
-import 'package:symface/model/customer.dart';
-import 'package:symface/pages/customers_list.page.dart';
-import 'package:symface/provider/customer_provider.dart';
-import 'package:symface/widgets/connected_overlay_lines.dart';
-import 'package:symface/widgets/overlay_line.dart';
-import 'package:symface/widgets/slide_route.dart';
-import 'package:symface/widgets/utils.dart';
+import 'package:simettrica/model/customer.dart';
+import 'package:simettrica/pages/customers_list.page.dart';
+import 'package:simettrica/provider/customer_provider.dart';
+import 'package:simettrica/widgets/connected_overlay_lines.dart';
+import 'package:simettrica/widgets/overlay_line.dart';
+import 'package:simettrica/widgets/slide_route.dart';
+import 'package:simettrica/widgets/utils.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 
 class SymmetryAnalyzer extends StatefulWidget {

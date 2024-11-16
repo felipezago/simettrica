@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:symface/model/customer.dart';
-import 'package:symface/services/customer_service.dart';
-import 'package:symface/widgets/utils.dart';
+import 'package:simettrica/model/customer.dart';
+import 'package:simettrica/services/customer_service.dart';
+import 'package:simettrica/widgets/utils.dart';
 
 class CustomerProvider with ChangeNotifier {
   final CustomerService _customerService = CustomerService();

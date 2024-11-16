@@ -3,12 +3,12 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:provider/provider.dart';
-import 'package:symface/pages/login.page.dart';
-import 'package:symface/pages/root.page.dart';
-import 'package:symface/provider/customer_provider.dart';
-import 'package:symface/provider/language_provider.dart';
-import 'package:symface/provider/screen_index_provider.dart';
-import 'package:symface/provider/user_provider.dart';
+import 'package:simettrica/pages/login.page.dart';
+import 'package:simettrica/pages/root.page.dart';
+import 'package:simettrica/provider/customer_provider.dart';
+import 'package:simettrica/provider/language_provider.dart';
+import 'package:simettrica/provider/screen_index_provider.dart';
+import 'package:simettrica/provider/user_provider.dart';
 import 'resources/firebase_options.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
@@ -26,28 +26,28 @@ void main() async {
           ChangeNotifierProvider(create: (_) => CustomerProvider()),
           ChangeNotifierProvider(create: (_) => LanguageProvider()),
         ],
-        child: const SymFace(),
+        child: const Simettrica(),
       ),
     ),
   );
 }
 
-class SymFace extends StatefulWidget {
+class Simettrica extends StatefulWidget {
   static final GlobalKey<NavigatorState> navigatorKey =
       GlobalKey<NavigatorState>();
 
-  const SymFace({super.key});
+  const Simettrica({super.key});
 
   @override
-  State<SymFace> createState() => _SymFaceState();
+  State<Simettrica> createState() => _SimettricaState();
 }
 
-class _SymFaceState extends State<SymFace> {
+class _SimettricaState extends State<Simettrica> {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: "SymFace",
-      navigatorKey: SymFace.navigatorKey,
+      title: "Simettrica",
+      navigatorKey: Simettrica.navigatorKey,
       locale: context.watch<LanguageProvider>().locale,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,

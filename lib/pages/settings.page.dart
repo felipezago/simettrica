@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:symface/pages/preferences.page.dart';
-import 'package:symface/pages/profile.page.dart';
-import 'package:symface/provider/customer_provider.dart';
-import 'package:symface/provider/language_provider.dart';
-import 'package:symface/provider/screen_index_provider.dart';
-import 'package:symface/provider/user_provider.dart';
-import 'package:symface/widgets/slide_route.dart';
-import 'package:symface/widgets/utils.dart';
+import 'package:simettrica/pages/preferences.page.dart';
+import 'package:simettrica/pages/profile.page.dart';
+import 'package:simettrica/provider/customer_provider.dart';
+import 'package:simettrica/provider/language_provider.dart';
+import 'package:simettrica/provider/screen_index_provider.dart';
+import 'package:simettrica/provider/user_provider.dart';
+import 'package:simettrica/widgets/slide_route.dart';
+import 'package:simettrica/widgets/utils.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class SettingsPage extends StatefulWidget {

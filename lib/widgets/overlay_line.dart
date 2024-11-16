@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:symface/widgets/triangle_line_border.dart';
+import 'package:simettrica/widgets/triangle_line_border.dart';
 
 class OverlayLine extends StatefulWidget {
   final double position;

@@ -5,12 +5,12 @@ import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:provider/provider.dart';
 import 'package:skeleton_text/skeleton_text.dart';
-import 'package:symface/model/user.dart';
-import 'package:symface/pages/root.page.dart';
-import 'package:symface/provider/screen_index_provider.dart';
-import 'package:symface/provider/user_provider.dart';
+import 'package:simettrica/model/user.dart';
+import 'package:simettrica/pages/root.page.dart';
+import 'package:simettrica/provider/screen_index_provider.dart';
+import 'package:simettrica/provider/user_provider.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
-import 'package:symface/widgets/symmetry_image_picker.dart';
+import 'package:simettrica/widgets/symmetry_image_picker.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
