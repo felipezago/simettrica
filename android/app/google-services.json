@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "57912890425",
+    "project_id": "symface-a257c",
+    "storage_bucket": "symface-a257c.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:57912890425:android:a71c1805db0a96950029e8",
+        "android_client_info": {
+          "package_name": "com.example.symface"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDxIZt6znPQ7Xfw1FvCpLZvqlC06Yxhin8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

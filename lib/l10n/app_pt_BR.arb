@@ -1,0 +1,353 @@
+{
+    "@@locale": "pt_BR",
+    "home": "Inicio",
+    "@home": {
+        "description": "Tela principal"
+    },
+    "profile": "Perfil",
+    "@profile": {
+        "description": "Perfil"
+    },
+    "settings": "Configurações",
+    "@settings": {
+        "description": "Configurações"
+    },
+    "logout": "Sair",
+    "@logout": {
+        "description": "Se desconectar do app"
+    },
+    "password": "Senha",
+    "@password": {
+        "description": "Senha"
+    },
+    "confirmPassword": "Confirme sua Senha",
+    "@confirmPassword": {
+        "description": "Confirmação da senha"
+    },
+    "name": "Nome",
+    "@name": {
+        "description": "Nome"
+    },
+    "phone": "Telefone",
+    "@phone": {
+        "description": "Telefone"
+    },
+    "register": "{verb, select, pronominal{Registre-se} other{Registrar}}",
+    "@register": {
+        "description": "Botão para se registrar",
+        "placeholders": {
+            "verb": {
+                "type": "String"
+            }
+        }
+    },
+    "registration": "Cadastro",
+    "@registration": {
+        "description": "Cadastro"
+    },
+    "login": "Entrar",
+    "@login": {
+        "description": "Botão para login"
+    },
+    "doesntHaveAcc": "Não tem uma conta?",
+    "@doesntHaveAcc": {
+        "description": "Mensagem na tela de login para se registrar"
+    },
+    "loginTitle": "Login",
+    "@loginTitle": {
+        "description": "Titulo do Login"
+    },
+    "email": "Email",
+    "@email": {
+        "description": "Email"
+    },
+    "requiredField": "Campo Obrigatório!",
+    "@requiredField": {
+        "description": "Mensagem de campo obrigatório"
+    },
+    "passwordDontMatch": "As senhas não são iguais.",
+    "@passwordDontMatch": {
+        "description": "Mensagem de erro onde as senhas não sao iguais no cadastro"
+    },
+    "emailInUse": "Já existe um usuário cadastrado com o mesmo email.",
+    "@emailInUse": {
+        "description": "Mensagem de erro onde já existe um usuario cadastrado com o mesmo email"
+    },
+    "invalidEmail": "Email inválido.",
+    "@invalidEmail": {
+        "description": "Mensagem de erro onde o email é inválido"
+    },
+    "operationNotAllowed": "Operação não permitida.",
+    "@operationNotAllowed": {
+        "description": "Mensagem de erro onde operação não é permitida"
+    },
+    "weakPassword": "Senha muito fraca.",
+    "@weakPassword": {
+        "description": "Mensagem de erro onde senha é muito fraca"
+    },
+    "invalidCredentials": "Credenciais inválidas.",
+    "@invalidCredentials": {
+        "description": "Mensagem de erro onde credenciais de login são inválidas"
+    },
+    "error": "Erro",
+    "@error": {
+        "description": "Mensagem de erro"
+    },
+    "customers": "Clientes",
+    "@customers": {
+        "description": "Clientes"
+    },
+    "customer": "Cliente",
+    "@customer": {
+        "description": "Cliente"
+    },
+    "symmetry": "Simetria",
+    "@symmetry": {
+        "description": "Simetria"
+    },
+    "welcome": "Bem Vindo (a)",
+    "@welcome": {
+        "description": "Mensagem de Bem vindo (a)"
+    },
+    "endsInHours": "Termina em {hours} horas.",
+    "@endsInHours": {
+        "description": "Mensagem para avisar que promoção termina em tantas horas.",
+        "placeholders": {
+            "hours": {
+                "type": "int",
+                "example": "2"
+            }
+        }
+    },
+    "endsInDays": "Termina em {days} dias.",
+    "@endsInDays": {
+        "description": "Mensagem para avisar que promoção termina em tantos dias.",
+        "placeholders": {
+            "days": {
+                "type": "int",
+                "example": "2"
+            }
+        }
+    },
+    "premiumTitle": "Seja Premium",
+    "@premiumTitle": {
+        "description": "Título do badge de recursos premium"
+    },
+    "premiumDescription": "Desbloqueie todos os recursos e armazenamento ilimitado.",
+    "@premiumDescription": {
+        "description": "Descrição do badge de recursos premium"
+    },
+    "shortcuts": "Atalhos",
+    "@shortcuts": {
+        "description": "Atalhos"
+    },
+    "startSymmetry": "Iniciar análise de simetria",
+    "@startSymmetry": {
+        "description": "Descrição do atalho de simetria"
+    },
+    "customersList": "Lista de Clientes",
+    "@customersList": {
+        "description": "Descrição do atalho de clientes"
+    },
+    "search": "Pesquisar",
+    "@search": {
+        "description": "Pesquisar"
+    },
+    "newStr": "{genero, select, fem{Nova} mult_fem{Novas} mult_masc{Novos} other{Novo}}",
+    "@newStr": {
+        "description": "Novo",
+        "placeholders": {
+            "genero": {
+                "type": "String"
+            }
+        }
+    },
+    "preferences": "Preferências",
+    "@preferences": {
+        "description": "Preferências"
+    },
+    "subscription": "Assinatura",
+    "@subscription": {
+        "description": "Assinatura"
+    },
+    "manageSubscription": "Gerenciar Assinatura",
+    "@manageSubscription": {
+        "description": "Gerenciar Assinatura"
+    },
+    "support": "Suporte",
+    "@support": {
+        "description": "Suporte"
+    },
+    "feedback": "Feedback",
+    "@feedback": {
+        "description": "Feedback"
+    },
+    "selectLang": "Selecione a Linguagem",
+    "@selectLang":{
+        "description": "Selecione a Linguagem"
+    },
+    "noCustomer": "Nenhum cliente encontrado...",
+    "@noCustomer":{
+        "description": "Mensagem de nenhum cliente encontrado"
+    },
+    "errorLoadingCustomers": "Erro ao carregar os clientes. Tente novamente mais tarde.",
+    "@errorLoadingCustomers":{
+        "description": "Mensagem de erro ao carregar clientes"
+    },
+    "errorLoadingProfile": "Erro ao carregar perfil. Tente novamente mais tarde.",
+    "@errorLoadingProfile":{
+        "description": "Mensagem de erro ao carregar perfil"
+    },
+    "deleteAccount": "Deletar conta",
+    "@deleteAccount":{
+        "description": "Deletar conta"
+    },
+    "yes": "Sim",
+    "@yes":{
+        "description": "Sim"
+    },
+    "no": "Não",
+    "@no":{
+        "description": "Não"
+    },
+    "cancel": "Cancelar",
+    "@cancel":{
+        "description": "Cancelar"
+    },
+    "confirmation": "Confirmação",
+    "@confirmation":{
+        "description": "Confirmação"
+    },
+    "confirmRemoveCustomer": "Você tem certeza que deseja excluir esse cliente?",
+    "@confirmRemoveCustomer":{
+        "description": "Mensagem de confirmação de remoção de cliente"
+    },
+    "customerCreated": "Cliente criado com sucesso!",
+    "@customerCreated":{
+        "description": "Mensagem de confirmação de criação do cliente"
+    },
+    "customerUpdated": "Cliente atualizado com sucesso!",
+    "@customerUpdated":{
+        "description": "Mensagem de confirmação de atualização do cliente"
+    },
+    "customerRemoved": "Cliente removido com sucesso!",
+    "@customerRemoved":{
+        "description": "Mensagem de confirmação de remoção do cliente"
+    },
+    "invalidCustomer": "Cliente Inválido",
+    "@invalidCustomer":{
+        "description": "Mensagem de cliente inválido"
+    },
+    "ok": "OK",
+    "@ok":{
+        "description": "OK"
+    },
+    "account": "Conta",
+    "@account":{
+        "description": "Conta"
+    },
+    "customerWithSamePhoneError": "Já existe um cliente com o mesmo telefone.",
+    "@customerWithSamePhoneError":{
+        "description": "Mensagem de erro informando que já existe cliente com o mesmo telefone"
+    },
+    "chooseFromGallery": "Escolher da Galeria",
+    "@chooseFromGallery":{
+        "description": "Escolher da Galeria"
+    },
+    "takePicture": "Tirar Foto",
+    "@takePicture":{
+        "description": "Tirar Foto"
+    },
+    "profileUpdated": "Perfil atualizado com sucesso!",
+    "@profileUpdated":{
+        "description": "Mensagem de confirmação de atualização do Perfil"
+    },
+    "invalidUser": "Usuário inválido.",
+    "@invalidUser":{
+        "description": "Mensagem de Usuário inválido."
+    },
+    "unknown": "Desconhecido",
+    "@unknown":{
+        "description": "Desconhecido"
+    },
+    "deletingAccount": "Deletando conta",
+    "@deletingAccount":{
+        "description": "Deletando conta"
+    },
+    "deleteAccountDescription": "Ao deletar sua conta todas suas informações serão removidas da nossa base de dados. Essa ação não pode ser desfeita.",
+    "@deleteAccountDescription":{
+        "description": "Mensagem descrevendo o que acontecerá ao deletar a conta."
+    },
+    "insertPasswordToConfirm": "Para confirmar, informe sua senha",
+    "@insertPasswordToConfirm":{
+        "description": "Mensagem solicitando informar a senha para deletar a conta"
+    },
+    "delete": "Deletar",
+    "@delete":{
+        "description": "Deletar"
+    },
+    "informPasswordError": "Informe a senha",
+    "@informPasswordError":{
+        "description": "Mensagem de erro solicitando para informar a senha"
+    },
+    "accountDeleted": "Conta excluida com sucesso!",
+    "@accountDeleted":{
+        "description": "Mensagem de conta excluida com sucesso."
+    },
+    "emailUpdate": "Atualização de Email",
+    "@emailUpdate":{
+        "description": "Atualização de Email"
+    },
+    "insertNewEmail": "Insira o novo email",
+    "@insertNewEmail":{
+        "description": "Insira o novo email"
+    },
+    "emailUpdateDescription1": "Após solicitar a atualização você receberá um email de confirmação no novo email, e após confirmar seu email será atualizado.",
+    "@emailUpdateDescription1":{
+        "description": "Descrição de atualizaçao de email paragrafo 1"
+    },
+    "emailUpdateDescription2": "Depois de confirmado o email, será necessário fazer o login novamente no aplicativo.",
+    "@emailUpdateDescription2":{
+        "description": "Descrição de atualizaçao de email paragrafo 2"
+    },
+    "update": "Atualizar",
+    "@update":{
+        "description": "Atualizar"
+    },
+    "emailUpdateSuccess": "Solicitação de atualização de email enviada!",
+    "@emailUpdateSuccess":{
+        "description": "Mensagem de sucesso ao atualizar email"
+    },
+    "sameEmailUpdateError": "Email informado é o mesmo que está cadastrado.",
+    "@sameEmailUpdateError":{
+        "description": "Mensagem de erro informando que qmail informado é o mesmo que está cadastrado."
+    },
+    "save": "Salvar",
+    "@save":{
+        "description": "Salvar"
+    },
+    "gallery": "Galeria",
+    "@gallery":{
+        "description": "Galeria"
+    },
+    "noImgFound": "Nenhuma imagem encontrada",
+    "@noImgFound":{
+        "description": "Mensage de nenhuma imagem encontrada"
+    },
+    "imgSaved": "Imagem salva com sucesso!",
+    "@imgSaved":{
+        "description": "Mensage de imagem salva com sucesso"
+    },
+    "all": "Todos",
+    "@all":{
+        "description": "Todos"
+    },
+    "year": "Ano",
+    "@year":{
+        "description": "Ano"
+    },
+    "month": "Mês",
+    "@month":{
+        "description": "Mês"
+    }
+}

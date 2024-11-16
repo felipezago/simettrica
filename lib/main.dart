@@ -1,136 +1,92 @@
-import 'dart:convert';
-import 'package:flutter/cupertino.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
-import 'package:image_picker/image_picker.dart';
-import 'package:symface/overlaid_image.dart';
+import 'package:loader_overlay/loader_overlay.dart';
+import 'package:provider/provider.dart';
+import 'package:symface/pages/login.page.dart';
+import 'package:symface/pages/root.page.dart';
+import 'package:symface/provider/customer_provider.dart';
+import 'package:symface/provider/language_provider.dart';
+import 'package:symface/provider/screen_index_provider.dart';
+import 'package:symface/provider/user_provider.dart';
+import 'resources/firebase_options.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
-void main() {
-  runApp(const SymFace());
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+
+  runApp(
+    GlobalLoaderOverlay(
+      child: MultiProvider(
+        providers: [
+          ChangeNotifierProvider(create: (_) => UserProvider()),
+          ChangeNotifierProvider(create: (_) => ScreenIndexProvider()),
+          ChangeNotifierProvider(create: (_) => CustomerProvider()),
+          ChangeNotifierProvider(create: (_) => LanguageProvider()),
+        ],
+        child: const SymFace(),
+      ),
+    ),
+  );
 }
 
-class SymFace extends StatelessWidget {
+class SymFace extends StatefulWidget {
+  static final GlobalKey<NavigatorState> navigatorKey =
+      GlobalKey<NavigatorState>();
+
   const SymFace({super.key});
 
   @override
+  State<SymFace> createState() => _SymFaceState();
+}
+
+class _SymFaceState extends State<SymFace> {
+  @override
   Widget build(BuildContext context) {
     return MaterialApp(
+      title: "SymFace",
+      navigatorKey: SymFace.navigatorKey,
+      locale: context.watch<LanguageProvider>().locale,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(
-        appBar: AppBar(
-          toolbarTextStyle: Theme.of(context).textTheme.bodyMedium,
-          titleTextStyle: Theme.of(context).textTheme.titleLarge,
-          title: const Text("SymFace"),
-          centerTitle: true,
-          elevation: 0,
-          backgroundColor: Color(0xFFA5C4D4),
-        ),
-        body: const SelectImage(),
-      ),
-      theme: ThemeData(
-        primaryColor: const Color(0xFF2C3E50),
-        colorScheme: ColorScheme.fromSwatch().copyWith(
-          primary: const Color(0xFF2C3E50),
-          secondary: const Color(0xFFA5C4D4),
-        ),
-        scaffoldBackgroundColor: const Color(0xFF2C3E50),
-        textTheme: const TextTheme(
-          bodyLarge: TextStyle(color: Colors.black),
-          titleLarge: TextStyle(color: Color(0xFF2C3E50)),
-        ),
-      ),
-    );
-  }
-}
-
-class SelectImage extends StatefulWidget {
-  const SelectImage({super.key});
-
-  @override
-  State<SelectImage> createState() => _SelectImageState();
-}
-
-class _SelectImageState extends State<SelectImage> {
-  final picker = ImagePicker();
-
-  Future<String?> getImageFromGallery() async {
-    final pickedFile = await picker.pickImage(source: ImageSource.gallery);
-    if (pickedFile != null) {
-      return base64Encode(await pickedFile.readAsBytes());
-    }
-    return null;
-  }
-
-  Future<String?> getImageFromCamera() async {
-    final pickedFile = await picker.pickImage(source: ImageSource.camera);
-    if (pickedFile != null) {
-      return base64Encode(await pickedFile.readAsBytes());
-    }
-    return null;
-  }
-
-  void showOptions() {
-    showCupertinoModalPopup(
-      context: context,
-      builder: (context) => CupertinoActionSheet(
-        actions: [
-          CupertinoActionSheetAction(
-            child: const Text('Escolher da Galeria'),
-            onPressed: () async {
-              String? image = await getImageFromGallery();
-              if (image != null && context.mounted) {
-                Navigator.of(context).pop(); // Fecha o modal
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => OverlaidImage(img: image),
-                  ),
+        body: StreamBuilder(
+          stream: FirebaseAuth.instance.authStateChanges(),
+          builder: (ctx, snapshot) {
+            if (snapshot.connectionState == ConnectionState.active) {
+              if (snapshot.hasData) {
+                return FutureBuilder(
+                  future: context
+                      .read<LanguageProvider>()
+                      .loadUserPreferredLocale(snapshot.data?.uid),
+                  builder: (context, localeSnapshot) {
+                    if (localeSnapshot.connectionState ==
+                        ConnectionState.done) {
+                      return const RootPage();
+                    } else {
+                      return const Center(child: CircularProgressIndicator());
+                    }
+                  },
+                );
+              } else if (snapshot.hasError) {
+                return Center(
+                  child: Text(snapshot.error.toString()),
                 );
               }
-            },
-          ),
-          CupertinoActionSheetAction(
-            child: const Text('Tirar Foto'),
-            onPressed: () async {
-              String? image = await getImageFromCamera();
-              if (image != null && context.mounted) {
-                Navigator.of(context).pop(); // Fecha o modal
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => OverlaidImage(img: image),
-                  ),
-                );
-              }
-            },
-          ),
-        ],
-        cancelButton: CupertinoActionSheetAction(
-          child: const Text('Cancelar'),
-          onPressed: () {
-            Navigator.of(context).pop(); // Fecha o modal
+            }
+
+            if (snapshot.connectionState == ConnectionState.waiting) {
+              return const Center(child: CircularProgressIndicator());
+            }
+
+            return const LoginPage();
           },
         ),
       ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: ElevatedButton.icon(
-        style: ButtonStyle(
-            backgroundColor: MaterialStatePropertyAll(
-                Theme.of(context).colorScheme.secondary),
-            foregroundColor: MaterialStatePropertyAll(
-                Theme.of(context).colorScheme.primary)),
-        icon: const Icon(Icons.camera_alt),
-        label: Text(
-          "Selecione uma Foto",
-          style: TextStyle(
-            color: Theme.of(context).colorScheme.primary,
-          ),
-        ),
-        onPressed: showOptions,
-      ),
+      theme: ThemeData.dark(useMaterial3: true),
+      darkTheme: ThemeData.dark(useMaterial3: true),
     );
   }
 }
