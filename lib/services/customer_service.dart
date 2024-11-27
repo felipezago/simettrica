@@ -24,29 +24,10 @@ class CustomerService {
         await customerCollection.get();
     if (customersSnapshot.docs.isEmpty) return null;
 
-    List<Customer> customers = [];
-    for (var doc in customersSnapshot.docs) {
+    return customersSnapshot.docs.map((doc) {
       final customerData = doc.data();
-
-      final imagesSnapshot = await doc.reference.collection('images').get();
-      final List<CustomerImage> images = imagesSnapshot.docs.map((imageDoc) {
-        final data = imageDoc.data();
-        return CustomerImage(
-          image: data['image'],
-          customDatetime: DateTime.fromMicrosecondsSinceEpoch(
-            (data['datetime'] as Timestamp).microsecondsSinceEpoch,
-          ),
-        );
-      }).toList();
-
-      final Customer customer = customerData.copyWith(
-        uid: doc.id,
-        images: images,
-      );
-      customers.add(customer);
-    }
-
-    return customers;
+      return customerData.copyWith(uid: doc.id);
+    }).toList();
   }
 
   Future<String?> createOrUpdate(Customer customer) async {
@@ -92,6 +73,12 @@ class CustomerService {
           toFirestore: (CustomerImage customerImg, options) =>
               customerImg.toFirestore(),
         );
+  }
+
+  Future<List<CustomerImage>> getImages(String customerUid) async {
+    final QuerySnapshot<CustomerImage> imagesSnapshot =
+        await getCustomerImageCollection(customerUid).get();
+    return imagesSnapshot.docs.map((imageDoc) => imageDoc.data()).toList();
   }
 
   Future<void> saveImage(String customerUid, CustomerImage customerImg) async {

@@ -68,6 +68,21 @@ class CustomerProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  Future<List<CustomerImage>?> getImages(String customerUid) async {
+    _state = LoadingState.loading;
+
+    List<CustomerImage>? images;
+    try {
+      images = await _customerService.getImages(customerUid);
+      _state = LoadingState.loaded;
+    } catch (e) {
+      _state = LoadingState.error;
+    }
+
+    notifyListeners();
+    return images;
+  }
+
   Future<void> saveImage(String customerUid, CustomerImage customerImg) async {
     _state = LoadingState.loading;
 

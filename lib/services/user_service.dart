@@ -146,18 +146,9 @@ class UserService {
   Future<UserProfile> getUserDetails() async {
     final DocumentSnapshot<Map<String, dynamic>> snapshot =
         await userCollection.doc(currentUser!.uid).get();
-    final Map<String, dynamic>? data = snapshot.data();
+    UserProfile userProfile = UserProfile.fromJson(snapshot);
 
-    String? lang = data?['lang'];
-    Locale? language;
-    if (lang != null) {
-      language = getLocaleFromStr(lang);
-    }
-
-    return UserProfile(
-      uid: data?['uid'],
-      profilePicture: data?['profile_pic'],
-      preferredLang: language ?? const Locale("pt", "BR"),
+    return userProfile.copyWith(
       name: currentUser!.displayName,
       email: currentUser!.email,
     );

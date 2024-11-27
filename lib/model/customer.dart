@@ -1,3 +1,5 @@
+import 'dart:collection';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:intl/intl.dart';
 
@@ -53,56 +55,6 @@ class Customer {
       images: images ?? this.images,
     );
   }
-
-  Map<String, List<CustomerImage>> groupImagesByMonth() {
-    if (images == null) return {};
-
-    final Map<String, List<CustomerImage>> groupedImages = {};
-    for (final CustomerImage image in images!) {
-      final String monthYear = DateFormat('yyyy-MM').format(image.datetime);
-      if (!groupedImages.containsKey(monthYear)) {
-        groupedImages[monthYear] = [];
-      }
-      groupedImages[monthYear]!.add(image);
-    }
-
-    return groupedImages;
-  }
-
-  Map<String, List<CustomerImage>> filterImagesByDate({
-    String? year,
-    String? month,
-  }) {
-    if (images == null) return {};
-
-    final Map<String, List<CustomerImage>> filtered = {};
-    for (final CustomerImage image in images!) {
-      final String imageYear = DateFormat('yyyy').format(image.datetime);
-      final String imageMonth = DateFormat('MM').format(image.datetime);
-
-      if ((year == null || imageYear == year) &&
-          (month == null || imageMonth == month)) {
-        final String monthYear = DateFormat('yyyy-MM').format(image.datetime);
-        if (!filtered.containsKey(monthYear)) {
-          filtered[monthYear] = [];
-        }
-        filtered[monthYear]!.add(image);
-      }
-    }
-
-    return filtered;
-  }
-
-  List<String> getAvailableYearsFromImages() {
-    if (images == null) return [];
-
-    final List<String> years = images!
-        .map((image) => DateFormat('yyyy').format(image.datetime))
-        .toSet()
-        .toList();
-    years.sort((a, b) => b.compareTo(a));
-    return years;
-  }
 }
 
 class CustomerImage {
@@ -123,7 +75,9 @@ class CustomerImage {
     final data = snapshot.data();
     return CustomerImage(
       image: data?['image'],
-      customDatetime: data?['datetime'],
+      customDatetime: DateTime.fromMicrosecondsSinceEpoch(
+        (data?['datetime'] as Timestamp).microsecondsSinceEpoch,
+      ),
     );
   }
 
@@ -132,5 +86,31 @@ class CustomerImage {
       "image": image,
       "datetime": datetime,
     };
+  }
+
+  static Map<String, List<CustomerImage>> groupImagesByMonth(
+      List<CustomerImage> images) {
+    final Map<String, List<CustomerImage>> groupedImages = {};
+    for (final CustomerImage image in images) {
+      final String monthYear = DateFormat('yyyy-MM').format(image.datetime);
+      if (!groupedImages.containsKey(monthYear)) {
+        groupedImages[monthYear] = [];
+      }
+      groupedImages[monthYear]!.add(image);
+    }
+
+    final Map<String, List<CustomerImage>> sortedGroupedImages = SplayTreeMap(
+      (a, b) => b.compareTo(a),
+    )..addAll(groupedImages);
+    return sortedGroupedImages;
+  }
+
+  static List<String> getAvailableYearsFromImages(List<CustomerImage> images) {
+    final List<String> years = images
+        .map((image) => DateFormat('yyyy').format(image.datetime))
+        .toSet()
+        .toList();
+    years.sort((a, b) => b.compareTo(a));
+    return years;
   }
 }

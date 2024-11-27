@@ -1,10 +1,20 @@
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:flutter_image_compress/flutter_image_compress.dart';
+import 'package:flutter_windowmanager/flutter_windowmanager.dart';
+import 'package:google_mobile_ads/google_mobile_ads.dart';
+import 'package:iconsax/iconsax.dart';
 import 'package:provider/provider.dart';
 import 'package:simettrica/main.dart';
+import 'package:simettrica/model/customer.dart';
+import 'package:simettrica/pages/symmetry_analyzer.page.dart';
 import 'package:simettrica/provider/language_provider.dart';
+import 'package:loader_overlay/loader_overlay.dart';
+import 'package:simettrica/services/daily_usage_service.dart';
+import 'package:simettrica/widgets/slide_route.dart';
 
 enum LoadingState { initial, loading, loaded, error }
 
@@ -150,5 +160,195 @@ Locale getLocaleFromStr(String locale) {
   return Locale.fromSubtags(
     languageCode: nameSplitted[0],
     countryCode: nameSplitted[1],
+  );
+}
+
+/// Compress a `Uint8List` image.
+Future<Uint8List?> compressImageFromUint8List(
+  Uint8List inputImageData, {
+  int quality = 50,
+  int minWidth = 300,
+  int minHeight = 300,
+}) async {
+  return await FlutterImageCompress.compressWithList(
+    inputImageData,
+    quality: quality,
+    minWidth: minWidth,
+    minHeight: minHeight,
+    format: CompressFormat.jpeg,
+  );
+}
+
+Future<void> disableScreenshots() async {
+  await FlutterWindowManager.addFlags(FlutterWindowManager.FLAG_SECURE);
+}
+
+Future<void> enableScreenshots() async {
+  await FlutterWindowManager.clearFlags(FlutterWindowManager.FLAG_SECURE);
+}
+
+Future<void> showError(BuildContext context, String description) async {
+  final AppLocalizations? localization = AppLocalizations.of(context);
+
+  await showDialog(
+    context: context,
+    builder: (context) {
+      return AlertDialog(
+        title: Text(localization!.error),
+        content: Text(description),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(localization.ok),
+          ),
+        ],
+      );
+    },
+  );
+}
+
+/// Shows an interstitial ad.
+Future<void> showIntersitialAd(
+  BuildContext context, {
+  required VoidCallback onAdClosed,
+}) async {
+  final loaderOverlay = context.loaderOverlay;
+
+  // TODO: replace this test ad unit with your own ad unit.
+  final adUnitId = Platform.isAndroid
+      ? 'ca-app-pub-3940256099942544/1033173712'
+      : 'ca-app-pub-3940256099942544/4411468910';
+
+  loaderOverlay.show();
+  await InterstitialAd.load(
+    adUnitId: adUnitId,
+    request: const AdRequest(),
+    adLoadCallback: InterstitialAdLoadCallback(
+      onAdLoaded: (ad) {
+        loaderOverlay.hide();
+
+        ad.fullScreenContentCallback = FullScreenContentCallback(
+          // Called when the ad failed to show full screen content.
+          onAdFailedToShowFullScreenContent: (ad, err) {
+            ad.dispose();
+            onAdClosed();
+          },
+          // Called when the ad dismissed full screen content.
+          onAdDismissedFullScreenContent: (ad) {
+            ad.dispose();
+            onAdClosed();
+          },
+        );
+
+        ad.show();
+      },
+      onAdFailedToLoad: (LoadAdError error) {
+        debugPrint('InterstitialAd failed to load: $error');
+      },
+    ),
+  );
+}
+
+/// Shows an rewarded ad.
+Future<void> showRewardedAd(
+  BuildContext context, {
+  Customer? customer,
+}) async {
+  final DailyUsageService dailyUsageService = DailyUsageService();
+  final AppLocalizations? localization = AppLocalizations.of(context);
+  final loaderOverlay = context.loaderOverlay;
+
+  loaderOverlay.show();
+  bool isRewarded = await dailyUsageService.isRewarded();
+  loaderOverlay.hide();
+  if (!context.mounted) return;
+
+  await showDialog(
+    context: context,
+    builder: (context) {
+      return AlertDialog(
+        title: Text(localization!.ops),
+        content: Text(localization.limitExceededMsg),
+        actions: <Widget>[
+          if (!isRewarded)
+            ElevatedButton.icon(
+              onPressed: () async {
+                await loadAndShowRewardedAd(context, customer: customer);
+              },
+              style: ElevatedButton.styleFrom(
+                padding: const EdgeInsets.fromLTRB(20, 10, 20, 10),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10.0),
+                ),
+              ),
+              label: Text(
+                localization.watchVideo,
+                style: TextStyle(color: Colors.green),
+              ),
+              icon: Icon(
+                Iconsax.video,
+                color: Colors.green,
+              ),
+            ),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: Text(
+              localization.cancel,
+              style: TextStyle(
+                color: Colors.grey,
+              ),
+            ),
+          ),
+        ],
+      );
+    },
+  );
+}
+
+Future<void> loadAndShowRewardedAd(
+  BuildContext context, {
+  Customer? customer,
+}) async {
+  final loaderOverlay = context.loaderOverlay;
+  loaderOverlay.show();
+
+  // TODO: replace this test ad unit with your own ad unit.
+  final adUnitId = Platform.isAndroid
+      ? 'ca-app-pub-3940256099942544/5224354917'
+      : 'ca-app-pub-3940256099942544/1712485313';
+
+  await RewardedAd.load(
+    adUnitId: adUnitId,
+    request: const AdRequest(),
+    rewardedAdLoadCallback: RewardedAdLoadCallback(
+      onAdLoaded: (ad) async {
+        loaderOverlay.hide();
+
+        ad.fullScreenContentCallback = FullScreenContentCallback(
+          onAdFailedToShowFullScreenContent: (ad, err) {
+            ad.dispose();
+          },
+          onAdDismissedFullScreenContent: (ad) {
+            ad.dispose();
+          },
+        );
+
+        await ad.show(
+          onUserEarnedReward: (AdWithoutView ad, RewardItem rewardItem) {
+            final dailyUsageService = DailyUsageService();
+            dailyUsageService.setRewarded();
+            Navigator.of(context).pushReplacement(
+              SlideRightRoute(
+                page: SymmetryAnalyzer(customer: customer),
+              ),
+            );
+          },
+        );
+      },
+      onAdFailedToLoad: (LoadAdError error) {
+        loaderOverlay.hide();
+        debugPrint('RewardedAd failed to load: $error');
+      },
+    ),
   );
 }

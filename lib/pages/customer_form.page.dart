@@ -3,14 +3,16 @@ import 'dart:convert';
 import 'package:extended_masked_text/extended_masked_text.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_speed_dial/flutter_speed_dial.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 import 'package:simettrica/model/customer.dart';
 import 'package:simettrica/pages/customer_gallery_page.dart';
+import 'package:simettrica/pages/symmetry_analyzer.page.dart';
 import 'package:simettrica/provider/customer_provider.dart';
+import 'package:simettrica/services/daily_usage_service.dart';
 import 'package:simettrica/widgets/slide_route.dart';
-import 'package:simettrica/widgets/symmetry_image_picker.dart';
 import 'package:simettrica/widgets/text_input_field.dart';
 import 'package:simettrica/widgets/utils.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
@@ -31,10 +33,13 @@ class _CustomerFormPageState extends State<CustomerFormPage> {
       MaskedTextController(mask: '(00) 00000-0000');
 
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
+  final DailyUsageService dailyUsageService = DailyUsageService();
 
   bool get isCreate => widget.customer == null;
 
   String? profilePicture;
+
+  bool isPremium = false;
 
   @override
   void initState() {
@@ -148,8 +153,10 @@ class _CustomerFormPageState extends State<CustomerFormPage> {
       return AssetImage("assets/blank_avatar.png");
     }
 
-    return Image.memory(base64Decode(profilePicture!), fit: BoxFit.fitHeight)
-        .image;
+    return Image.memory(
+      base64Decode(profilePicture!),
+      fit: BoxFit.fitHeight,
+    ).image;
   }
 
   uploadProfilePicture() async {
@@ -321,22 +328,63 @@ class _CustomerFormPageState extends State<CustomerFormPage> {
                   child: const Icon(Iconsax.camera),
                   backgroundColor: Colors.deepPurple,
                   label: localization.symmetry,
-                  onTap: () => SymmetryImagePicker.showSymmetryPicker(
-                    context,
-                    customer: widget.customer,
-                  ),
+                  onTap: () async {
+                    final bool canUse = await dailyUsageService.canUse();
+                    if (!context.mounted) return;
+                    if (!canUse) {
+                      await showRewardedAd(
+                        context,
+                        customer: widget.customer,
+                      );
+                      return;
+                    }
+
+                    await showIntersitialAd(
+                      context,
+                      onAdClosed: () {
+                        if (mounted) {
+                          Navigator.of(context).pushReplacement(
+                            SlideRightRoute(
+                              page: SymmetryAnalyzer(customer: widget.customer),
+                            ),
+                          );
+                        }
+                      },
+                    );
+                  },
                 ),
                 SpeedDialChild(
-                  child: const Icon(Iconsax.gallery),
-                  backgroundColor: Colors.deepPurple,
                   label: localization.gallery,
-                  onTap: () => Navigator.of(context).push(
-                    SlideRightRoute(
-                      page: CustomerGalleryPage(
-                        customer: widget.customer!,
+                  backgroundColor: Colors.deepPurple,
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      const Icon(Iconsax.gallery),
+                      Visibility(
+                        visible: !isPremium,
+                        child: Positioned(
+                          top: -20,
+                          right: -15,
+                          child: Icon(
+                            FontAwesomeIcons.lock,
+                            size: 20,
+                            color: Colors.redAccent,
+                          ),
+                        ),
                       ),
-                    ),
+                    ],
                   ),
+                  onTap: () {
+                    if (!isPremium) return; // TODO: SEJA PREMIUM
+
+                    Navigator.of(context).push(
+                      SlideRightRoute(
+                        page: CustomerGalleryPage(
+                          customer: widget.customer!,
+                        ),
+                      ),
+                    );
+                  },
                 ),
               ],
             ),
