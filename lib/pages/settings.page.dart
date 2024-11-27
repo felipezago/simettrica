@@ -142,7 +142,7 @@ class _SettingsPageState extends State<SettingsPage> {
                           bottom: Radius.circular(10)),
                     ),
                     child: ListTile(
-                      title: Text(localization.feedback),
+                      title: Text(localization.suggestions),
                       trailing: Icon(Icons.arrow_forward_ios),
                     ),
                   ),

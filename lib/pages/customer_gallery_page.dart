@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:simettrica/model/customer.dart';
+import 'package:simettrica/provider/customer_image_provider.dart';
 import 'package:simettrica/widgets/gallery_filter_bar.dart';
 import 'package:simettrica/widgets/utils.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
@@ -22,17 +24,10 @@ class _CustomerGalleryPageState extends State<CustomerGalleryPage> {
   @override
   void initState() {
     super.initState();
-    groupedImages = widget.customer.groupImagesByMonth();
-  }
-
-  void onFilterChanged(String? year, String? month) {
-    setState(() {
-      selectedYear = year;
-      selectedMonth = month;
-      groupedImages = widget.customer.filterImagesByDate(
-        year: year,
-        month: month,
-      );
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final imageProvider =
+          Provider.of<CustomerImageProvider>(context, listen: false);
+      imageProvider.loadCustomerImages(widget.customer.uid!);
     });
   }
 
@@ -57,72 +52,99 @@ class _CustomerGalleryPageState extends State<CustomerGalleryPage> {
 
     return Scaffold(
       appBar: getDefaultAppBar(ctx: context, title: localization!.gallery),
-      body: Container(
-        padding: EdgeInsets.all(20),
-        child: Column(
-          children: [
-            const SizedBox(height: 10),
-            GalleryFilterBar(
-              onFilter: onFilterChanged,
-              availableYears: widget.customer.getAvailableYearsFromImages(),
-            ),
-            const SizedBox(height: 20),
-            Expanded(
-              child: groupedImages.isEmpty
-                  ? Center(
-                      child: Text(
-                        localization.noImgFound,
-                        style: TextStyle(fontSize: 18, color: Colors.grey),
-                      ),
-                    )
-                  : ListView.builder(
-                      itemCount: groupedImages.keys.length,
-                      itemBuilder: (context, index) {
-                        final monthYear = groupedImages.keys.elementAt(index);
-                        final imagesForMonth = groupedImages[monthYear]!;
+      body: Consumer<CustomerImageProvider>(
+        builder: (context, imageProvider, child) {
+          if (imageProvider.state == LoadingState.loading) {
+            return Center(child: CircularProgressIndicator());
+          }
 
-                        return Card(
-                          child: Padding(
-                            padding: const EdgeInsets.all(20),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  monthYear,
-                                  style: TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 18,
-                                  ),
-                                ),
-                                GridView.builder(
-                                  shrinkWrap: true,
-                                  physics: NeverScrollableScrollPhysics(),
-                                  gridDelegate:
-                                      SliverGridDelegateWithFixedCrossAxisCount(
-                                    crossAxisCount: 3,
-                                    crossAxisSpacing: 4.0,
-                                    mainAxisSpacing: 4.0,
-                                  ),
-                                  itemCount: imagesForMonth.length,
-                                  itemBuilder: (context, index) {
-                                    final image = imagesForMonth[index];
-                                    return GestureDetector(
-                                      onTap: () => showFullScreenImage(
-                                          context, image.image),
-                                      child: Image.memory(
-                                          base64Decode(image.image)),
-                                    );
-                                  },
-                                ),
-                              ],
-                            ),
+          if (imageProvider.state == LoadingState.error) {
+            return Center(
+              child: Text(
+                localization.noImgFound,
+                style: TextStyle(fontSize: 18, color: Colors.red),
+              ),
+            );
+          }
+
+          final groupedImages = imageProvider.groupedImages;
+
+          return Container(
+            padding: EdgeInsets.all(20),
+            child: Column(
+              children: [
+                const SizedBox(height: 10),
+                GalleryFilterBar(
+                  onFilter: (year, month) {
+                    imageProvider.filterImages(year: year, month: month);
+                  },
+                  availableYears: CustomerImage.getAvailableYearsFromImages(
+                    imageProvider.allImages,
+                  ),
+                ),
+                const SizedBox(height: 20),
+                Expanded(
+                  child: groupedImages.isEmpty
+                      ? Center(
+                          child: Text(
+                            localization.noImgFound,
+                            style: TextStyle(fontSize: 18, color: Colors.grey),
                           ),
-                        );
-                      },
-                    ),
+                        )
+                      : ListView.builder(
+                          itemCount: groupedImages.keys.length,
+                          itemBuilder: (context, index) {
+                            final monthYear =
+                                groupedImages.keys.elementAt(index);
+                            final imagesForMonth = groupedImages[monthYear]!;
+
+                            return Card(
+                              child: Padding(
+                                padding: const EdgeInsets.all(20),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      monthYear,
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 18,
+                                      ),
+                                    ),
+                                    GridView.builder(
+                                      shrinkWrap: true,
+                                      physics: NeverScrollableScrollPhysics(),
+                                      gridDelegate:
+                                          SliverGridDelegateWithFixedCrossAxisCount(
+                                        crossAxisCount: 3,
+                                        crossAxisSpacing: 4.0,
+                                        mainAxisSpacing: 4.0,
+                                      ),
+                                      itemCount: imagesForMonth.length,
+                                      itemBuilder: (context, index) {
+                                        final image = imagesForMonth[index];
+                                        return GestureDetector(
+                                          onTap: () => showFullScreenImage(
+                                            context,
+                                            image.image,
+                                          ),
+                                          child: Image.memory(
+                                            base64Decode(image.image),
+                                          ),
+                                        );
+                                      },
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                ),
+              ],
             ),
-          ],
-        ),
+          );
+        },
       ),
     );
   }

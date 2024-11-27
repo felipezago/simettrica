@@ -178,9 +178,9 @@
     "@support": {
         "description": "Suporte"
     },
-    "feedback": "Feedback",
-    "@feedback": {
-        "description": "Feedback"
+    "suggestions": "Sugestões",
+    "@suggestions": {
+        "description": "Sugestões"
     },
     "selectLang": "Selecione a Linguagem",
     "@selectLang":{
@@ -334,10 +334,6 @@
     "@noImgFound":{
         "description": "Mensage de nenhuma imagem encontrada"
     },
-    "imgSaved": "Imagem salva com sucesso!",
-    "@imgSaved":{
-        "description": "Mensage de imagem salva com sucesso"
-    },
     "all": "Todos",
     "@all":{
         "description": "Todos"
@@ -349,5 +345,89 @@
     "month": "Mês",
     "@month":{
         "description": "Mês"
+    },
+    "preview": "Prévia",
+    "@preview":{
+        "description": "Prévia"
+    },
+    "saveImg": "Salvar Imagem",
+    "@saveImg":{
+        "description": "Salvar Imagem"
+    },
+    "phoneGallery": "Galeria do Celular",
+    "@phoneGallery":{
+        "description": "Galeria do Celular"
+    },
+    "customerGallery": "Galeria do Cliente",
+    "@customerGallery":{
+        "description": "Galeria do Cliente"
+    },
+    "imgQuality": "Qualidade da Imagem",
+    "@imgQuality":{
+        "description": "Qualidade da Imagem"
+    },
+    "low": "Baixa",
+    "@low":{
+        "description": "Baixa"
+    },
+    "high": "Alta",
+    "@high":{
+        "description": "Alta"
+    },
+    "previewInfo1": "Opções bloqueadas com ",
+    "@previewInfo1":{
+        "description": "Primeira parte da descrição dentro da prévia das imagens"
+    },
+    "previewInfo2": "são disponíveis apenas na versão premium. ",
+    "@previewInfo2":{
+        "description": "Primeira parte da descrição dentro da prévia das imagens"
+    },
+    "findOutMore": "Saiba mais",
+    "@findOutMore":{
+        "description": "Saiba mais"
+    },
+    "noSelectionError": "Por favor selecione ao menos uma opção de salvamento de imagem.",
+    "@noSelectionError":{
+        "description": "Mensagem de erro onde não foi selecionada nenhuma opção de salvar imagem"
+    },
+    "done": "Concluído",
+    "@done":{
+        "description": "Concluído"
+    },
+    "reverseLines": "Inverter Linhas",
+    "@reverseLines":{
+        "description": "Inverter Linhas"
+    },
+    "increaseLines": "Aumentar Linhas",
+    "@increaseLines":{
+        "description": "Aumentar Linhas"
+    },
+    "decreaseLines": "Diminuir Linhas",
+    "@decreaseLines":{
+        "description": "Diminuir Linhas"
+    },
+    "areYouSure": "Tem certeza?",
+    "@areYouSure":{
+        "description": "Tem certeza?"
+    },
+    "goBackConfirmation": "Tem certeza que deseja sair da página? Todo progresso será perdido.",
+    "@goBackConfirmation":{
+        "description": "Mensagem de confirmação se o usuário realmente deseja voltar."
+    },
+    "addImage": "Adicione uma Imagem",
+    "@addImage":{
+        "description": "Adicione uma Imagem"
+    },
+    "ops": "Ops...",
+    "@ops":{
+        "description": "Ops..."
+    },
+    "watchVideo": "Ver Vídeo",
+    "@watchVideo":{
+        "description": "Ver Vídeo"
+    },
+    "limitExceededMsg": "Você excedeu os usos diários da ferramenta. Seja premium e desbloqueie usos ilimitados!",
+    "@limitExceededMsg":{
+        "description": "Mensagem de limite de usos excedido"
     }
 }

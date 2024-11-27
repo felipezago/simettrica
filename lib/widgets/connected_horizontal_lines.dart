@@ -1,19 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:simettrica/widgets/triangle_line_border.dart';
 
-class ConnectedOverlayLines extends StatefulWidget {
+class ConnectedHorizontalLines extends StatefulWidget {
   final Color color;
+  final double thickness;
 
-  const ConnectedOverlayLines({
+  const ConnectedHorizontalLines({
     super.key,
     this.color = Colors.black,
+    this.thickness = 2.0,
   });
 
   @override
-  State<ConnectedOverlayLines> createState() => _ConnectedOverlayLinesState();
+  State<ConnectedHorizontalLines> createState() =>
+      _ConnectedHorizontalLinesState();
 }
 
-class _ConnectedOverlayLinesState extends State<ConnectedOverlayLines> {
+class _ConnectedHorizontalLinesState extends State<ConnectedHorizontalLines> {
   double? topLinePosition;
   double? bottomLinePosition;
   double? centralLinePosition;
@@ -63,7 +66,7 @@ class _ConnectedOverlayLinesState extends State<ConnectedOverlayLines> {
 
                   Expanded(
                     child: Container(
-                      height: 2,
+                      height: widget.thickness,
                       color: widget.color,
                     ),
                   ),
@@ -116,7 +119,7 @@ class _ConnectedOverlayLinesState extends State<ConnectedOverlayLines> {
                   ),
                   Expanded(
                     child: Container(
-                      height: 2,
+                      height: widget.thickness,
                       color: Colors.red,
                     ),
                   ),
@@ -160,7 +163,7 @@ class _ConnectedOverlayLinesState extends State<ConnectedOverlayLines> {
                   ),
                   Expanded(
                     child: Container(
-                      height: 2,
+                      height: widget.thickness,
                       color: widget.color,
                     ),
                   ),

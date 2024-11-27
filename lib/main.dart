@@ -1,10 +1,12 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
+import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:provider/provider.dart';
 import 'package:simettrica/pages/login.page.dart';
 import 'package:simettrica/pages/root.page.dart';
+import 'package:simettrica/provider/customer_image_provider.dart';
 import 'package:simettrica/provider/customer_provider.dart';
 import 'package:simettrica/provider/language_provider.dart';
 import 'package:simettrica/provider/screen_index_provider.dart';
@@ -14,6 +16,7 @@ import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  MobileAds.instance.initialize();
 
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
@@ -24,6 +27,7 @@ void main() async {
           ChangeNotifierProvider(create: (_) => UserProvider()),
           ChangeNotifierProvider(create: (_) => ScreenIndexProvider()),
           ChangeNotifierProvider(create: (_) => CustomerProvider()),
+          ChangeNotifierProvider(create: (_) => CustomerImageProvider()),
           ChangeNotifierProvider(create: (_) => LanguageProvider()),
         ],
         child: const Simettrica(),
