@@ -4,11 +4,12 @@ import 'package:flutter/material.dart';
 
 import 'package:iconsax/iconsax.dart';
 import 'package:provider/provider.dart';
+import 'package:simettrica/components/default_app_bar.dart';
 import 'package:simettrica/model/customer.dart';
 import 'package:simettrica/pages/customer_form.page.dart';
 import 'package:simettrica/provider/customer_provider.dart';
-import 'package:simettrica/widgets/slide_route.dart';
-import 'package:simettrica/widgets/utils.dart';
+import 'package:simettrica/components/slide_route.dart';
+import 'package:simettrica/tools/misc.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class CustomersList extends StatefulWidget {
@@ -61,13 +62,12 @@ class _CustomersListState extends State<CustomersList> {
 
   @override
   Widget build(BuildContext context) {
-    AppLocalizations? localization = AppLocalizations.of(context);
+    final AppLocalizations? localization = AppLocalizations.of(context);
+    final TextTheme textTheme = Theme.of(context).textTheme;
+    final ColorScheme colorScheme = Theme.of(context).colorScheme;
 
     return Scaffold(
-      appBar: getDefaultAppBar(
-        ctx: context,
-        title: localization!.customers,
-      ),
+      appBar: DefaultAppBar(title: localization!.customers),
       body: SafeArea(
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -79,21 +79,25 @@ class _CustomersListState extends State<CustomersList> {
                 onChanged: customerProvider.searchCustomers,
                 decoration: InputDecoration(
                   hintText: localization.search,
+                  hintStyle: TextStyle(color: colorScheme.onSurface),
+                  labelStyle: textTheme.bodyMedium,
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(20),
+                    borderSide: BorderSide(color: colorScheme.onSurface),
+                  ),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(20),
-                    borderSide: const BorderSide(
-                      color: Colors.white,
-                    ),
+                    borderSide: BorderSide(color: colorScheme.onSurface),
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(20),
-                    borderSide: const BorderSide(
-                      color: Colors.deepPurple,
+                    borderSide: BorderSide(
+                      color: colorScheme.primary,
                     ),
                   ),
-                  prefixIcon: const Icon(Icons.search),
+                  prefixIcon: Icon(Icons.search, color: colorScheme.onSurface),
                   suffixIcon: IconButton(
-                    icon: const Icon(Icons.clear),
+                    icon: Icon(Icons.clear, color: colorScheme.onSurface),
                     onPressed: () {
                       searchQuery.text = '';
                       customerProvider.searchCustomers(searchQuery.text);
@@ -114,7 +118,14 @@ class _CustomersListState extends State<CustomersList> {
                         case LoadingState.loaded:
                           if (provider.filteredCustomers == null ||
                               provider.filteredCustomers!.isEmpty) {
-                            return Center(child: Text(localization.noCustomer));
+                            return Center(
+                              child: Text(
+                                localization.noCustomer,
+                                style: textTheme.bodyLarge!.copyWith(
+                                  color: colorScheme.onSurface,
+                                ),
+                              ),
+                            );
                           } else {
                             return ListView.builder(
                               itemCount: provider.filteredCustomers!.length,
@@ -132,10 +143,25 @@ class _CustomersListState extends State<CustomersList> {
                                   },
                                   child: ListTile(
                                     leading: getProfilePicture(customer),
-                                    title: Text(customer.name),
-                                    subtitle: Text(customer.phone),
-                                    trailing:
-                                        const Icon(Icons.arrow_forward_ios),
+                                    title: Text(
+                                      customer.name,
+                                      style: textTheme.titleSmall!.copyWith(
+                                        color: colorScheme.onSurface,
+                                      ),
+                                    ),
+                                    subtitle: customer.phone != null
+                                        ? Text(
+                                            customer.phone!,
+                                            style:
+                                                textTheme.bodySmall!.copyWith(
+                                              color: colorScheme.onSurface,
+                                            ),
+                                          )
+                                        : null,
+                                    trailing: Icon(
+                                      Icons.arrow_forward_ios,
+                                      color: colorScheme.onSurface,
+                                    ),
                                   ),
                                 );
                               },

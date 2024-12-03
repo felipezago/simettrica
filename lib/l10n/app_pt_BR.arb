@@ -426,8 +426,84 @@
     "@watchVideo":{
         "description": "Ver Vídeo"
     },
-    "limitExceededMsg": "Você excedeu os usos diários da ferramenta. Seja premium e desbloqueie usos ilimitados!",
+    "limitExceededMsg": "Você excedeu os usos diários da ferramenta.\nSeja premium e desbloqueie usos ilimitados!",
     "@limitExceededMsg":{
         "description": "Mensagem de limite de usos excedido"
+    },
+    "removeAds": "Remover Anúncios",
+    "@removeAds":{
+        "description": "Remover Anúncios"
+    },
+    "welcomeLogin": "Bem vindo(a) ao Simettrica!",
+    "@welcomeLogin":{
+        "description": "Mensagem de bem vindo no login"
+    },
+    "letsBegin": "Vamos começar?",
+    "@letsBegin":{
+        "description": "Vamos começar?"
+    },
+    "forgotMyPassword": "Esqueci minha senha",
+    "@forgotMyPassword":{
+        "description": "Esqueci minha senha"
+    },
+    "downloadPreferences": "Preferências de Download",
+    "@downloadPreferences":{
+        "description": "Preferências de Download"
+    },
+    "linesSize": "Tamanho das Linhas: ",
+    "@linesSize":{
+        "description": "Tamanho das Linhas"
+    },
+    "sameEmailError": "Email informado é o mesmo que está cadastrado.",
+    "@sameEmailError":{
+        "description": "Mensagem de erro de email igual"
+    },
+    "passwordChangeEmailSent": "Email de redefinição de senha enviado!",
+    "@passwordChangeEmailSent":{
+        "description": "Mensagem de sucesso ao enviar email de redefinição de senha"
+    },
+    "forgotPasswordDescription": "Informe seu email e enviaremos um link para redefinir sua senha.",
+    "@forgotPasswordDescription":{
+        "description": "Descrição da mensagem de esqueci minha senha"
+    },
+    "send": "Enviar",
+    "@send":{
+        "description": "Enviar"
+    },
+    "dark": "Escuro",
+    "@dark":{
+        "description": "Escuro"
+    },
+    "light": "Claro",
+    "@light":{
+        "description": "Claro"
+    },
+    "system": "Sistema",
+    "@system":{
+        "description": "Sistema"
+    },
+    "remainingUses": "Usos restantes",
+    "@remainingUses":{
+        "description": "Usos Restantes"
+    },
+    "noRemainingUses": "Sem usos restantes.",
+    "@noRemainingUses":{
+        "description": "Sem usos restantes."
+    },
+    "customizeAppDescription": "Personalize o app com suas preferências",
+    "@customizeAppDescription":{
+        "description": "Descrição do card de preferencias"
+    },
+    "chooseTheme": "Selecione o tema",
+    "@chooseTheme":{
+        "description": "Selecione o tema"
+    },
+    "watchVideoMsg": "\n\nAssista um vídeo para receber mais uma chance.",
+    "@watchVideoMsg":{
+        "description": "Assista um vídeo para receber mais uma chance."
+    },
+    "notes": "Notas",
+    "@notes":{
+        "description": "Notas"
     }
 }

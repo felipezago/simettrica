@@ -19,6 +19,8 @@ class _GalleryFilterBarState extends State<GalleryFilterBar> {
   @override
   Widget build(BuildContext context) {
     final AppLocalizations? localization = AppLocalizations.of(context);
+    final TextTheme textTheme = Theme.of(context).textTheme;
+    final ColorScheme colorScheme = Theme.of(context).colorScheme;
 
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
@@ -26,11 +28,25 @@ class _GalleryFilterBarState extends State<GalleryFilterBar> {
         Flexible(
           child: InputDecorator(
             decoration: InputDecoration(
+              labelStyle: textTheme.bodyLarge!.copyWith(
+                color: colorScheme.onSurface,
+              ),
               labelText: localization!.year,
-              border: OutlineInputBorder(),
+              border: OutlineInputBorder(
+                borderSide: BorderSide(color: colorScheme.primary),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderSide: BorderSide(color: colorScheme.primary),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderSide: BorderSide(color: colorScheme.primary),
+              ),
             ),
             child: DropdownButtonHideUnderline(
               child: DropdownButton<String>(
+                style: textTheme.titleSmall!.copyWith(
+                  color: colorScheme.onSurface,
+                ),
                 value: selectedYear,
                 onChanged: (String? newYear) {
                   setState(() => selectedYear = newYear);
@@ -39,13 +55,23 @@ class _GalleryFilterBarState extends State<GalleryFilterBar> {
                 items: [
                   DropdownMenuItem<String>(
                     value: null,
-                    child: Text(localization.all),
+                    child: Text(
+                      localization.all,
+                      style: textTheme.titleSmall!.copyWith(
+                        color: colorScheme.onSurface,
+                      ),
+                    ),
                   ),
                   ...widget.availableYears
                       .map<DropdownMenuItem<String>>((String value) {
                     return DropdownMenuItem<String>(
                       value: value,
-                      child: Text(value),
+                      child: Text(
+                        value,
+                        style: textTheme.titleSmall!.copyWith(
+                          color: colorScheme.onSurface,
+                        ),
+                      ),
                     );
                   }),
                 ],
@@ -57,11 +83,25 @@ class _GalleryFilterBarState extends State<GalleryFilterBar> {
         Flexible(
           child: InputDecorator(
             decoration: InputDecoration(
+              labelStyle: textTheme.bodyLarge!.copyWith(
+                color: colorScheme.onSurface,
+              ),
               labelText: localization.month,
-              border: OutlineInputBorder(),
+              border: OutlineInputBorder(
+                borderSide: BorderSide(color: colorScheme.primary),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderSide: BorderSide(color: colorScheme.primary),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderSide: BorderSide(color: colorScheme.primary),
+              ),
             ),
             child: DropdownButtonHideUnderline(
               child: DropdownButton<String>(
+                style: textTheme.titleSmall!.copyWith(
+                  color: colorScheme.onSurface,
+                ),
                 value: selectedMonth,
                 onChanged: (String? newMonth) {
                   setState(() {
@@ -72,7 +112,12 @@ class _GalleryFilterBarState extends State<GalleryFilterBar> {
                 items: [
                   DropdownMenuItem<String>(
                     value: null,
-                    child: Text(localization.all),
+                    child: Text(
+                      localization.all,
+                      style: textTheme.titleSmall!.copyWith(
+                        color: colorScheme.onSurface,
+                      ),
+                    ),
                   ),
                   ...List<String>.generate(
                     12,
@@ -80,7 +125,12 @@ class _GalleryFilterBarState extends State<GalleryFilterBar> {
                   ).map<DropdownMenuItem<String>>((String value) {
                     return DropdownMenuItem<String>(
                       value: value,
-                      child: Text(value),
+                      child: Text(
+                        value,
+                        style: textTheme.titleSmall!.copyWith(
+                          color: colorScheme.onSurface,
+                        ),
+                      ),
                     );
                   }),
                 ],

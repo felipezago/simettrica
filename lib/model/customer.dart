@@ -6,15 +6,15 @@ import 'package:intl/intl.dart';
 class Customer {
   final String? uid;
   final String name;
-  final String phone;
+  final String? notes;
+  final String? phone;
   final String? profilePicture;
-  final List<CustomerImage>? images;
 
   const Customer({
     required this.name,
-    required this.phone,
+    this.phone,
+    this.notes,
     this.uid,
-    this.images,
     this.profilePicture,
   });
 
@@ -28,6 +28,7 @@ class Customer {
       name: data?['name'],
       phone: data?['phone'],
       profilePicture: data?['profile_pic'],
+      notes: data?['notes'],
     );
   }
 
@@ -35,7 +36,7 @@ class Customer {
     return {
       "name": name,
       "phone": phone,
-      if (images != null) "images": images,
+      if (notes != null) "notes": notes,
       if (profilePicture != null) "profile_pic": profilePicture,
     };
   }
@@ -45,14 +46,14 @@ class Customer {
     String? phone,
     String? name,
     String? profilePicture,
-    List<CustomerImage>? images,
+    String? notes,
   }) {
     return Customer(
       uid: uid ?? this.uid,
       phone: phone ?? this.phone,
       name: name ?? this.name,
       profilePicture: profilePicture ?? this.profilePicture,
-      images: images ?? this.images,
+      notes: notes ?? this.notes,
     );
   }
 }

@@ -5,17 +5,9 @@
         android:icon="@mipmap/ic_launcher"
         android:enableOnBackInvokedCallback="false"
         android:requestLegacyExternalStorage="true">
-        
         <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"
             android:value="ca-app-pub-2500071389881877~2323054854"/>
-        
-        <!-- TEST
-        <meta-data
-            android:name="com.google.android.gms.ads.APPLICATION_ID"
-            android:value="ca-app-pub-3940256099942544/9214589741"/>
-        -->
-
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -52,6 +44,10 @@
         <intent>
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.SENDTO" />
+            <data android:scheme="mailto" />
         </intent>
     </queries>
 </manifest>

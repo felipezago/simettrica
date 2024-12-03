@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:simettrica/widgets/triangle_line_border.dart';
+import 'package:simettrica/components/triangle_line_border.dart';
 
 class HorizontalLine extends StatefulWidget {
   final double position;

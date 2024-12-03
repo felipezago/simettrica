@@ -84,7 +84,7 @@ class _RootPageState extends State<RootPage> {
           child: allPages[selectedIndex.value],
         ),
         bottomNavigationBar: BottomNavigationBar(
-          backgroundColor: Colors.deepPurple,
+          backgroundColor: Theme.of(context).colorScheme.primary,
           elevation: 0,
           items: getNavigationItems(context),
           currentIndex: selectedIndex.value,
@@ -92,7 +92,7 @@ class _RootPageState extends State<RootPage> {
             screenIndexProvider.updateIndex(ScreenIndex.byIndex(index));
           },
           type: BottomNavigationBarType.fixed,
-          selectedItemColor: Colors.white,
+          selectedItemColor: Theme.of(context).colorScheme.onPrimary,
         ),
       ),
     );

@@ -4,13 +4,14 @@ import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
+import 'package:simettrica/components/default_app_bar.dart';
 import 'package:simettrica/model/user.dart';
 import 'package:simettrica/pages/confirm_delete_user.page.dart';
 import 'package:simettrica/pages/update_email.page.dart';
 import 'package:simettrica/provider/user_provider.dart';
-import 'package:simettrica/widgets/slide_route.dart';
-import 'package:simettrica/widgets/text_input_field.dart';
-import 'package:simettrica/widgets/utils.dart';
+import 'package:simettrica/components/slide_route.dart';
+import 'package:simettrica/components/text_input_field.dart';
+import 'package:simettrica/tools/misc.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 
@@ -96,6 +97,8 @@ class _ProfilePageState extends State<ProfilePage> {
     final AppLocalizations? localization = AppLocalizations.of(context);
     final UserProvider userProvider =
         Provider.of<UserProvider>(context, listen: false);
+    final TextTheme textTheme = Theme.of(context).textTheme;
+    final ColorScheme colorScheme = Theme.of(context).colorScheme;
 
     userProvider.refreshUser();
     if (userProvider.user == null) {
@@ -108,10 +111,7 @@ class _ProfilePageState extends State<ProfilePage> {
     profilePicture ??= profile!.profilePicture;
 
     return Scaffold(
-      appBar: getDefaultAppBar(
-        ctx: context,
-        title: localization!.profile,
-      ),
+      appBar: DefaultAppBar(title: localization!.profile),
       body: Consumer<UserProvider>(builder: (context, provider, _) {
         switch (provider.state) {
           case LoadingState.loading:
@@ -142,7 +142,8 @@ class _ProfilePageState extends State<ProfilePage> {
                                       profilePicture == null
                                           ? Icons.add
                                           : Icons.edit,
-                                      color: Colors.deepPurple,
+                                      color:
+                                          Theme.of(context).colorScheme.primary,
                                     ),
                                   ),
                                 ),
@@ -159,7 +160,9 @@ class _ProfilePageState extends State<ProfilePage> {
                                       backgroundColor: Colors.white,
                                       child: Icon(
                                         Icons.refresh,
-                                        color: Colors.deepPurple,
+                                        color: Theme.of(context)
+                                            .colorScheme
+                                            .primary,
                                       ),
                                     ),
                                   ),
@@ -206,10 +209,14 @@ class _ProfilePageState extends State<ProfilePage> {
                             ElevatedButton.icon(
                               onPressed: saveProfile,
                               style: ElevatedButton.styleFrom(
+                                backgroundColor: colorScheme.surface,
                                 padding:
                                     const EdgeInsets.fromLTRB(20, 10, 20, 10),
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(10.0),
+                                  side: BorderSide(
+                                    color: colorScheme.primary,
+                                  ),
                                 ),
                               ),
                               label: Text(
@@ -229,6 +236,7 @@ class _ProfilePageState extends State<ProfilePage> {
                           SlideRightRoute(page: ConfirmDeleteUserPage()),
                         ),
                         style: ElevatedButton.styleFrom(
+                          backgroundColor: colorScheme.error,
                           padding: const EdgeInsets.fromLTRB(20, 10, 20, 10),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(10.0),
@@ -236,10 +244,8 @@ class _ProfilePageState extends State<ProfilePage> {
                         ),
                         child: Text(
                           localization.deleteAccount,
-                          style: TextStyle(
-                            color: Colors.redAccent,
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
+                          style: textTheme.titleSmall!.copyWith(
+                            color: colorScheme.onError,
                           ),
                         ),
                       ),

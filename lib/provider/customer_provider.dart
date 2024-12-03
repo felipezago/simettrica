@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:simettrica/model/customer.dart';
 import 'package:simettrica/services/customer_service.dart';
-import 'package:simettrica/widgets/utils.dart';
+import 'package:simettrica/tools/misc.dart';
 
 class CustomerProvider with ChangeNotifier {
   final CustomerService _customerService = CustomerService();
@@ -62,7 +62,7 @@ class CustomerProvider with ChangeNotifier {
       _filteredCustomers = _customers
           ?.where((customer) =>
               customer.name.toLowerCase().contains(query.toLowerCase()) ||
-              customer.phone.contains(query))
+              (customer.phone != null && customer.phone!.contains(query)))
           .toList();
     }
     notifyListeners();

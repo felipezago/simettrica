@@ -4,13 +4,15 @@ import 'package:flutter/material.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:provider/provider.dart';
-import 'package:simettrica/pages/login.page.dart';
+import 'package:simettrica/pages/auth.page.dart';
 import 'package:simettrica/pages/root.page.dart';
 import 'package:simettrica/provider/customer_image_provider.dart';
 import 'package:simettrica/provider/customer_provider.dart';
 import 'package:simettrica/provider/language_provider.dart';
 import 'package:simettrica/provider/screen_index_provider.dart';
+import 'package:simettrica/provider/theme_provider.dart';
 import 'package:simettrica/provider/user_provider.dart';
+import 'package:simettrica/tools/misc.dart';
 import 'resources/firebase_options.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
@@ -20,6 +22,12 @@ void main() async {
 
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
+  final ThemeProvider themeProvider = ThemeProvider();
+  await themeProvider.load();
+
+  final LanguageProvider langProvider = LanguageProvider();
+  await langProvider.load();
+
   runApp(
     GlobalLoaderOverlay(
       child: MultiProvider(
@@ -28,7 +36,8 @@ void main() async {
           ChangeNotifierProvider(create: (_) => ScreenIndexProvider()),
           ChangeNotifierProvider(create: (_) => CustomerProvider()),
           ChangeNotifierProvider(create: (_) => CustomerImageProvider()),
-          ChangeNotifierProvider(create: (_) => LanguageProvider()),
+          ChangeNotifierProvider(create: (_) => langProvider),
+          ChangeNotifierProvider(create: (_) => themeProvider),
         ],
         child: const Simettrica(),
       ),
@@ -49,10 +58,13 @@ class Simettrica extends StatefulWidget {
 class _SimettricaState extends State<Simettrica> {
   @override
   Widget build(BuildContext context) {
+    final LanguageProvider langProvider =
+        Provider.of<LanguageProvider>(context);
+
     return MaterialApp(
       title: "Simettrica",
       navigatorKey: Simettrica.navigatorKey,
-      locale: context.watch<LanguageProvider>().locale,
+      locale: langProvider.locale,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(
@@ -61,19 +73,7 @@ class _SimettricaState extends State<Simettrica> {
           builder: (ctx, snapshot) {
             if (snapshot.connectionState == ConnectionState.active) {
               if (snapshot.hasData) {
-                return FutureBuilder(
-                  future: context
-                      .read<LanguageProvider>()
-                      .loadUserPreferredLocale(snapshot.data?.uid),
-                  builder: (context, localeSnapshot) {
-                    if (localeSnapshot.connectionState ==
-                        ConnectionState.done) {
-                      return const RootPage();
-                    } else {
-                      return const Center(child: CircularProgressIndicator());
-                    }
-                  },
-                );
+                return const RootPage();
               } else if (snapshot.hasError) {
                 return Center(
                   child: Text(snapshot.error.toString()),
@@ -85,12 +85,28 @@ class _SimettricaState extends State<Simettrica> {
               return const Center(child: CircularProgressIndicator());
             }
 
-            return const LoginPage();
+            return AuthPage();
           },
         ),
       ),
-      theme: ThemeData.dark(useMaterial3: true),
-      darkTheme: ThemeData.dark(useMaterial3: true),
+      themeMode: context.watch<ThemeProvider>().currentTheme,
+      theme: ThemeData(
+        colorScheme: getDefaultColorScheme(),
+        textTheme: getDefaultTextTheme(context),
+        useMaterial3: true,
+      ),
+      darkTheme: ThemeData(
+        colorScheme: getDefaultColorScheme().copyWith(
+          surface: Color(0xFF161616),
+          secondary: Colors.white,
+          onPrimary: Colors.white,
+          onSurface: Colors.white,
+          onSecondary: Colors.black,
+          brightness: Brightness.dark,
+        ),
+        textTheme: getDefaultTextTheme(context),
+        useMaterial3: true,
+      ),
     );
   }
 }

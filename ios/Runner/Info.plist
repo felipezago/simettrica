@@ -55,9 +55,9 @@
 	<string>Allow access to photo library usage</string>
 	<key>GADApplicationIdentifier</key>
 	<string>ca-app-pub-2500071389881877~3506675407</string>
-	<!-- TEST
-	<key>GADApplicationIdentifier</key>
-	<string>ca-app-pub-3940256099942544/2435281174</string>
-	-->
+	<key>LSApplicationQueriesSchemes</key>
+	<array>
+	<string>mailto</string>
+	</array>
 </dict>
 </plist>

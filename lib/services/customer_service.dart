@@ -3,7 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:simettrica/model/customer.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:simettrica/services/user_service.dart';
-import 'package:simettrica/widgets/utils.dart';
+import 'package:simettrica/tools/locale.dart';
 
 class CustomerService {
   final UserService userService = UserService();
@@ -53,6 +53,7 @@ class CustomerService {
     final QuerySnapshot<Customer> customerWithSamePhone =
         await customerCollection
             .where("phone", isEqualTo: customer.phone)
+            .where("phone", isNotEqualTo: "")
             .get();
     if (customerWithSamePhone.docs.isNotEmpty &&
         !customerWithSamePhone.docs.any((doc) => doc.id == customer.uid)) {

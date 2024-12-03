@@ -5,7 +5,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:simettrica/model/user.dart';
 import 'package:simettrica/resources/firebase_error_handler.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
-import 'package:simettrica/widgets/utils.dart';
+import 'package:simettrica/tools/locale.dart';
 
 class UserService {
   final FirebaseAuth _auth = FirebaseAuth.instance;
@@ -94,10 +94,12 @@ class UserService {
     required String email,
     required String password,
   }) async {
+    AppLocalizations t = await loadLocalization();
+
     String? response;
 
     if (email == currentUser?.email) {
-      return "Email informado é o mesmo que está cadastrado.";
+      return t.sameEmailError;
     }
 
     try {
@@ -121,6 +123,20 @@ class UserService {
       String userUid = currentUser!.uid;
       await currentUser!.delete();
       userCollection.doc(userUid).delete();
+    } on FirebaseException catch (err) {
+      response = await FirebaseErrorHandler().getErrorMessage(err);
+    } catch (err) {
+      response = err.toString();
+    }
+
+    return response;
+  }
+
+  Future<String?> resetPassword({required String email}) async {
+    String? response;
+
+    try {
+      await auth.sendPasswordResetEmail(email: email);
     } on FirebaseException catch (err) {
       response = await FirebaseErrorHandler().getErrorMessage(err);
     } catch (err) {
