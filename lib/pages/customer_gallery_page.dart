@@ -1,10 +1,11 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:simettrica/components/default_app_bar.dart';
 import 'package:simettrica/model/customer.dart';
 import 'package:simettrica/provider/customer_image_provider.dart';
-import 'package:simettrica/widgets/gallery_filter_bar.dart';
-import 'package:simettrica/widgets/utils.dart';
+import 'package:simettrica/components/gallery_filter_bar.dart';
+import 'package:simettrica/tools/misc.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class CustomerGalleryPage extends StatefulWidget {
@@ -49,9 +50,11 @@ class _CustomerGalleryPageState extends State<CustomerGalleryPage> {
   @override
   Widget build(BuildContext context) {
     final AppLocalizations? localization = AppLocalizations.of(context);
+    final TextTheme textTheme = Theme.of(context).textTheme;
+    final ColorScheme colorScheme = Theme.of(context).colorScheme;
 
     return Scaffold(
-      appBar: getDefaultAppBar(ctx: context, title: localization!.gallery),
+      appBar: DefaultAppBar(title: localization!.gallery),
       body: Consumer<CustomerImageProvider>(
         builder: (context, imageProvider, child) {
           if (imageProvider.state == LoadingState.loading) {
@@ -62,7 +65,8 @@ class _CustomerGalleryPageState extends State<CustomerGalleryPage> {
             return Center(
               child: Text(
                 localization.noImgFound,
-                style: TextStyle(fontSize: 18, color: Colors.red),
+                style:
+                    textTheme.titleMedium!.copyWith(color: colorScheme.error),
               ),
             );
           }
@@ -88,7 +92,9 @@ class _CustomerGalleryPageState extends State<CustomerGalleryPage> {
                       ? Center(
                           child: Text(
                             localization.noImgFound,
-                            style: TextStyle(fontSize: 18, color: Colors.grey),
+                            style: textTheme.titleMedium!.copyWith(
+                              color: colorScheme.onSurface,
+                            ),
                           ),
                         )
                       : ListView.builder(
@@ -99,6 +105,11 @@ class _CustomerGalleryPageState extends State<CustomerGalleryPage> {
                             final imagesForMonth = groupedImages[monthYear]!;
 
                             return Card(
+                              color: colorScheme.surface,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(10.0),
+                                side: BorderSide(color: colorScheme.primary),
+                              ),
                               child: Padding(
                                 padding: const EdgeInsets.all(20),
                                 child: Column(
@@ -106,10 +117,13 @@ class _CustomerGalleryPageState extends State<CustomerGalleryPage> {
                                   children: [
                                     Text(
                                       monthYear,
-                                      style: TextStyle(
-                                        fontWeight: FontWeight.bold,
-                                        fontSize: 18,
+                                      style: textTheme.titleMedium!.copyWith(
+                                        color: colorScheme.onSurface,
                                       ),
+                                    ),
+                                    Divider(
+                                      color: colorScheme.primary,
+                                      height: 30,
                                     ),
                                     GridView.builder(
                                       shrinkWrap: true,

@@ -7,14 +7,16 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
+import 'package:simettrica/components/default_app_bar.dart';
 import 'package:simettrica/model/customer.dart';
 import 'package:simettrica/pages/customer_gallery_page.dart';
 import 'package:simettrica/pages/symmetry_analyzer.page.dart';
 import 'package:simettrica/provider/customer_provider.dart';
-import 'package:simettrica/services/daily_usage_service.dart';
-import 'package:simettrica/widgets/slide_route.dart';
-import 'package:simettrica/widgets/text_input_field.dart';
-import 'package:simettrica/widgets/utils.dart';
+import 'package:simettrica/components/slide_route.dart';
+import 'package:simettrica/components/text_input_field.dart';
+import 'package:simettrica/provider/user_provider.dart';
+import 'package:simettrica/tools/ads.dart';
+import 'package:simettrica/tools/misc.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 
@@ -29,25 +31,26 @@ class CustomerFormPage extends StatefulWidget {
 
 class _CustomerFormPageState extends State<CustomerFormPage> {
   final TextEditingController _nameController = TextEditingController();
+  final TextEditingController _notesController = TextEditingController();
   final MaskedTextController _phoneController =
       MaskedTextController(mask: '(00) 00000-0000');
 
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
-  final DailyUsageService dailyUsageService = DailyUsageService();
 
   bool get isCreate => widget.customer == null;
 
   String? profilePicture;
 
-  bool isPremium = false;
+  bool isPremium = true;
 
   @override
   void initState() {
     super.initState();
 
-    if (!isCreate) {
+    if (!isCreate && widget.customer != null) {
       _nameController.text = widget.customer!.name;
-      _phoneController.text = widget.customer!.phone;
+      _phoneController.text = widget.customer!.phone ?? "";
+      _notesController.text = widget.customer!.notes ?? "";
       profilePicture = widget.customer!.profilePicture;
     }
   }
@@ -56,6 +59,7 @@ class _CustomerFormPageState extends State<CustomerFormPage> {
   void dispose() {
     _nameController.dispose();
     _phoneController.dispose();
+    _notesController.dispose();
     super.dispose();
   }
 
@@ -74,12 +78,14 @@ class _CustomerFormPageState extends State<CustomerFormPage> {
       customer = Customer(
         name: _nameController.text,
         phone: _phoneController.text,
+        notes: _notesController.text,
         profilePicture: profilePicture,
       );
     } else {
       customer = widget.customer!.copyWith(
         name: _nameController.text,
         phone: _phoneController.text,
+        notes: _notesController.text,
         profilePicture: profilePicture,
       );
     }
@@ -129,16 +135,50 @@ class _CustomerFormPageState extends State<CustomerFormPage> {
     final navContext = await showDialog(
       context: context,
       builder: (BuildContext context) => AlertDialog(
-        title: Text(localization!.confirmation),
-        content: Text(localization.confirmRemoveCustomer),
+        title: Text(
+          localization!.confirmation,
+          style: TextStyle(
+            color: Theme.of(context).colorScheme.onSurface,
+          ),
+        ),
+        content: Text(
+          localization.confirmRemoveCustomer,
+          style: TextStyle(
+            color: Theme.of(context).colorScheme.onSurface,
+          ),
+        ),
         actions: [
           ElevatedButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: Text(localization.cancel),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Theme.of(context).colorScheme.surface,
+              padding: const EdgeInsets.fromLTRB(20, 10, 20, 10),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10.0),
+              ),
+            ),
+            child: Text(
+              localization.cancel,
+              style: TextStyle(
+                color: Theme.of(context).colorScheme.onSurface,
+              ),
+            ),
           ),
           ElevatedButton(
             onPressed: () => _deleteCustomer(customerProvider),
-            child: Text(localization.yes),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Theme.of(context).colorScheme.error,
+              padding: const EdgeInsets.fromLTRB(20, 10, 20, 10),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10.0),
+              ),
+            ),
+            child: Text(
+              localization.yes,
+              style: TextStyle(
+                color: Theme.of(context).colorScheme.onError,
+              ),
+            ),
           ),
         ],
       ),
@@ -172,15 +212,51 @@ class _CustomerFormPageState extends State<CustomerFormPage> {
     setState(() => profilePicture = widget.customer?.profilePicture);
   }
 
+  Future<void> startSymmetry() async {
+    final UserProvider userProvider = context.read<UserProvider>();
+    final bool canUse = await userProvider.canUse();
+    final bool isRewarded = await userProvider.isRewarded();
+    if (!mounted) return;
+    if (!canUse) {
+      return await showLimitExceededDialog(
+        context,
+        isRewarded: isRewarded,
+        onRewarded: () {
+          userProvider.setRewarded();
+          Navigator.of(context).pushReplacement(
+            SlideRightRoute(
+              page: SymmetryAnalyzer(customer: widget.customer),
+            ),
+          );
+        },
+      );
+    }
+
+    if (!isPremium) {
+      return await showIntersitialAd(
+        context,
+        onAdClosed: () {
+          if (context.mounted) {
+            navigateToSymmetry(
+              context,
+              customer: widget.customer,
+            );
+          }
+        },
+      );
+    }
+    navigateToSymmetry(context, customer: widget.customer);
+  }
+
   @override
   Widget build(BuildContext context) {
     final AppLocalizations? localization = AppLocalizations.of(context);
     final CustomerProvider customerProvider =
         Provider.of<CustomerProvider>(context, listen: false);
+    final ColorScheme colorScheme = Theme.of(context).colorScheme;
 
     return Scaffold(
-      appBar: getDefaultAppBar(
-        ctx: context,
+      appBar: DefaultAppBar(
         title:
             "${isCreate ? localization!.newStr("") : ""} ${localization!.customer}",
       ),
@@ -207,7 +283,7 @@ class _CustomerFormPageState extends State<CustomerFormPage> {
                               backgroundColor: Colors.white,
                               child: Icon(
                                 profilePicture == null ? Icons.add : Icons.edit,
-                                color: Colors.deepPurple,
+                                color: Theme.of(context).colorScheme.primary,
                               ),
                             ),
                           ),
@@ -224,7 +300,7 @@ class _CustomerFormPageState extends State<CustomerFormPage> {
                                 backgroundColor: Colors.white,
                                 child: Icon(
                                   Icons.refresh,
-                                  color: Colors.deepPurple,
+                                  color: Theme.of(context).colorScheme.primary,
                                 ),
                               ),
                             ),
@@ -255,7 +331,15 @@ class _CustomerFormPageState extends State<CustomerFormPage> {
                           child: DefaultTextFormField(
                             controller: _phoneController,
                             label: localization.phone,
-                            required: isCreate,
+                          ),
+                        ),
+                        Container(
+                          margin: const EdgeInsets.only(top: 20),
+                          child: DefaultTextFormField(
+                            controller: _notesController,
+                            label: localization.notes,
+                            maxLines: 4,
+                            inputAction: TextInputAction.done,
                           ),
                         ),
                         const SizedBox(height: 30),
@@ -266,19 +350,22 @@ class _CustomerFormPageState extends State<CustomerFormPage> {
                                 onPressed: () =>
                                     deleteCustomer(customerProvider),
                                 style: ElevatedButton.styleFrom(
+                                  backgroundColor: colorScheme.surface,
                                   padding:
                                       const EdgeInsets.fromLTRB(20, 10, 20, 10),
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(10.0),
+                                    side:
+                                        BorderSide(color: colorScheme.primary),
                                   ),
                                 ),
                                 label: Text(
                                   localization.delete,
-                                  style: TextStyle(color: Colors.redAccent),
+                                  style: TextStyle(color: colorScheme.error),
                                 ),
                                 icon: Icon(
                                   Iconsax.trash,
-                                  color: Colors.redAccent,
+                                  color: colorScheme.error,
                                 ),
                               ),
                             ),
@@ -288,10 +375,13 @@ class _CustomerFormPageState extends State<CustomerFormPage> {
                                 onPressed: () =>
                                     createOrUpdateCustomer(customerProvider),
                                 style: ElevatedButton.styleFrom(
+                                  backgroundColor: colorScheme.surface,
                                   padding:
                                       const EdgeInsets.fromLTRB(20, 10, 20, 10),
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(10.0),
+                                    side:
+                                        BorderSide(color: colorScheme.primary),
                                   ),
                                 ),
                                 label: Text(
@@ -326,36 +416,23 @@ class _CustomerFormPageState extends State<CustomerFormPage> {
               children: [
                 SpeedDialChild(
                   child: const Icon(Iconsax.camera),
-                  backgroundColor: Colors.deepPurple,
+                  backgroundColor: colorScheme.primary,
+                  foregroundColor: colorScheme.onPrimary,
+                  labelBackgroundColor: colorScheme.primary,
                   label: localization.symmetry,
-                  onTap: () async {
-                    final bool canUse = await dailyUsageService.canUse();
-                    if (!context.mounted) return;
-                    if (!canUse) {
-                      await showRewardedAd(
-                        context,
-                        customer: widget.customer,
-                      );
-                      return;
-                    }
-
-                    await showIntersitialAd(
-                      context,
-                      onAdClosed: () {
-                        if (mounted) {
-                          Navigator.of(context).pushReplacement(
-                            SlideRightRoute(
-                              page: SymmetryAnalyzer(customer: widget.customer),
-                            ),
-                          );
-                        }
-                      },
-                    );
-                  },
+                  labelStyle: Theme.of(context).textTheme.bodyMedium!.copyWith(
+                        color: colorScheme.onPrimary,
+                      ),
+                  onTap: startSymmetry,
                 ),
                 SpeedDialChild(
                   label: localization.gallery,
-                  backgroundColor: Colors.deepPurple,
+                  labelStyle: Theme.of(context).textTheme.bodyMedium!.copyWith(
+                        color: colorScheme.onPrimary,
+                      ),
+                  backgroundColor: colorScheme.primary,
+                  foregroundColor: colorScheme.onPrimary,
+                  labelBackgroundColor: colorScheme.primary,
                   child: Stack(
                     clipBehavior: Clip.none,
                     children: [

@@ -6,16 +6,17 @@ import 'package:flutter/material.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:provider/provider.dart';
+import 'package:simettrica/components/shortcut_card.dart';
+import 'package:simettrica/components/slide_route.dart';
 import 'package:simettrica/pages/symmetry_analyzer.page.dart';
-import 'package:simettrica/services/daily_usage_service.dart';
-import 'package:simettrica/widgets/slide_route.dart';
-import 'package:simettrica/widgets/utils.dart';
+import 'package:simettrica/tools/ads.dart';
+import 'package:simettrica/tools/misc.dart';
+import 'package:simettrica/pages/preferences.page.dart';
 import 'package:skeleton_text/skeleton_text.dart';
 import 'package:simettrica/model/user.dart';
-import 'package:simettrica/pages/root.page.dart';
-import 'package:simettrica/provider/screen_index_provider.dart';
 import 'package:simettrica/provider/user_provider.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:loader_overlay/loader_overlay.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -25,22 +26,30 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
-  final DailyUsageService dailyUsageService = DailyUsageService();
-
   BannerAd? _bannerAd;
 
   UserProfile? user;
   String? profilePicture;
 
+  bool isPremium = false;
+
   @override
   void initState() {
     super.initState();
 
+    fetchUserData();
+    loadAds();
+  }
+
+  void fetchUserData() async {
+    final loaderOverlay = context.loaderOverlay;
     final UserProvider userProvider =
         Provider.of<UserProvider>(context, listen: false);
-    userProvider.refreshUser();
 
-    loadAds();
+    loaderOverlay.show();
+    await userProvider.refreshUser();
+    await userProvider.getQtyUsed();
+    loaderOverlay.hide();
   }
 
   void loadAds() async {
@@ -52,7 +61,7 @@ class _HomePageState extends State<HomePage> {
     _bannerAd = BannerAd(
       adUnitId: bannerAdUnitId,
       request: const AdRequest(),
-      size: AdSize.fullBanner,
+      size: AdSize.banner,
       listener: BannerAdListener(
         onAdFailedToLoad: (ad, err) {
           debugPrint('BannerAd failed to load: $err');
@@ -71,13 +80,47 @@ class _HomePageState extends State<HomePage> {
     return Image.memory(base64Decode(user!.profilePicture!)).image;
   }
 
+  Future<void> startSymmetry() async {
+    final UserProvider userProvider = context.read<UserProvider>();
+    final bool canUse = await userProvider.canUse();
+    final bool isRewarded = await userProvider.isRewarded();
+    if (!mounted) return;
+    if (!canUse) {
+      return await showLimitExceededDialog(
+        context,
+        isRewarded: isRewarded,
+        onRewarded: () {
+          userProvider.setRewarded();
+          Navigator.of(context).pushReplacement(
+            SlideRightRoute(
+              page: SymmetryAnalyzer(),
+            ),
+          );
+        },
+      );
+    }
+
+    if (!isPremium) {
+      return await showIntersitialAd(
+        context,
+        onAdClosed: () {
+          if (context.mounted) {
+            navigateToSymmetry(context);
+          }
+        },
+      );
+    }
+    navigateToSymmetry(context);
+  }
+
   @override
   Widget build(BuildContext context) {
     final AppLocalizations? localization = AppLocalizations.of(context);
-    final ScreenIndexProvider screenIndexProvider =
-        Provider.of<ScreenIndexProvider>(context);
+    final UserProvider userProvider = context.watch<UserProvider>();
+    final TextTheme textTheme = Theme.of(context).textTheme;
+    final ColorScheme colorScheme = Theme.of(context).colorScheme;
 
-    user = context.watch<UserProvider>().user;
+    user = userProvider.user;
 
     return Scaffold(
       body: SafeArea(
@@ -90,11 +133,11 @@ class _HomePageState extends State<HomePage> {
                 children: <Widget>[
                   Container(
                     height: 180,
-                    decoration: const BoxDecoration(
+                    decoration: BoxDecoration(
                       borderRadius: BorderRadius.vertical(
                         bottom: Radius.circular(5),
                       ),
-                      color: Colors.deepPurple,
+                      color: colorScheme.primary,
                     ),
                     child: Row(
                       children: <Widget>[
@@ -109,7 +152,9 @@ class _HomePageState extends State<HomePage> {
                               children: <Widget>[
                                 Text(
                                   "${localization!.welcome},",
-                                  style: const TextStyle(fontSize: 16),
+                                  style: textTheme.bodyMedium!.copyWith(
+                                    color: colorScheme.onPrimary,
+                                  ),
                                 ),
                                 Container(
                                   margin: const EdgeInsets.only(bottom: 5),
@@ -122,10 +167,7 @@ class _HomePageState extends State<HomePage> {
                                               child: Text(
                                                 user!.name ??
                                                     localization.unknown,
-                                                style: const TextStyle(
-                                                  fontSize: 28,
-                                                  fontWeight: FontWeight.bold,
-                                                ),
+                                                style: textTheme.headlineMedium,
                                               ),
                                             ),
                                           ],
@@ -162,272 +204,202 @@ class _HomePageState extends State<HomePage> {
                       ],
                     ),
                   ),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        badges.Badge(
-                          badgeContent: Text(
-                            localization.endsInHours(13),
-                            style: const TextStyle(
-                              color: Colors.black,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w400,
+                  SingleChildScrollView(
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 20),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          badges.Badge(
+                            badgeContent: Text(
+                              localization.endsInHours(13),
+                              style: textTheme.bodySmall!.copyWith(
+                                color: Colors.black,
+                              ),
                             ),
-                          ),
-                          badgeStyle: badges.BadgeStyle(
-                            padding: const EdgeInsets.all(5),
-                            badgeColor: Colors.white,
-                            shape: badges.BadgeShape.square,
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          position:
-                              badges.BadgePosition.topEnd(end: 15, top: 17),
-                          child: Container(
-                            margin: const EdgeInsets.only(top: 30),
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(20),
-                              color: Colors.deepOrange,
+                            badgeStyle: badges.BadgeStyle(
+                              padding: const EdgeInsets.all(5),
+                              badgeColor: Colors.white,
+                              shape: badges.BadgeShape.square,
+                              borderRadius: BorderRadius.circular(10),
                             ),
-                            child: Padding(
-                              padding: const EdgeInsets.all(10),
-                              child: Row(
-                                crossAxisAlignment: CrossAxisAlignment.center,
-                                children: [
-                                  const Icon(Icons.stars),
-                                  const SizedBox(width: 10),
-                                  Expanded(
-                                    flex: 3,
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          localization.premiumTitle,
-                                          style: const TextStyle(
-                                            fontWeight: FontWeight.bold,
-                                            fontSize: 16,
-                                          ),
-                                        ),
-                                        Text(
-                                          localization.premiumDescription,
-                                          style: const TextStyle(fontSize: 14),
-                                        ),
-                                      ],
+                            position:
+                                badges.BadgePosition.topEnd(end: 15, top: 17),
+                            child: Container(
+                              margin: const EdgeInsets.only(top: 30),
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(20),
+                                color: colorScheme.primary,
+                              ),
+                              child: Padding(
+                                padding: const EdgeInsets.all(10),
+                                child: Row(
+                                  crossAxisAlignment: CrossAxisAlignment.center,
+                                  children: [
+                                    Icon(
+                                      Icons.stars,
+                                      color: colorScheme.onPrimary,
                                     ),
-                                  ),
-                                  const Icon(Icons.arrow_forward_ios, size: 16),
-                                ],
+                                    const SizedBox(width: 10),
+                                    Expanded(
+                                      flex: 3,
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            localization.premiumTitle,
+                                            style: textTheme.titleMedium,
+                                          ),
+                                          Text(
+                                            localization.premiumDescription,
+                                            style:
+                                                textTheme.bodyMedium!.copyWith(
+                                              color: colorScheme.onPrimary,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    Icon(
+                                      Icons.arrow_forward_ios,
+                                      size: 16,
+                                      color: colorScheme.onPrimary,
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
                           ),
-                        ),
-                        Container(
-                          margin: const EdgeInsets.only(top: 30, bottom: 15),
-                          child: Text(
-                            localization.shortcuts,
-                            style: const TextStyle(fontWeight: FontWeight.bold),
-                          ),
-                        ),
-                        GestureDetector(
-                          onTap: () async {
-                            final bool canUse =
-                                await dailyUsageService.canUse();
-                            if (!context.mounted) return;
-                            if (!canUse) {
-                              return await showRewardedAd(context);
-                            }
-
-                            await showIntersitialAd(
-                              context,
-                              onAdClosed: () {
-                                if (mounted) {
-                                  Navigator.of(context).push(
-                                    SlideRightRoute(
-                                      page: SymmetryAnalyzer(),
+                          Container(
+                            margin: const EdgeInsets.only(top: 30, bottom: 5),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(
+                                  localization.shortcuts,
+                                  style: textTheme.titleMedium!.copyWith(
+                                    color: colorScheme.onSurface,
+                                  ),
+                                ),
+                                if (!isPremium)
+                                  Expanded(
+                                    child: Row(
+                                      mainAxisAlignment: MainAxisAlignment.end,
+                                      children: [
+                                        Text(
+                                          userProvider.remainingAttempts <= 0
+                                              ? localization.noRemainingUses
+                                              : localization.remainingUses,
+                                          style: textTheme.bodySmall!.copyWith(
+                                            color: colorScheme.onSurface,
+                                          ),
+                                        ),
+                                        if (userProvider.remainingAttempts <= 0)
+                                          GestureDetector(
+                                            onTap: () async {
+                                              final bool isRewarded =
+                                                  await userProvider
+                                                      .isRewarded();
+                                              if (!context.mounted) return;
+                                              await showLimitExceededDialog(
+                                                context,
+                                                isRewarded: isRewarded,
+                                                onRewarded: () {
+                                                  userProvider.setRewarded();
+                                                  // give another use
+                                                  userProvider.updateQty(-1);
+                                                  Navigator.of(context).pop();
+                                                },
+                                              );
+                                            },
+                                            child: Padding(
+                                              padding: EdgeInsets.only(left: 5),
+                                              child: Text(
+                                                localization.findOutMore,
+                                                style: textTheme.bodySmall!
+                                                    .copyWith(
+                                                  color: Colors.blueAccent,
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                        const SizedBox(width: 10),
+                                        if (userProvider.remainingAttempts > 0)
+                                          ...List.generate(
+                                            userProvider.maxUsage,
+                                            (index) => Icon(
+                                              index <
+                                                      userProvider
+                                                          .remainingAttempts
+                                                  ? Icons.favorite
+                                                  : Icons.favorite_border,
+                                              color: index <
+                                                      userProvider
+                                                          .remainingAttempts
+                                                  ? Theme.of(context)
+                                                      .colorScheme
+                                                      .primary
+                                                  : Colors.grey,
+                                              size: 20,
+                                            ),
+                                          ),
+                                      ],
                                     ),
-                                  );
-                                }
-                              },
-                            );
-                          },
-                          child: Container(
-                            decoration: BoxDecoration(
-                              boxShadow: const <BoxShadow>[
-                                BoxShadow(
-                                  color: Color.fromRGBO(0, 0, 0, 0.1),
-                                  blurRadius: 20.0,
-                                  spreadRadius: 0.0001,
-                                  offset: Offset(0, 32),
-                                )
-                              ],
-                              borderRadius: BorderRadius.circular(5),
-                            ),
-                            child: ListView(
-                              physics: const NeverScrollableScrollPhysics(),
-                              shrinkWrap: true,
-                              children: <Widget>[
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 10,
-                                    vertical: 20,
                                   ),
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(10),
-                                    color: Colors.deepPurple,
-                                  ),
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.start,
-                                    children: <Widget>[
-                                      Expanded(
-                                        flex: 2,
-                                        child: Container(
-                                          alignment: Alignment.center,
-                                          child: const Icon(
-                                            Iconsax.camera,
-                                            size: 20.0,
-                                          ),
-                                        ),
-                                      ),
-                                      Expanded(
-                                        flex: 8,
-                                        child: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: <Widget>[
-                                            Text(
-                                              localization.symmetry,
-                                              style: const TextStyle(
-                                                fontWeight: FontWeight.w600,
-                                              ),
-                                            ),
-                                            Text(
-                                              localization.startSymmetry,
-                                              style: const TextStyle(
-                                                fontWeight: FontWeight.w400,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                      const Expanded(
-                                        flex: 1,
-                                        child: Icon(
-                                          Icons.arrow_forward_ios,
-                                          size: 15.0,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                )
                               ],
                             ),
                           ),
-                        ),
-                        const SizedBox(height: 10),
-                        GestureDetector(
-                          onTap: () => screenIndexProvider
-                              .updateIndex(ScreenIndex.customers),
-                          child: Container(
-                            decoration: BoxDecoration(
-                              boxShadow: const <BoxShadow>[
-                                BoxShadow(
-                                  color: Color.fromRGBO(0, 0, 0, 0.1),
-                                  blurRadius: 20.0,
-                                  spreadRadius: 0.0001,
-                                  offset: Offset(0, 32),
-                                )
-                              ],
-                              borderRadius: BorderRadius.circular(5),
-                            ),
-                            child: ListView(
-                              physics: const NeverScrollableScrollPhysics(),
-                              shrinkWrap: true,
-                              children: <Widget>[
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 10,
-                                    vertical: 20,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(10),
-                                    color: Colors.deepPurple,
-                                  ),
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.start,
-                                    children: <Widget>[
-                                      Expanded(
-                                        flex: 2,
-                                        child: Container(
-                                          alignment: Alignment.center,
-                                          child: const Icon(
-                                            Iconsax.profile_2user,
-                                            size: 20.0,
-                                          ),
-                                        ),
-                                      ),
-                                      Expanded(
-                                        flex: 8,
-                                        child: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: <Widget>[
-                                            Text(
-                                              localization.customers,
-                                              style: const TextStyle(
-                                                fontWeight: FontWeight.w600,
-                                              ),
-                                            ),
-                                            Text(
-                                              localization.customersList,
-                                              style: const TextStyle(
-                                                fontWeight: FontWeight.w400,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                      Expanded(
-                                        flex: 1,
-                                        child: Icon(
-                                          Icons.arrow_forward_ios,
-                                          size: 15.0,
-                                          color: Theme.of(context)
-                                              .colorScheme
-                                              .secondary,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                )
-                              ],
-                            ),
+                          ShortcutCard(
+                            onTap: startSymmetry,
+                            title: localization.symmetry,
+                            description: localization.startSymmetry,
+                            leadingIcon: Iconsax.camera,
                           ),
-                        ),
-                      ],
+                          const SizedBox(height: 10),
+                          ShortcutCard(
+                            onTap: () => Navigator.of(context).push(
+                              SlideRightRoute(
+                                page: const PreferencesPage(),
+                              ),
+                            ),
+                            title: localization.preferences,
+                            description: localization.customizeAppDescription,
+                            leadingIcon: Iconsax.setting_5,
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ],
               ),
             ),
             if (_bannerAd != null)
-              Center(
-                child: TextButton(
-                  onPressed: () {},
-                  child: Text(
-                    "Remover Anúncios",
-                    style: TextStyle(color: Colors.grey),
+              Column(
+                children: [
+                  Center(
+                    child: GestureDetector(
+                      onTap: () {}, // TODO: premium ad
+                      child: Text(
+                        localization.removeAds,
+                        style: textTheme.bodySmall!.copyWith(
+                          color: colorScheme.onSurface,
+                        ),
+                      ),
+                    ),
                   ),
-                ),
-              ),
-            if (_bannerAd != null)
-              SafeArea(
-                child: SizedBox(
-                  width: _bannerAd!.size.width.toDouble(),
-                  height: _bannerAd!.size.height.toDouble(),
-                  child: AdWidget(ad: _bannerAd!),
-                ),
+                  const SizedBox(height: 5),
+                  Align(
+                    alignment: Alignment.bottomCenter,
+                    child: SafeArea(
+                      child: SizedBox(
+                        width: _bannerAd!.size.width.toDouble(),
+                        height: _bannerAd!.size.height.toDouble(),
+                        child: AdWidget(ad: _bannerAd!),
+                      ),
+                    ),
+                  ),
+                ],
               ),
           ],
         ),

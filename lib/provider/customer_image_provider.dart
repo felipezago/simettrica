@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:simettrica/services/customer_service.dart';
 import 'package:simettrica/model/customer.dart';
-import 'package:simettrica/widgets/utils.dart';
+import 'package:simettrica/tools/misc.dart';
 
 class CustomerImageProvider with ChangeNotifier {
   final CustomerService _customerService = CustomerService();

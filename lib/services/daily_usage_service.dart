@@ -13,85 +13,78 @@ class DailyUsageService {
 
   User? get currentUser => _auth.currentUser;
 
+  int get maxUsageLimit => remoteConfig.getInt('maxUsageLimit');
+
   DateTime get today {
-    final DateTime now = DateTime.now();
+    final now = DateTime.now();
     return DateTime(now.year, now.month, now.day);
   }
 
-  Map<String, dynamic> get resetUsageData =>
-      {'usageCount': 0, 'lastUsedDate': today, "rewarded": false};
+  Map<String, dynamic> get resetUsageData => {
+        'usageCount': 0,
+        'lastUsedDate': today,
+        'rewarded': false,
+      };
 
   Future<void> _initializeRemoteConfig() async {
     await remoteConfig.setDefaults({'maxUsageLimit': 5});
     await remoteConfig.fetchAndActivate();
   }
 
-  DocumentReference<Map<String, dynamic>>? getReference() {
+  DocumentReference<Map<String, dynamic>>? _getUsageDoc() {
     if (currentUser == null) return null;
-
     return _firestore.collection('usageLimits').doc(currentUser!.uid);
   }
 
-  Future<bool> canUse() async {
-    final DocumentReference<Map<String, dynamic>>? docRef = getReference();
-    if (docRef == null) return false;
+  Future<Map<String, dynamic>> _getUsageData() async {
+    final docRef = _getUsageDoc();
+    if (docRef == null) throw Exception("User not logged in");
 
-    final DocumentSnapshot<Map<String, dynamic>> doc = await docRef.get();
-    // the document does not exist
+    final doc = await docRef.get();
     if (!doc.exists) {
       await docRef.set(resetUsageData);
-      return true;
+      return resetUsageData;
     }
 
-    final Map<String, dynamic> data = doc.data()!;
-    final DateTime lastUsedDate = (data['lastUsedDate'] as Timestamp).toDate();
-    // new day, reset the usage
-    if (lastUsedDate.isBefore(today)) {
+    final data = doc.data()!;
+    if ((data['lastUsedDate'] as Timestamp).toDate().isBefore(today)) {
       await docRef.update(resetUsageData);
-      return true;
+      return resetUsageData;
     }
 
-    final int maxUsageLimit = remoteConfig.getInt('maxUsageLimit');
-    final int usageCount = data['usageCount'] as int;
-    return usageCount < maxUsageLimit;
+    return data;
   }
 
-  Future<void> increaseUsage() async {
-    final DocumentReference<Map<String, dynamic>>? docRef = getReference();
-    if (docRef == null) return;
-
-    final DocumentSnapshot<Map<String, dynamic>> doc = await docRef.get();
-    final Map<String, dynamic> data = doc.data()!;
-
-    final DateTime lastUsedDate = (data['lastUsedDate'] as Timestamp).toDate();
-    if (lastUsedDate.isBefore(today)) {
-      await docRef.update(resetUsageData);
-    } else {
-      final int usageCount = data['usageCount'] as int;
-      docRef.update({'usageCount': usageCount + 1});
-    }
+  Future<bool> canUse() async {
+    final data = await _getUsageData();
+    return data['usageCount'] < maxUsageLimit;
   }
 
-  void setRewarded() {
-    final DocumentReference<Map<String, dynamic>>? docRef = getReference();
+  Future<int> updateUsage({int amount = 1}) async {
+    final docRef = _getUsageDoc();
+    if (docRef == null) return 0;
+
+    final data = await _getUsageData();
+    final newCount = (data['usageCount'] as int) + amount;
+
+    await docRef.update({'usageCount': newCount});
+    return newCount;
+  }
+
+  Future<int> getUsageCount() async {
+    final data = await _getUsageData();
+    return data['usageCount'] as int;
+  }
+
+  Future<void> setRewarded() async {
+    final docRef = _getUsageDoc();
     if (docRef == null) return;
 
-    docRef.update({"rewarded": true});
+    await docRef.update({'rewarded': true});
   }
 
   Future<bool> isRewarded() async {
-    final DocumentReference<Map<String, dynamic>>? docRef = getReference();
-    if (docRef == null) return false;
-
-    final DocumentSnapshot<Map<String, dynamic>> doc = await docRef.get();
-    final Map<String, dynamic> data = doc.data()!;
-    final DateTime lastUsedDate = (data['lastUsedDate'] as Timestamp).toDate();
-    // new day, reset the usage
-    if (lastUsedDate.isBefore(today)) {
-      await docRef.update(resetUsageData);
-      return false;
-    }
-
+    final data = await _getUsageData();
     return data['rewarded'] as bool;
   }
 }

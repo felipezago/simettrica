@@ -1,15 +1,21 @@
 import 'package:flutter/cupertino.dart';
 import 'package:simettrica/model/user.dart';
+import 'package:simettrica/services/daily_usage_service.dart';
 import 'package:simettrica/services/user_service.dart';
-import 'package:simettrica/widgets/utils.dart';
+import 'package:simettrica/tools/misc.dart';
 
 class UserProvider extends ChangeNotifier {
   UserProfile? _user;
   LoadingState _state = LoadingState.initial;
+  int _qtyUsed = 0;
   final UserService _userService = UserService();
+  final DailyUsageService _usageService = DailyUsageService();
 
   LoadingState get state => _state;
   UserProfile? get user => _user;
+  int get qtyUsed => _qtyUsed;
+  int get maxUsage => _usageService.maxUsageLimit;
+  int get remainingAttempts => _usageService.maxUsageLimit - qtyUsed;
 
   Future<void> refreshUser() async {
     _state = LoadingState.loading;
@@ -88,10 +94,47 @@ class UserProvider extends ChangeNotifier {
     return response;
   }
 
+  Future<String?> resetPassword({required String email}) async {
+    _state = LoadingState.loading;
+    String? response = await _userService.resetPassword(email: email);
+
+    _state = LoadingState.loaded;
+    notifyListeners();
+    return response;
+  }
+
   Future<void> signOut() async {
+    reset();
     _state = LoadingState.loading;
     await _userService.signOut();
     _state = LoadingState.loaded;
+  }
+
+  Future<void> getQtyUsed() async {
+    _state = LoadingState.loading;
+    _qtyUsed = await _usageService.getUsageCount();
+    _state = LoadingState.loaded;
+    notifyListeners();
+  }
+
+  Future<void> updateQty(int amount) async {
+    _state = LoadingState.loading;
+    _qtyUsed = await _usageService.updateUsage(amount: amount);
+    _state = LoadingState.loaded;
+    notifyListeners();
+  }
+
+  Future<bool> isRewarded() async {
+    return await _usageService.isRewarded();
+  }
+
+  Future<bool> canUse() async {
+    return await _usageService.canUse();
+  }
+
+  void setRewarded() {
+    _usageService.setRewarded();
+    notifyListeners();
   }
 
   void reset() {

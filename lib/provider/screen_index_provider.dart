@@ -6,7 +6,7 @@ class ScreenIndexProvider extends ChangeNotifier {
 
   ScreenIndex get currentIndex => _currentIndex;
 
-  updateIndex(ScreenIndex index) async {
+  updateIndex(ScreenIndex index) {
     _currentIndex = index;
     notifyListeners();
   }
