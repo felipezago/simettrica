@@ -1,0 +1,151 @@
+import 'package:flutter/cupertino.dart';
+import 'package:simettrica/core/providers/base_provider.dart';
+import 'package:simettrica/data/model/user.dart';
+import 'package:simettrica/data/model/user_device.dart';
+import 'package:simettrica/data/services/daily_usage_service.dart';
+import 'package:simettrica/data/services/user_service.dart';
+import 'package:simettrica/core/enums/loading_state.dart';
+
+class UserProvider extends BaseProvider {
+  UserProfile? _user;
+  int _qtyUsed = 0;
+  List<UserDevice> _availableDevices = [];
+  final UserService _userService = UserService();
+  final DailyUsageService _usageService = DailyUsageService();
+
+  UserProfile? get user => _user;
+  int get qtyUsed => _qtyUsed;
+  int get maxUsage => _usageService.maxUsageLimit;
+  int get remainingAttempts => _usageService.maxUsageLimit - qtyUsed;
+  List<UserDevice> get availableDevices => _availableDevices;
+
+  Future<void> refreshUser() async {
+    setLoadingState(LoadingState.loading);
+
+    await _userService.currentUser?.reload();
+    _user = await _userService.getUserDetails();
+
+    setLoadingState(LoadingState.loaded);
+  }
+
+  Future<String?> register({
+    required String email,
+    required String name,
+    required String password,
+    required Locale preferredLang,
+  }) async {
+    setLoadingState(LoadingState.loading);
+    String? response = await _userService.registerUser(
+      email: email,
+      name: name,
+      password: password,
+      preferredLang: preferredLang,
+    );
+
+    // refresh the user so it updates the display name
+    await refreshUser();
+    setLoadingState(LoadingState.loaded);
+    return response;
+  }
+
+  Future<String?> login({
+    required String email,
+    required String password,
+  }) async {
+    setLoadingState(LoadingState.loading);
+    String? response = await _userService.loginUser(
+      email: email,
+      password: password,
+    );
+
+    setLoadingState(LoadingState.loaded);
+    return response;
+  }
+
+  Future<String?> update(UserProfile profile) async {
+    setLoadingState(LoadingState.loading);
+    String? response = await _userService.updateUser(profile);
+
+    setLoadingState(LoadingState.loaded);
+    return response;
+  }
+
+  Future<String?> updateEmail({
+    required String email,
+    required String password,
+  }) async {
+    setLoadingState(LoadingState.loading);
+    String? response = await _userService.changeUserEmail(
+      email: email,
+      password: password,
+    );
+
+    setLoadingState(LoadingState.loaded);
+    return response;
+  }
+
+  Future<String?> deleteCurrentUser({required String password}) async {
+    setLoadingState(LoadingState.loading);
+    String? response = await _userService.deleteCurrentUser(password: password);
+
+    setLoadingState(LoadingState.loaded);
+    return response;
+  }
+
+  Future<String?> resetPassword({required String email}) async {
+    setLoadingState(LoadingState.loading);
+    String? response = await _userService.resetPassword(email: email);
+
+    setLoadingState(LoadingState.loaded);
+    return response;
+  }
+
+  Future<void> signOut() async {
+    reset();
+    setLoadingState(LoadingState.loading);
+    await _userService.signOut();
+    setLoadingState(LoadingState.loaded);
+  }
+
+  Future<void> getQtyUsed() async {
+    setLoadingState(LoadingState.loading);
+    _qtyUsed = await _usageService.getUsageCount();
+    setLoadingState(LoadingState.loaded);
+  }
+
+  Future<void> updateQty(int amount) async {
+    setLoadingState(LoadingState.loading);
+    _qtyUsed = await _usageService.updateUsage(amount: amount);
+    setLoadingState(LoadingState.loaded);
+  }
+
+  Future<bool> isRewarded() async {
+    return await _usageService.isRewarded();
+  }
+
+  Future<bool> canUse() async {
+    return await _usageService.canUse();
+  }
+
+  void setRewarded() {
+    _usageService.setRewarded();
+    notifyListeners();
+  }
+
+  Future<void> fetchAvailableDevices() async {
+    setLoadingState(LoadingState.loading);
+    _availableDevices = await _userService.getAvailableDevices();
+    setLoadingState(LoadingState.loaded);
+  }
+
+  Future<void> setCurrentDevice() async {
+    setLoadingState(LoadingState.loading);
+    await _userService.saveDevice();
+    setLoadingState(LoadingState.loaded);
+  }
+
+  void reset() {
+    _user = null;
+    notifyListeners();
+  }
+}

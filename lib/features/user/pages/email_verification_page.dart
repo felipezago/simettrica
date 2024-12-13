@@ -1,0 +1,146 @@
+import 'dart:async';
+
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:simettrica/core/pages/root.page.dart';
+import 'package:simettrica/data/services/user_service.dart';
+import 'package:simettrica/core/components/slide_route.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:simettrica/features/user/providers/theme.provider.dart';
+
+class EmailVerificationPage extends StatefulWidget {
+  const EmailVerificationPage({super.key});
+
+  @override
+  State<EmailVerificationPage> createState() => _EmailVerificationPageState();
+}
+
+class _EmailVerificationPageState extends State<EmailVerificationPage>
+    with WidgetsBindingObserver {
+  final UserService _userService = UserService();
+  User? get _currentUser => _userService.currentUser;
+  bool get _isEmailVerified => _currentUser?.emailVerified ?? false;
+  Timer? timer;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+
+    /*sendConfirmationEmail();
+
+    // after 30 seconds start to verify
+    Future.delayed(Duration(seconds: 30), () {
+      timer = Timer.periodic(
+        Duration(seconds: 5),
+        (Timer _) => checkEmailVerified(),
+      );
+    });*/
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      checkEmailVerified();
+    }
+  }
+
+  @override
+  void dispose() {
+    timer?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  void checkEmailVerified() {
+    _currentUser?.reload().then((_) {
+      if (_isEmailVerified && mounted) {
+        timer?.cancel();
+        Navigator.pushReplacement(context, SlideRightRoute(page: RootPage()));
+      }
+    });
+  }
+
+  void sendConfirmationEmail() {
+    if (_currentUser == null) return;
+
+    _currentUser!.sendEmailVerification();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeProvider themeProvider =
+        Provider.of<ThemeProvider>(context, listen: false);
+    final AppLocalizations? localization = AppLocalizations.of(context);
+    final TextTheme textTheme = Theme.of(context).textTheme;
+    final ColorScheme colorScheme = Theme.of(context).colorScheme;
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(localization!.emailVerification),
+        actions: [
+          GestureDetector(
+            onTap: themeProvider.toggle,
+            child: Icon(
+              themeProvider.currentTheme == ThemeMode.light
+                  ? Icons.dark_mode_sharp
+                  : Icons.light_mode_sharp,
+              color: colorScheme.onSurface,
+            ),
+          ),
+          const SizedBox(width: 10),
+        ],
+      ),
+      backgroundColor: colorScheme.surface,
+      body: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Text(
+              localization
+                  .helloUser(_currentUser?.displayName ?? "Desconhecido"),
+              textAlign: TextAlign.center,
+              style:
+                  textTheme.bodyLarge!.copyWith(color: colorScheme.onSurface),
+            ),
+            SizedBox(height: 10),
+            Text(
+              localization.emailVerificationDescription(
+                _currentUser?.email ?? "Desconhecido",
+              ),
+              textAlign: TextAlign.center,
+              style:
+                  textTheme.bodyLarge!.copyWith(color: colorScheme.onSurface),
+            ),
+            SizedBox(height: 10),
+            Text(
+              localization.emailVerificationDescription2,
+              textAlign: TextAlign.center,
+              style:
+                  textTheme.bodySmall!.copyWith(color: colorScheme.onSurface),
+            ),
+            SizedBox(height: 24),
+            ElevatedButton(
+              onPressed: sendConfirmationEmail,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: colorScheme.primary,
+                padding: const EdgeInsets.fromLTRB(20, 10, 20, 10),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10.0),
+                ),
+              ),
+              child: Text(
+                localization.resendEmail,
+                style: textTheme.bodyMedium!
+                    .copyWith(color: colorScheme.onPrimary),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
