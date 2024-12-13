@@ -4,16 +4,18 @@ import 'package:flutter/material.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:provider/provider.dart';
-import 'package:simettrica/pages/auth.page.dart';
-import 'package:simettrica/pages/root.page.dart';
-import 'package:simettrica/provider/customer_image_provider.dart';
-import 'package:simettrica/provider/customer_provider.dart';
-import 'package:simettrica/provider/language_provider.dart';
-import 'package:simettrica/provider/screen_index_provider.dart';
-import 'package:simettrica/provider/theme_provider.dart';
-import 'package:simettrica/provider/user_provider.dart';
-import 'package:simettrica/tools/misc.dart';
-import 'resources/firebase_options.dart';
+import 'package:simettrica/features/user/pages/auth_page.dart';
+import 'package:simettrica/core/pages/root.page.dart';
+import 'package:simettrica/features/customer/providers/customer_image.provider.dart';
+import 'package:simettrica/features/customer/providers/customer.provider.dart';
+import 'package:simettrica/features/user/pages/email_verification_page.dart';
+import 'package:simettrica/features/user/providers/language.provider.dart';
+import 'package:simettrica/features/user/providers/screen_index.provider.dart';
+import 'package:simettrica/features/user/providers/theme.provider.dart';
+import 'package:simettrica/features/user/providers/user.provider.dart';
+import 'package:simettrica/core/theme/color_scheme.dart';
+import 'package:simettrica/core/theme/text_theme.dart';
+import 'core/config/firebase_options.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 void main() async {
@@ -73,6 +75,10 @@ class _SimettricaState extends State<Simettrica> {
           builder: (ctx, snapshot) {
             if (snapshot.connectionState == ConnectionState.active) {
               if (snapshot.hasData) {
+                if (!snapshot.data!.emailVerified) {
+                  return const EmailVerificationPage();
+                }
+
                 return const RootPage();
               } else if (snapshot.hasError) {
                 return Center(

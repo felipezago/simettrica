@@ -120,5 +120,10 @@
   "chooseTheme": "Selecione o tema",
   "noRemainingUses": "Sem usos restantes.",
   "watchVideoMsg": "\n\nAssista um vídeo para receber mais uma chance.",
-  "notes": "Notas"
+  "notes": "Notas",
+  "helloUser": "Olá, {userName}",
+  "emailVerificationDescription": "Parece que você ainda não confirmou seu email, portanto, acabamos de enviar um email de confirmação para: {email}. \nPor favor, verifique sua caixa de entrada.",
+  "emailVerificationDescription2": "Ao confirmar seu email, você será automaticamente redirecionado para o aplicativo.",
+  "resendEmail": "Reenviar Email",
+  "emailVerification": "Verificação de Email"
 }

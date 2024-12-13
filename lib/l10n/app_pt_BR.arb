@@ -505,5 +505,37 @@
     "notes": "Notas",
     "@notes":{
         "description": "Notas"
+    },
+    "helloUser": "Olá, {userName}",
+    "@helloUser": {
+        "description": "Olá, usuário.",
+        "placeholders": {
+            "userName": {
+                "type": "String",
+                "example": "Bob"
+            }
+        }
+    },
+    "emailVerificationDescription": "Parece que você ainda não confirmou seu email, portanto, acabamos de enviar um email de confirmação para: {email}. \nPor favor, verifique sua caixa de entrada.",
+    "@emailVerificationDescription": {
+        "description": "Descrição da tela de verificação de email",
+        "placeholders": {
+            "email": {
+                "type": "String",
+                "example": "foo@bar.com"
+            }
+        }
+    },
+    "emailVerificationDescription2": "Ao confirmar seu email, você será automaticamente redirecionado para o aplicativo.",
+    "@emailVerificationDescription2": {
+        "description": "Segunda Descrição da tela de verificação de email"
+    },
+    "resendEmail": "Reenviar Email",
+    "@resendEmail":{
+        "description": "Reenviar Email"
+    },
+    "emailVerification": "Verificação de Email",
+    "@emailVerification":{
+        "description": "Verificação de Email"
     }
 }
