@@ -4,11 +4,13 @@ import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_email_sender/flutter_email_sender.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:lottie/lottie.dart';
 import 'package:simettrica/data/model/customer.dart';
 import 'package:simettrica/features/symmetry/pages/symmetry_analyzer_page.dart';
 import 'package:simettrica/core/components/slide_route.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:simettrica/core/tools/ads.dart';
+import 'package:collection/collection.dart';
 
 InputDecoration getFormFieldInputDecorationDefault({
   required BuildContext context,
@@ -76,6 +78,7 @@ Future<void> showError(BuildContext context, String description) async {
     builder: (context) {
       return AlertDialog(
         title: Text(localization!.error),
+        backgroundColor: colorScheme.surface,
         content: Text(
           description,
           style: textTheme.bodyMedium!.copyWith(
@@ -107,6 +110,7 @@ Future<void> showLimitExceededDialog(
     builder: (context) {
       return AlertDialog(
         title: Text(localization!.ops),
+        backgroundColor: colorScheme.surface,
         content: Text(
           localization.limitExceededMsg +
               (!isRewarded ? localization.watchVideoMsg : ""),
@@ -196,4 +200,11 @@ Future<String?> getDeviceName() async {
     return iosInfo.name;
   }
   return null;
+}
+
+Future<LottieComposition?> lottieDecoder(List<int> bytes) {
+  return LottieComposition.decodeZip(bytes, filePicker: (files) {
+    return files.firstWhereOrNull(
+        (f) => f.name.startsWith('animations/') && f.name.endsWith('.json'));
+  });
 }

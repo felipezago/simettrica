@@ -135,6 +135,7 @@ class _CustomerFormPageState extends State<CustomerFormPage> {
     final navContext = await showDialog(
       context: context,
       builder: (BuildContext context) => AlertDialog(
+        backgroundColor: Theme.of(context).colorScheme.surface,
         title: Text(
           localization!.confirmation,
           style: TextStyle(

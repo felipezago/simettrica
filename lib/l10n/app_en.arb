@@ -122,7 +122,7 @@
   "watchVideoMsg": "\n\nWatch a video to have another chance.",
   "notes": "Notes",
   "helloUser": "Hello, {userName}",
-  "emailVerificationDescription": "It looks like you haven't confirmed your email yet, so we've just sent a confirmation email to: {email}. \nPlease check your inbox.",
+  "emailVerificationDescription": "It looks like you haven't confirmed your email yet, so we've just sent a confirmation email. \nPlease check your inbox.",
   "emailVerificationDescription2": "When confirming your email, you will automatically be redirected to the application.",
   "resendEmail": "Resend Email",
   "emailVerification": "Email Verification"

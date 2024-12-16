@@ -13,7 +13,7 @@ Future<void> showIntersitialAd(
   final loaderOverlay = context.loaderOverlay;
 
   // TODO: replace this test ad unit with your own ad unit.
-  final adUnitId = Platform.isAndroid ? ANDROID_AD_UNIT_ID : IOS_AD_UNIT_ID;
+  final adUnitId = Platform.isAndroid ? androidAdUnitID : iosAdUnitID;
 
   loaderOverlay.show();
   await InterstitialAd.load(

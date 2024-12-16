@@ -104,7 +104,7 @@ class _SymmetryAnalyzerState extends State<SymmetryAnalyzer> {
 
     if (imageBytes != null && mounted) {
       return await showDialog(
-        barrierColor: Colors.black.withOpacity(0.9),
+        barrierColor: Colors.black.withValues(alpha: 0.9),
         context: context,
         builder: (context) {
           return StatefulBuilder(builder: (context, setState) {
@@ -115,6 +115,7 @@ class _SymmetryAnalyzerState extends State<SymmetryAnalyzer> {
                   color: colorScheme.onSurface,
                 ),
               ),
+              backgroundColor: colorScheme.surface,
               content: SingleChildScrollView(
                 child: SizedBox(
                   width: 750,
@@ -521,7 +522,8 @@ class _SymmetryAnalyzerState extends State<SymmetryAnalyzer> {
                       overlayColor:
                           WidgetStatePropertyAll(colorScheme.onSurface),
                       secondaryActiveColor: colorScheme.onSurface,
-                      inactiveColor: colorScheme.onSurface.withOpacity(0.5),
+                      inactiveColor:
+                          colorScheme.onSurface.withValues(alpha: 0.5),
                       min: 1.0,
                       max: 3.0,
                       divisions: 4,
@@ -557,6 +559,7 @@ class _SymmetryAnalyzerState extends State<SymmetryAnalyzer> {
       builder: (BuildContext context) {
         return AlertDialog(
           title: Text(localization!.areYouSure),
+          backgroundColor: colorScheme.surface,
           content: Text(
             localization.goBackConfirmation,
             style: textTheme.bodyMedium!.copyWith(

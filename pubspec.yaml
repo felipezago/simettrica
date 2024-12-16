@@ -1,10 +1,10 @@
 name: simettrica
 description: "This project is a Facial Symmetry Measurement App built with Flutter. It provides tools for estheticians to measure facial symmetry by overlaying adjustable guide lines on a user-uploaded photo. The app is designed to assist beauty professionals in achieving accurate and balanced results for facial treatments."
-publish_to: 'none'
+publish_to: "none"
 version: 0.1.0
 
 environment:
-  sdk: '>=3.3.4 <4.0.0'
+  sdk: ">=3.3.4 <4.0.0"
 
 dependencies:
   flutter:
@@ -36,6 +36,8 @@ dependencies:
   shared_preferences: ^2.3.3
   flutter_launcher_icons: ^0.14.2
   device_info_plus: ^11.2.0
+  lottie: ^3.3.0
+  collection: any
 
 dev_dependencies:
   flutter_test:
@@ -45,11 +47,12 @@ dev_dependencies:
 flutter:
   assets:
     - assets/
+    - assets/animations/
   fonts:
-  - family: CenturyGothic
-    fonts:
-      - asset: fonts/Century-Gothic.ttf
-      - asset: fonts/Century-Gothic-Bold.ttf
-        weight: 700
+    - family: CenturyGothic
+      fonts:
+        - asset: fonts/Century-Gothic.ttf
+        - asset: fonts/Century-Gothic-Bold.ttf
+          weight: 700
   uses-material-design: true
   generate: true
