@@ -235,11 +235,11 @@ class _AuthPageState extends State<AuthPage> {
                           ),
                         ),
                       ),
-                      Row(
+                      Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Container(
-                            padding: const EdgeInsets.symmetric(vertical: 8),
+                            padding: const EdgeInsets.only(top: 8),
                             child: Text(
                               localization.doesntHaveAcc,
                               style: textTheme.bodyMedium!.copyWith(
@@ -247,21 +247,17 @@ class _AuthPageState extends State<AuthPage> {
                               ),
                             ),
                           ),
-                          const SizedBox(width: 5),
                           GestureDetector(
                             onTap: () {
                               setState(() => isLogin = !isLogin);
                             },
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(vertical: 10),
-                              child: Text(
-                                isLogin
-                                    ? localization.register('pronominal')
-                                    : localization.login,
-                                style: TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  color: Theme.of(context).colorScheme.primary,
-                                ),
+                            child: Text(
+                              isLogin
+                                  ? localization.register('pronominal')
+                                  : localization.login,
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                color: Theme.of(context).colorScheme.primary,
                               ),
                             ),
                           )

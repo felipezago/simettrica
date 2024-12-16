@@ -1,3 +1,3 @@
-const ANDROID_AD_UNIT_ID = "ca-app-pub-3940256099942544/1033173712";
+const androidAdUnitID = "ca-app-pub-3940256099942544/1033173712";
 
-const IOS_AD_UNIT_ID = "ca-app-pub-3940256099942544/4411468910";
+const iosAdUnitID = "ca-app-pub-3940256099942544/4411468910";

@@ -63,7 +63,7 @@ class _RootPageState extends State<RootPage> {
     selectedIndex = screenIndexProvider.currentIndex;
 
     return NavigatorPopHandler(
-      onPop: () {
+      onPopWithResult: (_) {
         final NavigatorState navigator =
             navigatorKeys[selectedIndex.value].currentState!;
         navigator.pop();

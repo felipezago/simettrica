@@ -4,10 +4,14 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:simettrica/core/pages/root.page.dart';
+import 'package:simettrica/core/tools/misc.dart';
 import 'package:simettrica/data/services/user_service.dart';
 import 'package:simettrica/core/components/slide_route.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:simettrica/features/user/providers/theme.provider.dart';
+import 'package:lottie/lottie.dart';
+import 'package:loader_overlay/loader_overlay.dart';
+import 'package:simettrica/features/user/providers/user.provider.dart';
 
 class EmailVerificationPage extends StatefulWidget {
   const EmailVerificationPage({super.key});
@@ -17,18 +21,24 @@ class EmailVerificationPage extends StatefulWidget {
 }
 
 class _EmailVerificationPageState extends State<EmailVerificationPage>
-    with WidgetsBindingObserver {
+    with WidgetsBindingObserver, TickerProviderStateMixin {
   final UserService _userService = UserService();
   User? get _currentUser => _userService.currentUser;
   bool get _isEmailVerified => _currentUser?.emailVerified ?? false;
   Timer? timer;
+  bool checkAnimationVisible = false;
+  late final AnimationController _emailController;
+  late final AnimationController _checkController;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
 
-    /*sendConfirmationEmail();
+    _emailController = AnimationController(vsync: this);
+    _checkController = AnimationController(vsync: this);
+
+    sendConfirmationEmail();
 
     // after 30 seconds start to verify
     Future.delayed(Duration(seconds: 30), () {
@@ -36,7 +46,15 @@ class _EmailVerificationPageState extends State<EmailVerificationPage>
         Duration(seconds: 5),
         (Timer _) => checkEmailVerified(),
       );
-    });*/
+    });
+
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      final loaderOverlay = context.loaderOverlay;
+
+      loaderOverlay.show();
+      await context.read<UserProvider>().refreshUser();
+      loaderOverlay.hide();
+    });
   }
 
   @override
@@ -48,8 +66,10 @@ class _EmailVerificationPageState extends State<EmailVerificationPage>
 
   @override
   void dispose() {
-    timer?.cancel();
     WidgetsBinding.instance.removeObserver(this);
+    timer?.cancel();
+    _emailController.dispose();
+    _checkController.dispose();
     super.dispose();
   }
 
@@ -57,7 +77,22 @@ class _EmailVerificationPageState extends State<EmailVerificationPage>
     _currentUser?.reload().then((_) {
       if (_isEmailVerified && mounted) {
         timer?.cancel();
-        Navigator.pushReplacement(context, SlideRightRoute(page: RootPage()));
+        _emailController.stop();
+
+        setState(() => checkAnimationVisible = true);
+        _checkController
+          ..duration = Duration(seconds: 3)
+          ..forward();
+
+        // wait for the animation to complete before navigating
+        _checkController.addStatusListener((status) {
+          if (status == AnimationStatus.completed) {
+            Navigator.pushReplacement(
+              context,
+              SlideRightRoute(page: RootPage()),
+            );
+          }
+        });
       }
     });
   }
@@ -72,6 +107,8 @@ class _EmailVerificationPageState extends State<EmailVerificationPage>
   Widget build(BuildContext context) {
     final ThemeProvider themeProvider =
         Provider.of<ThemeProvider>(context, listen: false);
+    final UserProvider userProvider = context.watch<UserProvider>();
+
     final AppLocalizations? localization = AppLocalizations.of(context);
     final TextTheme textTheme = Theme.of(context).textTheme;
     final ColorScheme colorScheme = Theme.of(context).colorScheme;
@@ -96,21 +133,43 @@ class _EmailVerificationPageState extends State<EmailVerificationPage>
       body: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisAlignment: MainAxisAlignment.start,
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
+            SizedBox(height: 15),
+            checkAnimationVisible
+                ? Lottie.asset(
+                    'assets/animations/check.lottie',
+                    width: 200,
+                    height: 200,
+                    fit: BoxFit.cover,
+                    decoder: lottieDecoder,
+                    controller: _checkController,
+                  )
+                : Lottie.asset(
+                    'assets/animations/email.lottie',
+                    width: 200,
+                    height: 200,
+                    fit: BoxFit.fill,
+                    decoder: lottieDecoder,
+                    controller: _emailController,
+                    onLoaded: (composition) {
+                      _emailController
+                        ..duration = composition.duration
+                        ..forward()
+                        ..repeat();
+                    },
+                  ),
+            const SizedBox(height: 10),
             Text(
-              localization
-                  .helloUser(_currentUser?.displayName ?? "Desconhecido"),
+              localization.helloUser(userProvider.user?.name ?? "Desconhecido"),
               textAlign: TextAlign.center,
               style:
                   textTheme.bodyLarge!.copyWith(color: colorScheme.onSurface),
             ),
             SizedBox(height: 10),
             Text(
-              localization.emailVerificationDescription(
-                _currentUser?.email ?? "Desconhecido",
-              ),
+              localization.emailVerificationDescription,
               textAlign: TextAlign.center,
               style:
                   textTheme.bodyLarge!.copyWith(color: colorScheme.onSurface),
@@ -122,7 +181,7 @@ class _EmailVerificationPageState extends State<EmailVerificationPage>
               style:
                   textTheme.bodySmall!.copyWith(color: colorScheme.onSurface),
             ),
-            SizedBox(height: 24),
+            SizedBox(height: 15),
             ElevatedButton(
               onPressed: sendConfirmationEmail,
               style: ElevatedButton.styleFrom(

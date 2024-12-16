@@ -260,7 +260,6 @@ class _ProfilePageState extends State<ProfilePage> {
             return Center(child: Text(localization.errorLoadingProfile));
 
           case LoadingState.initial:
-          default:
             return const SizedBox.shrink();
         }
       }),

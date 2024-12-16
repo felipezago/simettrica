@@ -516,15 +516,9 @@
             }
         }
     },
-    "emailVerificationDescription": "Parece que você ainda não confirmou seu email, portanto, acabamos de enviar um email de confirmação para: {email}. \nPor favor, verifique sua caixa de entrada.",
+    "emailVerificationDescription": "Parece que você ainda não confirmou seu email, portanto, acabamos de enviar um email de confirmação. \nPor favor, verifique sua caixa de entrada.",
     "@emailVerificationDescription": {
-        "description": "Descrição da tela de verificação de email",
-        "placeholders": {
-            "email": {
-                "type": "String",
-                "example": "foo@bar.com"
-            }
-        }
+        "description": "Descrição da tela de verificação de email"
     },
     "emailVerificationDescription2": "Ao confirmar seu email, você será automaticamente redirecionado para o aplicativo.",
     "@emailVerificationDescription2": {
