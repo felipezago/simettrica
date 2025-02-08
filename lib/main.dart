@@ -17,6 +17,8 @@ import 'package:simettrica/core/theme/color_scheme.dart';
 import 'package:simettrica/core/theme/text_theme.dart';
 import 'core/config/firebase_options.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:purchases_flutter/purchases_flutter.dart';
+import 'dart:io' show Platform;
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -29,6 +31,8 @@ void main() async {
 
   final LanguageProvider langProvider = LanguageProvider();
   await langProvider.load();
+
+  await initPlatformState();
 
   runApp(
     GlobalLoaderOverlay(
@@ -115,4 +119,16 @@ class _SimettricaState extends State<Simettrica> {
       ),
     );
   }
+}
+
+Future<void> initPlatformState() async {
+  await Purchases.setLogLevel(LogLevel.debug);
+
+  PurchasesConfiguration configuration;
+  if (Platform.isAndroid) {
+    configuration = PurchasesConfiguration("goog_IYvPhCFiDlITrEAhlkmhkPLuumx");
+  } else{
+    configuration = PurchasesConfiguration("");
+  }
+  await Purchases.configure(configuration);
 }

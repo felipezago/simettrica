@@ -17,6 +17,8 @@ import 'package:simettrica/data/model/user.dart';
 import 'package:simettrica/features/user/providers/user.provider.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:loader_overlay/loader_overlay.dart';
+import 'package:purchases_flutter/purchases_flutter.dart';
+import 'package:purchases_ui_flutter/purchases_ui_flutter.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -424,7 +426,10 @@ class _HomePageState extends State<HomePage> {
                 children: [
                   Center(
                     child: GestureDetector(
-                      onTap: () {}, // TODO: premium ad
+                      onTap: () async {
+                        final paywallResult = await RevenueCatUI.presentPaywall();
+                        print("======= PAYWALL RESULT: $paywallResult");
+                      },
                       child: Text(
                         localization.removeAds,
                         style: textTheme.bodySmall!.copyWith(
