@@ -191,11 +191,11 @@ class _SettingsPageState extends State<SettingsPage> {
                 width: double.infinity,
                 child: ElevatedButton(
                   onPressed: () async {
-                    await userProvider.signOut();
                     if (context.mounted) {
                       context.read<CustomerProvider>().reset();
                       context.read<ScreenIndexProvider>().reset();
                     }
+                    await userProvider.signOut();
                   },
                   style: ElevatedButton.styleFrom(
                     backgroundColor: colorScheme.surface,

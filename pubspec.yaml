@@ -38,6 +38,8 @@ dependencies:
   device_info_plus: ^11.2.0
   lottie: ^3.3.0
   collection: any
+  purchases_flutter: ^8.4.4
+  purchases_ui_flutter: ^8.4.5
 
 dev_dependencies:
   flutter_test:
