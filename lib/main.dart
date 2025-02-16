@@ -4,11 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:provider/provider.dart';
-import 'package:simettrica/features/user/pages/auth_page.dart';
 import 'package:simettrica/core/pages/root.page.dart';
 import 'package:simettrica/features/customer/providers/customer_image.provider.dart';
 import 'package:simettrica/features/customer/providers/customer.provider.dart';
 import 'package:simettrica/features/user/pages/email_verification_page.dart';
+import 'package:simettrica/features/user/pages/login_page.dart';
 import 'package:simettrica/features/user/providers/language.provider.dart';
 import 'package:simettrica/features/user/providers/screen_index.provider.dart';
 import 'package:simettrica/features/user/providers/theme.provider.dart';
@@ -32,7 +32,7 @@ void main() async {
   final LanguageProvider langProvider = LanguageProvider();
   await langProvider.load();
 
-  await initPlatformState();
+  await _configureSDK();
 
   runApp(
     GlobalLoaderOverlay(
@@ -95,7 +95,7 @@ class _SimettricaState extends State<Simettrica> {
               return const Center(child: CircularProgressIndicator());
             }
 
-            return AuthPage();
+            return LoginPage();
           },
         ),
       ),
@@ -121,7 +121,7 @@ class _SimettricaState extends State<Simettrica> {
   }
 }
 
-Future<void> initPlatformState() async {
+Future<void> _configureSDK() async {
   await Purchases.setLogLevel(LogLevel.debug);
 
   PurchasesConfiguration configuration;

@@ -17,13 +17,28 @@ class VerticalLine extends StatefulWidget {
   State<VerticalLine> createState() => _VerticalLineState();
 }
 
-class _VerticalLineState extends State<VerticalLine> {
-  double pos = 0.0;
+class _VerticalLineState extends State<VerticalLine> with WidgetsBindingObserver {
+  late double pos;
+  late double initialPos;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+
     pos = widget.position;
+    initialPos = widget.position;
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeMetrics() {
+    setState(() => pos = widget.position);
   }
 
   @override

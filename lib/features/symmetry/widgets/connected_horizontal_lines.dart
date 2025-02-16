@@ -20,21 +20,22 @@ class _ConnectedHorizontalLinesState extends State<ConnectedHorizontalLines> {
   double? topLinePosition;
   double? bottomLinePosition;
   double? centralLinePosition;
+  Orientation? lastOrientation;
 
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(builder: (context, constraints) {
       const double minDistanceFromCenter = 25.0;
 
-      // Calcula a altura e a largura da tela
       double screenHeight = constraints.maxHeight;
 
-      // Calcula a posição da linha central como metade da altura da tela
-      centralLinePosition ??= screenHeight / 2;
-
-      // Inicializa as posições das linhas superior e inferior
-      topLinePosition ??= centralLinePosition! - 50;
-      bottomLinePosition ??= centralLinePosition! + 50;
+      Orientation currentOrientation = MediaQuery.of(context).orientation;
+      if (currentOrientation != lastOrientation) {
+        centralLinePosition = screenHeight / 2;
+        topLinePosition = centralLinePosition! - 50;
+        bottomLinePosition = centralLinePosition! + 50;
+        lastOrientation = currentOrientation;
+      }
 
       return Stack(
         children: [
@@ -45,11 +46,8 @@ class _ConnectedHorizontalLinesState extends State<ConnectedHorizontalLines> {
             child: GestureDetector(
               onPanUpdate: (details) {
                 setState(() {
-                  // Impede que a linha saia da tela
                   topLinePosition = (topLinePosition! + details.delta.dy)
                       .clamp(0.0, centralLinePosition! - minDistanceFromCenter);
-
-                  // Mover a linha inferior proporcionalmente
                   double displacement = centralLinePosition! - topLinePosition!;
                   bottomLinePosition = centralLinePosition! + displacement;
                 });
@@ -63,14 +61,12 @@ class _ConnectedHorizontalLinesState extends State<ConnectedHorizontalLines> {
                       direction: TriangleDirection.right,
                     ),
                   ),
-
                   Expanded(
                     child: Container(
                       height: widget.thickness,
                       color: widget.color,
                     ),
                   ),
-                  // Triângulo direito (apontando para baixo)
                   CustomPaint(
                     size: const Size(20, 20),
                     painter: TriangleLineBorder(
@@ -89,20 +85,12 @@ class _ConnectedHorizontalLinesState extends State<ConnectedHorizontalLines> {
             child: GestureDetector(
               onPanUpdate: (details) {
                 setState(() {
-                  // Atualiza a posição da linha central com limites de movimento
                   double newCentralPosition =
                       (centralLinePosition! + details.delta.dy).clamp(
                           minDistanceFromCenter,
                           screenHeight - minDistanceFromCenter);
-
-                  // Calcule o deslocamento da linha central
-                  double centralDelta =
-                      newCentralPosition - centralLinePosition!;
-
-                  // Atualize a posição da linha central
+                  double centralDelta = newCentralPosition - centralLinePosition!;
                   centralLinePosition = newCentralPosition;
-
-                  // Atualize as posições das linhas superior e inferior, travando ao alcançar as bordas
                   topLinePosition = (topLinePosition! + centralDelta)
                       .clamp(0, screenHeight - 2);
                   bottomLinePosition = bottomLinePosition! + centralDelta;
@@ -141,12 +129,9 @@ class _ConnectedHorizontalLinesState extends State<ConnectedHorizontalLines> {
             child: GestureDetector(
               onPanUpdate: (details) {
                 setState(() {
-                  // Impede que a linha saia da tela e limita o movimento à parte inferior da tela
                   bottomLinePosition = (bottomLinePosition! + details.delta.dy)
                       .clamp(centralLinePosition! + minDistanceFromCenter,
                           screenHeight - 2);
-
-                  // Mover a linha superior proporcionalmente
                   double displacement =
                       bottomLinePosition! - centralLinePosition!;
                   topLinePosition = centralLinePosition! - displacement;
@@ -180,6 +165,6 @@ class _ConnectedHorizontalLinesState extends State<ConnectedHorizontalLines> {
           ),
         ],
       );
-    });
+    },);
   }
 }

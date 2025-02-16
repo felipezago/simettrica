@@ -11,7 +11,6 @@ import 'package:simettrica/features/customer/providers/customer.provider.dart';
 import 'package:simettrica/core/components/slide_route.dart';
 import 'package:simettrica/core/enums/loading_state.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
-import 'package:loader_overlay/loader_overlay.dart';
 
 class CustomersList extends StatefulWidget {
   final Function(BuildContext context, Customer customer)? onSelectCustomer;
@@ -33,10 +32,7 @@ class _CustomersListState extends State<CustomersList> {
 
     customerProvider = Provider.of<CustomerProvider>(context, listen: false);
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      final loaderOverlay = context.loaderOverlay;
-      loaderOverlay.show();
       await customerProvider.loadCustomers();
-      loaderOverlay.hide();
     });
   }
 

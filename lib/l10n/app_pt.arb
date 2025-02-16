@@ -11,6 +11,7 @@
   "registration": "Cadastro",
   "login": "Entrar",  
   "doesntHaveAcc": "Não tem uma conta?",
+  "alreadyHaveAcc": "Já tem uma conta?",
   "loginTitle": "Login",
   "email": "Email",
   "requiredField": "Campo Obrigatório!",
@@ -125,5 +126,10 @@
   "emailVerificationDescription": "Parece que você ainda não confirmou seu email, portanto, acabamos de enviar um email de confirmação. \nPor favor, verifique sua caixa de entrada.",
   "emailVerificationDescription2": "Ao confirmar seu email, você será automaticamente redirecionado para o aplicativo.",
   "resendEmail": "Reenviar Email",
-  "emailVerification": "Verificação de Email"
+  "emailVerification": "Verificação de Email",
+  "helloWelcome": "Olá, seja bem vindo (a)!",
+  "regular": "Normal",
+  "ambassor": "Embaixador(a)",
+  "admin": "Administrador",
+  "premium": "Premium"
 }

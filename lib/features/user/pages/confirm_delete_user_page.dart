@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:simettrica/core/components/default_app_bar.dart';
-import 'package:simettrica/features/user/pages/auth_page.dart';
+import 'package:simettrica/features/user/pages/login_page.dart';
 import 'package:simettrica/features/user/providers/user.provider.dart';
 import 'package:simettrica/core/components/slide_route.dart';
 import 'package:simettrica/core/tools/misc.dart';
@@ -50,7 +50,7 @@ class _ConfirmDeleteUserPageState extends State<ConfirmDeleteUserPage> {
       return;
     }
 
-    navigator.pushReplacement(SlideRightRoute(page: AuthPage()));
+    navigator.pushReplacement(SlideRightRoute(page: LoginPage()));
     messenger.showSnackBar(getSuccessSnackBar(localization!.accountDeleted));
   }
 

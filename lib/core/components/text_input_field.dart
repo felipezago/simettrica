@@ -15,6 +15,7 @@ class DefaultTextFormField extends StatelessWidget {
   final Color? labelColor;
   final Color? focusedBorderColor;
   final Color? enabledBorderColor;
+  final InputDecoration? decoration;
 
   const DefaultTextFormField({
     super.key,
@@ -22,6 +23,7 @@ class DefaultTextFormField extends StatelessWidget {
     required this.label,
     this.validator,
     this.trailing,
+    this.decoration,
     this.labelColor,
     this.focusedBorderColor,
     this.enabledBorderColor,
@@ -51,7 +53,7 @@ class DefaultTextFormField extends StatelessWidget {
     }
 
     return TextFormField(
-      decoration: getFormFieldInputDecorationDefault(
+      decoration: decoration ?? getFormFieldInputDecorationDefault(
         context: context,
         label: label,
         labelColor: labelColor,

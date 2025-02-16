@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import 'package:simettrica/core/enums/permission.dart';
 import 'package:simettrica/core/providers/base_provider.dart';
 import 'package:simettrica/data/model/user.dart';
 import 'package:simettrica/data/model/user_device.dart';
@@ -14,6 +15,7 @@ class UserProvider extends BaseProvider {
   final DailyUsageService _usageService = DailyUsageService();
 
   UserProfile? get user => _user;
+  bool get isRegularUser => user?.permission == Permission.regular;
   int get qtyUsed => _qtyUsed;
   int get maxUsage => _usageService.maxUsageLimit;
   int get remainingAttempts => _usageService.maxUsageLimit - qtyUsed;
@@ -124,7 +126,7 @@ class UserProvider extends BaseProvider {
   }
 
   Future<bool> canUse() async {
-    return await _usageService.canUse();
+    return !isRegularUser || await _usageService.canUse();
   }
 
   void setRewarded() {

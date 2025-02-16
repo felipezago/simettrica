@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:simettrica/core/components/default_app_bar.dart';
+import 'package:simettrica/core/components/text_input_field.dart';
 import 'package:simettrica/features/user/providers/user.provider.dart';
 import 'package:simettrica/core/tools/misc.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
@@ -75,8 +76,11 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
                     ),
                   ),
                   const SizedBox(height: 20),
-                  TextField(
+                  DefaultTextFormField(
                     controller: _emailController,
+                    label: localization.email,
+                    labelColor: colorScheme.onSurface,
+                    enabledBorderColor: colorScheme.onSecondary,
                   ),
                   const SizedBox(height: 20),
                   SizedBox(

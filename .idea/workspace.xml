@@ -5,20 +5,29 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="dbc427ac-85eb-4fa9-a557-4a41ce7aa634" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/.gitignore" beforeDir="false" afterPath="$PROJECT_DIR$/.gitignore" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/libraries/Dart_SDK.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/libraries/Dart_SDK.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/android/app/build.gradle" beforeDir="false" afterPath="$PROJECT_DIR$/android/app/build.gradle" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/android/app/src/debug/AndroidManifest.xml" beforeDir="false" afterPath="$PROJECT_DIR$/android/app/src/debug/AndroidManifest.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/android/app/src/main/kotlin/com/example/symface/MainActivity.kt" beforeDir="false" afterPath="$PROJECT_DIR$/android/app/src/main/kotlin/com/example/symface/MainActivity.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/android/app/src/main/res/values/styles.xml" beforeDir="false" afterPath="$PROJECT_DIR$/android/app/src/main/res/values/styles.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/android/app/src/profile/AndroidManifest.xml" beforeDir="false" afterPath="$PROJECT_DIR$/android/app/src/profile/AndroidManifest.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/core/components/text_input_field.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/core/components/text_input_field.dart" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/lib/core/pages/home.page.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/core/pages/home.page.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/core/tools/misc.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/core/tools/misc.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/data/model/user.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/data/model/user.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/features/customer/pages/customer_form_page.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/customer/pages/customer_form_page.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/features/customer/pages/customers_list_page.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/customer/pages/customers_list_page.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/features/symmetry/pages/symmetry_analyzer_page.dart" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/features/symmetry/widgets/connected_horizontal_lines.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/symmetry/widgets/connected_horizontal_lines.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/features/symmetry/widgets/connected_vertical_lines.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/symmetry/widgets/connected_vertical_lines.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/features/symmetry/widgets/horizontal_line.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/symmetry/widgets/horizontal_line.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/features/symmetry/widgets/vertical_line.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/symmetry/widgets/vertical_line.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/features/user/pages/auth_page.dart" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/features/user/pages/confirm_delete_user_page.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/user/pages/confirm_delete_user_page.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/features/user/pages/email_verification_page.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/user/pages/email_verification_page.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/features/user/pages/profile_page.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/user/pages/profile_page.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/features/user/pages/reset_password_page.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/user/pages/reset_password_page.dart" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/lib/features/user/pages/settings_page.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/user/pages/settings_page.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/features/user/providers/user.provider.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/user/providers/user.provider.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/l10n/app_en.arb" beforeDir="false" afterPath="$PROJECT_DIR$/lib/l10n/app_en.arb" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/l10n/app_pt.arb" beforeDir="false" afterPath="$PROJECT_DIR$/lib/l10n/app_pt.arb" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/l10n/app_pt_BR.arb" beforeDir="false" afterPath="$PROJECT_DIR$/lib/l10n/app_pt_BR.arb" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/lib/main.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/main.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/pubspec.lock" beforeDir="false" afterPath="$PROJECT_DIR$/pubspec.lock" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/pubspec.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/pubspec.yaml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/simettrica.iml" beforeDir="false" afterPath="$PROJECT_DIR$/simettrica.iml" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -60,24 +69,24 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent"><![CDATA[{
-  "keyToString": {
-    "RunOnceActivity.ShowReadmeOnStart": "true",
-    "RunOnceActivity.cidr.known.project.marker": "true",
-    "RunOnceActivity.readMode.enableVisualFormatting": "true",
-    "cf.first.check.clang-format": "false",
-    "cidr.known.project.marker": "true",
-    "dart.analysis.tool.window.visible": "false",
-    "git-widget-placeholder": "main",
-    "kotlin-language-version-configured": "true",
-    "last_opened_file_path": "C:/Users/Felipe Zago/Workspace/simettrica/android",
-    "project.structure.last.edited": "Modules",
-    "project.structure.proportion": "0.17",
-    "project.structure.side.proportion": "0.2",
-    "settings.editor.selected.configurable": "AndroidSdkUpdater",
-    "show.migrate.to.gradle.popup": "false"
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.cidr.known.project.marker&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.readMode.enableVisualFormatting&quot;: &quot;true&quot;,
+    &quot;cf.first.check.clang-format&quot;: &quot;false&quot;,
+    &quot;cidr.known.project.marker&quot;: &quot;true&quot;,
+    &quot;dart.analysis.tool.window.visible&quot;: &quot;false&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;main&quot;,
+    &quot;kotlin-language-version-configured&quot;: &quot;true&quot;,
+    &quot;last_opened_file_path&quot;: &quot;C:/Users/Felipe Zago/Workspace/simettrica/android&quot;,
+    &quot;project.structure.last.edited&quot;: &quot;Modules&quot;,
+    &quot;project.structure.proportion&quot;: &quot;0.17&quot;,
+    &quot;project.structure.side.proportion&quot;: &quot;0.2&quot;,
+    &quot;settings.editor.selected.configurable&quot;: &quot;AndroidSdkUpdater&quot;,
+    &quot;show.migrate.to.gradle.popup&quot;: &quot;false&quot;
   }
-}]]></component>
+}</component>
   <component name="SpellCheckerSettings" RuntimeDictionaries="0" Folders="0" CustomDictionaries="0" DefaultDictionary="application-level" UseSingleDictionary="true" transferred="true" />
   <component name="TaskManager">
     <task active="true" id="Default" summary="Default task">

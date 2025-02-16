@@ -1,0 +1,231 @@
+import 'package:flutter/material.dart';
+import 'package:loader_overlay/loader_overlay.dart';
+import 'package:provider/provider.dart';
+import 'package:simettrica/core/components/slide_route.dart';
+import 'package:simettrica/core/components/text_input_field.dart';
+import 'package:simettrica/core/tools/misc.dart';
+import 'package:simettrica/features/user/pages/reset_password_page.dart';
+import 'package:simettrica/features/user/pages/signup_page.dart';
+import 'package:simettrica/features/user/providers/language.provider.dart';
+import 'package:simettrica/features/user/providers/theme.provider.dart';
+import 'package:simettrica/features/user/providers/user.provider.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+
+class LoginPage extends StatefulWidget {
+  const LoginPage({super.key});
+
+  @override
+  State<LoginPage> createState() => _LoginPageState();
+}
+
+class _LoginPageState extends State<LoginPage> {
+  final TextEditingController _emailController = TextEditingController();
+  final TextEditingController _passwordController = TextEditingController();
+  final GlobalKey<FormState> formKey = GlobalKey<FormState>();
+
+  @override
+  void dispose() {
+    _emailController.dispose();
+    _passwordController.dispose();
+    super.dispose();
+  }
+
+  void loginUser() async {
+    if (formKey.currentState == null) return null;
+    if (!formKey.currentState!.validate()) return null;
+
+    final UserProvider userProvider =
+        Provider.of<UserProvider>(context, listen: false);
+    final ThemeProvider themeProvider =
+        Provider.of<ThemeProvider>(context, listen: false);
+    final LanguageProvider langProvider =
+        Provider.of<LanguageProvider>(context, listen: false);
+
+    final loaderOverlay = context.loaderOverlay;
+
+    loaderOverlay.show();
+    String? response = await userProvider.login(
+      email: _emailController.text,
+      password: _passwordController.text,
+    );
+    loaderOverlay.hide();
+
+    if (!mounted) return;
+    if (response != null) {
+      ScaffoldMessenger.of(context).showSnackBar(getErrorSnackBar(response));
+    } else {
+      await themeProvider.load();
+      await langProvider.load();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations? localization = AppLocalizations.of(context);
+    final ThemeProvider themeProvider =
+        Provider.of<ThemeProvider>(context, listen: false);
+    final TextTheme textTheme = Theme.of(context).textTheme;
+    final ColorScheme colorScheme = Theme.of(context).colorScheme;
+    final double screenHeight = MediaQuery.of(context).size.height;
+    final double screenWidth = MediaQuery.of(context).size.width;
+
+    return Scaffold(
+      body: Stack(
+        children: [
+          Container(
+            height: screenHeight,
+            width: screenWidth,
+            color: colorScheme.surface,
+          ),
+          Positioned(
+            top: screenHeight * 0.100,
+            left: 0,
+            right: 0,
+            child: Center(
+              child: Image.asset("assets/logo_icon.png", height: 200),
+            ),
+          ),
+          Positioned(
+            bottom: 0,
+            child: Container(
+              height: screenHeight * 0.6,
+              width: screenWidth,
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: const BorderRadius.only(
+                  topRight: Radius.circular(80),
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.3),
+                    blurRadius: 12.0,
+                    spreadRadius: 4.0,
+                    offset: const Offset(0, -4),
+                  ),
+                ],
+              ),
+              child: Stack(
+                children: [
+                  Positioned(
+                      top: 35,
+                      left: 25,
+                      child: Text(localization!.helloWelcome)),
+                  Positioned(
+                    top: 30,
+                    right: 30,
+                    child: GestureDetector(
+                      onTap: themeProvider.toggle,
+                      child: Icon(
+                        themeProvider.currentTheme == ThemeMode.light
+                            ? Icons.dark_mode_sharp
+                            : Icons.light_mode_sharp,
+                        color: Colors.black.withValues(alpha: 0.7),
+                        size: 30,
+                      ),
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 60, 20, 20),
+                    child: Form(
+                      key: formKey,
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          DefaultTextFormField(
+                            controller: _emailController,
+                            label: localization.email,
+                            labelColor: Colors.black,
+                            enabledBorderColor: colorScheme.onSecondary,
+                            required: true,
+                            decoration: InputDecoration(
+                              labelText: localization.email,
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                          DefaultTextFormField(
+                            controller: _passwordController,
+                            label: localization.password,
+                            inputAction: TextInputAction.done,
+                            required: true,
+                            isPassword: true,
+                            labelColor: Colors.black,
+                            enabledBorderColor: colorScheme.onSecondary,
+                            decoration: InputDecoration(
+                              labelText: localization.password,
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              TextButton(
+                                onPressed: () => Navigator.of(context).push(
+                                  SlideRightRoute(
+                                    page: ResetPasswordPage(),
+                                  ),
+                                ),
+                                child: Text(
+                                  localization.forgotMyPassword,
+                                  style: TextStyle(
+                                    color: Colors.black.withValues(alpha: 0.7),
+                                  ),
+                                ),
+                              ),
+                              TextButton(
+                                onPressed: () {
+                                  Navigator.of(context).push(
+                                    MaterialPageRoute(
+                                      builder: (context) => SignupPage()
+                                    ),
+                                  );
+                                },
+                                child: Text(
+                                  localization.doesntHaveAcc,
+                                  style: TextStyle(
+                                    color: Colors.black.withValues(alpha: 0.7),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 10),
+                          SizedBox(
+                            width: double.infinity,
+                            child: ElevatedButton(
+                              onPressed: loginUser,
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: colorScheme.primary,
+                                padding:
+                                    const EdgeInsets.fromLTRB(20, 10, 20, 10),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(10.0),
+                                ),
+                              ),
+                              child: Text(
+                                localization.login,
+                                style: textTheme.titleSmall!.copyWith(
+                                  color: colorScheme.onPrimary,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

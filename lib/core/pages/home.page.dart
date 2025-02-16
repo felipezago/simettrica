@@ -8,7 +8,7 @@ import 'package:iconsax/iconsax.dart';
 import 'package:provider/provider.dart';
 import 'package:simettrica/core/components/shortcut_card.dart';
 import 'package:simettrica/core/components/slide_route.dart';
-import 'package:simettrica/features/symmetry/pages/symmetry_analyzer_page.dart';
+import 'package:simettrica/features/symmetry/pages/symmetry_analyzer.dart';
 import 'package:simettrica/core/tools/ads.dart';
 import 'package:simettrica/core/tools/misc.dart';
 import 'package:simettrica/features/user/pages/preferences_page.dart';
@@ -41,9 +41,7 @@ class _HomePageState extends State<HomePage> {
 
     loadAds();
 
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      await fetchUserData();
-    });
+    WidgetsBinding.instance.addPostFrameCallback((_) => fetchUserData());
   }
 
   Future<void> fetchUserData() async {
@@ -52,18 +50,40 @@ class _HomePageState extends State<HomePage> {
         Provider.of<UserProvider>(context, listen: false);
 
     loaderOverlay.show();
-    await Future.wait([
-      userProvider.refreshUser(),
-      userProvider.getQtyUsed(),
-      userProvider.fetchAvailableDevices(),
-    ]);
+    await userProvider.refreshUser();
+    await userProvider.getQtyUsed();
+    await userProvider.fetchAvailableDevices();
+    await configurePurchases(userProvider);
+
     final String? deviceId = await getDeviceId();
-    final bool isDeviceAllowed = checkDeviceAllowed(deviceId);
+    final bool isDeviceAllowed = userProvider.availableDevices.any((device) => device.uid == deviceId);
     if (!isDeviceAllowed && mounted) {
       // TODO: allow only one device
-      await context.read<UserProvider>().setCurrentDevice();
+      await userProvider.setCurrentDevice();
     }
+
     loaderOverlay.hide();
+  }
+
+  Future<void> configurePurchases(UserProvider userProvider) async {
+    if (await Purchases.isConfigured) return;
+
+    await Purchases.setLogLevel(LogLevel.debug);
+
+    PurchasesConfiguration configuration;
+    if (Platform.isAndroid) {
+      configuration =
+          PurchasesConfiguration("goog_IYvPhCFiDlITrEAhlkmhkPLuumx");
+    } else {
+      configuration = PurchasesConfiguration("");
+    }
+
+    if (userProvider.user != null) {
+      configuration.appUserID = userProvider.user!.uid;
+    }
+
+    await Purchases.configure(configuration);
+    await Purchases.logIn(configuration.appUserID!);
   }
 
   void loadAds() async {
@@ -127,13 +147,6 @@ class _HomePageState extends State<HomePage> {
     navigateToSymmetry(context);
   }
 
-  bool checkDeviceAllowed(String? deviceId) {
-    if (deviceId == null) return false;
-
-    final availableDevices = context.read<UserProvider>().availableDevices;
-    return availableDevices.any((device) => device.uid == deviceId);
-  }
-
   @override
   Widget build(BuildContext context) {
     final AppLocalizations? localization = AppLocalizations.of(context);
@@ -142,6 +155,7 @@ class _HomePageState extends State<HomePage> {
     final ColorScheme colorScheme = Theme.of(context).colorScheme;
 
     user = userProvider.user;
+    isPremium = !userProvider.isRegularUser;
 
     return Scaffold(
       body: SafeArea(
@@ -156,7 +170,7 @@ class _HomePageState extends State<HomePage> {
                     height: 180,
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.vertical(
-                        bottom: Radius.circular(5),
+                        bottom: Radius.circular(35),
                       ),
                       color: colorScheme.primary,
                     ),
@@ -233,95 +247,100 @@ class _HomePageState extends State<HomePage> {
                         children: <Widget>[
                           if (!isPremium)
                             Container(
-                              margin: const EdgeInsets.only(top: 30),
-                              child: Padding(
-                                padding: const EdgeInsets.all(10),
-                                child: Row(
-                                  crossAxisAlignment: CrossAxisAlignment.center,
-                                  children: [
-                                    Expanded(
-                                      flex: 3,
-                                      child: Padding(
-                                        padding: EdgeInsets.all(5),
-                                        child: Row(
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.center,
-                                          children: [
-                                            Text(
-                                              userProvider.remainingAttempts <=
-                                                      0
-                                                  ? localization.noRemainingUses
-                                                  : localization.remainingUses,
-                                              style: textTheme.titleMedium!
-                                                  .copyWith(
-                                                color: colorScheme.onSurface,
-                                              ),
-                                            ),
-                                            if (userProvider
-                                                    .remainingAttempts <=
-                                                0)
-                                              GestureDetector(
-                                                onTap: () async {
-                                                  final bool isRewarded =
-                                                      await userProvider
-                                                          .isRewarded();
-                                                  if (!context.mounted) return;
-                                                  await showLimitExceededDialog(
-                                                    context,
-                                                    isRewarded: isRewarded,
-                                                    onRewarded: () {
-                                                      userProvider
-                                                          .setRewarded();
-                                                      // give another use
-                                                      userProvider
-                                                          .updateQty(-1);
-                                                      Navigator.of(context)
-                                                          .pop();
-                                                    },
-                                                  );
+                              margin: const EdgeInsets.only(top: 20),
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.center,
+                                children: [
+                                  Expanded(
+                                    flex: 3,
+                                    child: Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.end,
+                                      children: [
+                                        Text(
+                                          userProvider.remainingAttempts <= 0
+                                              ? localization.noRemainingUses
+                                              : localization.remainingUses,
+                                          style:
+                                              textTheme.titleMedium!.copyWith(
+                                            color: colorScheme.onSurface,
+                                          ),
+                                        ),
+                                        if (userProvider.remainingAttempts <= 0)
+                                          GestureDetector(
+                                            onTap: () async {
+                                              final bool isRewarded =
+                                                  await userProvider
+                                                      .isRewarded();
+                                              if (!context.mounted) return;
+                                              await showLimitExceededDialog(
+                                                context,
+                                                isRewarded: isRewarded,
+                                                onRewarded: () {
+                                                  userProvider.setRewarded();
+                                                  // give another use
+                                                  userProvider.updateQty(-1);
+                                                  Navigator.of(context).pop();
                                                 },
-                                                child: Padding(
-                                                  padding:
-                                                      EdgeInsets.only(left: 5),
-                                                  child: Text(
-                                                    localization.findOutMore,
-                                                    style: textTheme
-                                                        .titleMedium!
-                                                        .copyWith(
-                                                      color: Colors.blueAccent,
-                                                    ),
+                                              );
+                                            },
+                                            child: Padding(
+                                              padding: EdgeInsets.only(left: 5),
+                                              child: TextButton(
+                                                style: TextButton.styleFrom(
+                                                  padding: EdgeInsets.zero,
+                                                  minimumSize: Size(0, 0),
+                                                  tapTargetSize:
+                                                      MaterialTapTargetSize
+                                                          .shrinkWrap,
+                                                ),
+                                                onPressed: () async {
+                                                  final paywallResult =
+                                                      await RevenueCatUI
+                                                          .presentPaywallIfNeeded(
+                                                    "premium",
+                                                    displayCloseButton: true,
+                                                  );
+                                                  print(
+                                                      "======= PAYWALL RESULT: $paywallResult");
+                                                },
+                                                child: Text(
+                                                  localization.findOutMore,
+                                                  style: textTheme.titleMedium!
+                                                      .copyWith(
+                                                    color: Colors.blueAccent,
                                                   ),
                                                 ),
                                               ),
-                                            const SizedBox(width: 10),
-                                            if (userProvider.remainingAttempts >
-                                                0)
-                                              ...List.generate(
-                                                userProvider.maxUsage,
-                                                (index) => Icon(
-                                                  index <
-                                                          userProvider
-                                                              .remainingAttempts
-                                                      ? Icons.favorite
-                                                      : Icons.favorite_border,
-                                                  color: index <
-                                                          userProvider
-                                                              .remainingAttempts
-                                                      ? Theme.of(context)
-                                                          .colorScheme
-                                                          .primary
-                                                      : Colors.grey,
-                                                  size: 25,
-                                                ),
-                                              ),
-                                          ],
-                                        ),
-                                      ),
+                                            ),
+                                          ),
+                                        const SizedBox(width: 10),
+                                        if (userProvider.remainingAttempts > 0)
+                                          ...List.generate(
+                                            userProvider.maxUsage,
+                                            (index) => Icon(
+                                              index <
+                                                      userProvider
+                                                          .remainingAttempts
+                                                  ? Icons.favorite
+                                                  : Icons.favorite_border,
+                                              color: index <
+                                                      userProvider
+                                                          .remainingAttempts
+                                                  ? Theme.of(context)
+                                                      .colorScheme
+                                                      .primary
+                                                  : Colors.grey,
+                                              size: 25,
+                                            ),
+                                          ),
+                                      ],
                                     ),
-                                  ],
-                                ),
+                                  ),
+                                ],
                               ),
                             ),
+
                           /*badges.Badge(
                             badgeContent: Text(
                               localization.endsInHours(13),
@@ -384,7 +403,7 @@ class _HomePageState extends State<HomePage> {
                             ),
                           ),*/
                           Container(
-                            margin: const EdgeInsets.only(top: 30, bottom: 5),
+                            margin: const EdgeInsets.only(top: 10, bottom: 5),
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
@@ -421,14 +440,39 @@ class _HomePageState extends State<HomePage> {
                 ],
               ),
             ),
-            if (_bannerAd != null)
+            if (_bannerAd != null && !isPremium)
               Column(
                 children: [
                   Center(
                     child: GestureDetector(
                       onTap: () async {
-                        final paywallResult = await RevenueCatUI.presentPaywall();
-                        print("======= PAYWALL RESULT: $paywallResult");
+                        CustomerInfo customerInfo =
+                            await Purchases.getCustomerInfo();
+                        print(
+                            "========== CUSTOMER ENTITLEMENTS: ${customerInfo}");
+
+                        RevenueCatUI.presentPaywall(displayCloseButton: true);
+
+                        /*await showModalBottomSheet(
+                          useRootNavigator: true,
+                          isDismissible: true,
+                          isScrollControlled: true,
+                          shape: const RoundedRectangleBorder(
+                            borderRadius: BorderRadius.vertical(
+                                top: Radius.circular(25.0)),
+                          ),
+                          context: context,
+                          builder: (BuildContext context) {
+                            return StatefulBuilder(builder:
+                                (BuildContext context,
+                                    StateSetter setModalState) {
+                              return PaywallView(
+                                displayCloseButton: true,
+                                onDismiss: () => Navigator.of(context).pop(),
+                              );
+                            });
+                          },
+                        );*/
                       },
                       child: Text(
                         localization.removeAds,

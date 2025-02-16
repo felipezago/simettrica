@@ -17,26 +17,37 @@ class HorizontalLine extends StatefulWidget {
   State<HorizontalLine> createState() => _HorizontalLineState();
 }
 
-class _HorizontalLineState extends State<HorizontalLine> {
-  double pos = 0.0;
+class _HorizontalLineState extends State<HorizontalLine>
+    with WidgetsBindingObserver {
+  late double pos;
+  late double initialPos;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+
     pos = widget.position;
+    initialPos = widget.position;
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeMetrics() {
+    setState(() => pos = widget.position);
   }
 
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {
-        // Altura do container pai (Stack)
         double containerHeight = constraints.maxHeight;
-
-        // Altura extra para considerar o espaço ocupado pelas setas
-        const double padding = 20; // Ajuste conforme o tamanho do CustomPaint
-
-        // Calcula limites permitidos para movimentação
+        const double padding = 20;
         final double minPos = 0.0;
         final double maxPos = containerHeight - padding;
 

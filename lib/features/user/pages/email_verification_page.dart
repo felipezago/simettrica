@@ -10,7 +10,6 @@ import 'package:simettrica/core/components/slide_route.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:simettrica/features/user/providers/theme.provider.dart';
 import 'package:lottie/lottie.dart';
-import 'package:loader_overlay/loader_overlay.dart';
 import 'package:simettrica/features/user/providers/user.provider.dart';
 
 class EmailVerificationPage extends StatefulWidget {
@@ -38,22 +37,18 @@ class _EmailVerificationPageState extends State<EmailVerificationPage>
     _emailController = AnimationController(vsync: this);
     _checkController = AnimationController(vsync: this);
 
-    sendConfirmationEmail();
-
-    // after 30 seconds start to verify
-    Future.delayed(Duration(seconds: 30), () {
-      timer = Timer.periodic(
-        Duration(seconds: 5),
-        (Timer _) => checkEmailVerified(),
-      );
-    });
-
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      final loaderOverlay = context.loaderOverlay;
+      sendConfirmationEmail();
 
-      loaderOverlay.show();
+      // after 30 seconds start to verify
+      Future.delayed(Duration(seconds: 30), () {
+        timer = Timer.periodic(
+          Duration(seconds: 5),
+          (Timer _) => checkEmailVerified(),
+        );
+      });
+
       await context.read<UserProvider>().refreshUser();
-      loaderOverlay.hide();
     });
   }
 

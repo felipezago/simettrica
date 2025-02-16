@@ -7,10 +7,11 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
+import 'package:purchases_ui_flutter/purchases_ui_flutter.dart';
 import 'package:simettrica/core/components/default_app_bar.dart';
 import 'package:simettrica/data/model/customer.dart';
 import 'package:simettrica/features/customer/pages/customer_gallery_page.dart';
-import 'package:simettrica/features/symmetry/pages/symmetry_analyzer_page.dart';
+import 'package:simettrica/features/symmetry/pages/symmetry_analyzer.dart';
 import 'package:simettrica/features/customer/providers/customer.provider.dart';
 import 'package:simettrica/core/components/slide_route.dart';
 import 'package:simettrica/core/components/text_input_field.dart';
@@ -41,7 +42,7 @@ class _CustomerFormPageState extends State<CustomerFormPage> {
 
   String? profilePicture;
 
-  bool isPremium = true;
+  bool isPremium = false;
 
   @override
   void initState() {
@@ -256,6 +257,8 @@ class _CustomerFormPageState extends State<CustomerFormPage> {
         Provider.of<CustomerProvider>(context, listen: false);
     final ColorScheme colorScheme = Theme.of(context).colorScheme;
 
+    isPremium = !context.read<UserProvider>().isRegularUser;
+
     return Scaffold(
       appBar: DefaultAppBar(
         title:
@@ -452,16 +455,37 @@ class _CustomerFormPageState extends State<CustomerFormPage> {
                       ),
                     ],
                   ),
-                  onTap: () {
-                    if (!isPremium) return; // TODO: SEJA PREMIUM
-
-                    Navigator.of(context).push(
-                      SlideRightRoute(
-                        page: CustomerGalleryPage(
-                          customer: widget.customer!,
+                  onTap: () async {
+                    if (!isPremium) {
+                      /*await showModalBottomSheet(
+                        useRootNavigator: true,
+                        isDismissible: true,
+                        isScrollControlled: true,
+                        shape: const RoundedRectangleBorder(
+                          borderRadius:
+                              BorderRadius.vertical(top: Radius.circular(25.0)),
                         ),
-                      ),
-                    );
+                        context: context,
+                        builder: (BuildContext context) {
+                          return StatefulBuilder(builder: (BuildContext context,
+                              StateSetter setModalState) {
+                            return PaywallView(
+                              displayCloseButton: true,
+                              onDismiss: () => Navigator.of(context).pop(),
+                            );
+                          });
+                        },
+                      );*/
+                      RevenueCatUI.presentPaywall(displayCloseButton: true);
+                    } else {
+                      Navigator.of(context).push(
+                        SlideRightRoute(
+                          page: CustomerGalleryPage(
+                            customer: widget.customer!,
+                          ),
+                        ),
+                      );
+                    }
                   },
                 ),
               ],

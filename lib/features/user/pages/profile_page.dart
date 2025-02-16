@@ -14,7 +14,6 @@ import 'package:simettrica/core/components/text_input_field.dart';
 import 'package:simettrica/core/enums/loading_state.dart';
 import 'package:simettrica/core/tools/misc.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
-import 'package:loader_overlay/loader_overlay.dart';
 
 class ProfilePage extends StatefulWidget {
   const ProfilePage({super.key});
@@ -35,6 +34,22 @@ class _ProfilePageState extends State<ProfilePage> {
   String? profilePicture;
 
   @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => refreshUser());
+  }
+
+  Future<void> refreshUser() async {
+    UserProvider userProvider = context.read<UserProvider>();
+
+    await userProvider.refreshUser();
+    profile = userProvider.user;
+    _nameController.text = profile!.name ?? "";
+    _emailController.text = profile!.email ?? "";
+    profilePicture ??= profile!.profilePicture;
+  }
+
+  @override
   void dispose() {
     _passwordController.dispose();
     _nameController.dispose();
@@ -52,17 +67,13 @@ class _ProfilePageState extends State<ProfilePage> {
         Provider.of<UserProvider>(context, listen: false);
     final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
     final NavigatorState navigator = Navigator.of(context);
-    final loaderOverlay = context.loaderOverlay;
 
     UserProfile profileToSave = profile!.copyWith(
       name: _nameController.text,
       profilePicture: profilePicture,
     );
 
-    loaderOverlay.show();
     String? error = await userProvider.update(profileToSave);
-    loaderOverlay.hide();
-
     if (error != null) {
       messenger.showSnackBar(getErrorSnackBar(error));
       return;
@@ -96,20 +107,8 @@ class _ProfilePageState extends State<ProfilePage> {
   @override
   Widget build(BuildContext context) {
     final AppLocalizations? localization = AppLocalizations.of(context);
-    final UserProvider userProvider =
-        Provider.of<UserProvider>(context, listen: false);
     final TextTheme textTheme = Theme.of(context).textTheme;
     final ColorScheme colorScheme = Theme.of(context).colorScheme;
-
-    userProvider.refreshUser();
-    if (userProvider.user == null) {
-      return Center(child: CircularProgressIndicator());
-    }
-
-    profile = userProvider.user;
-    _nameController.text = profile!.name ?? "";
-    _emailController.text = profile!.email ?? "";
-    profilePicture ??= profile!.profilePicture;
 
     return Scaffold(
       appBar: DefaultAppBar(title: localization!.profile),
@@ -151,7 +150,7 @@ class _ProfilePageState extends State<ProfilePage> {
                               ),
                               Visibility(
                                 visible:
-                                    profilePicture != profile!.profilePicture,
+                                    profilePicture != profile?.profilePicture,
                                 child: GestureDetector(
                                   onTap: refreshProfilePicture,
                                   child: Align(

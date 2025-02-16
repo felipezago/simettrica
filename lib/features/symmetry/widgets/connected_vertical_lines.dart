@@ -19,6 +19,7 @@ class _ConnectedVerticalLinesState extends State<ConnectedVerticalLines> {
   double? leftLinePosition;
   double? rightLinePosition;
   double? centralLinePosition;
+  Orientation? lastOrientation;
 
   @override
   Widget build(BuildContext context) {
@@ -27,9 +28,14 @@ class _ConnectedVerticalLinesState extends State<ConnectedVerticalLines> {
         const double minDistanceFromCenter = 25.0;
         double screenWidth = constraints.maxWidth;
 
-        centralLinePosition ??= screenWidth / 2;
-        leftLinePosition ??= centralLinePosition! - 50;
-        rightLinePosition ??= centralLinePosition! + 50;
+        // Detecta mudanças de orientação
+        Orientation currentOrientation = MediaQuery.of(context).orientation;
+        if (currentOrientation != lastOrientation) {
+          centralLinePosition = screenWidth / 2;
+          leftLinePosition = centralLinePosition! - 50;
+          rightLinePosition = centralLinePosition! + 50;
+          lastOrientation = currentOrientation;
+        }
 
         return Stack(
           children: [

@@ -1,103 +1,223 @@
-import 'dart:ui' as ui;
 import 'dart:convert';
-import 'dart:io';
-import 'dart:math';
 import 'dart:typed_data';
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:gal/gal.dart';
-import 'package:photo_view/photo_view.dart';
+import 'package:loader_overlay/loader_overlay.dart';
 import 'package:provider/provider.dart';
-import 'package:simettrica/core/components/default_app_bar.dart';
+import 'package:purchases_ui_flutter/purchases_ui_flutter.dart';
+import 'package:simettrica/core/components/slide_route.dart';
 import 'package:simettrica/core/enums/image_quality.dart';
 import 'package:simettrica/core/enums/screen_index.dart';
+import 'package:simettrica/core/pages/root.page.dart';
+import 'package:simettrica/core/tools/image.dart';
 import 'package:simettrica/data/model/customer.dart';
 import 'package:simettrica/data/model/customer_image.dart';
 import 'package:simettrica/features/customer/pages/customers_list_page.dart';
-import 'package:simettrica/core/pages/root.page.dart';
 import 'package:simettrica/features/customer/providers/customer.provider.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:simettrica/features/user/providers/screen_index.provider.dart';
 import 'package:simettrica/features/user/providers/user.provider.dart';
-import 'package:simettrica/features/symmetry/widgets/connected_horizontal_lines.dart';
-import 'package:simettrica/features/symmetry/widgets/connected_vertical_lines.dart';
-import 'package:simettrica/features/symmetry/widgets/horizontal_line.dart';
-import 'package:simettrica/features/symmetry/pages/symmetry_image_picker.dart';
-import 'package:simettrica/features/symmetry/widgets/vertical_line.dart';
-import 'package:simettrica/core/components/slide_route.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
-import 'package:loader_overlay/loader_overlay.dart';
-import 'package:simettrica/core/tools/image.dart';
 
-class SymmetryAnalyzer extends StatefulWidget {
-  final Customer? customer;
-
-  const SymmetryAnalyzer({super.key, this.customer});
-
-  @override
-  State<SymmetryAnalyzer> createState() => _SymmetryAnalyzerState();
-}
-
-class _SymmetryAnalyzerState extends State<SymmetryAnalyzer> {
+abstract class SymmetryAnalyzerBase<T extends StatefulWidget> extends State<T> {
   final GlobalKey key = GlobalKey();
 
-  double _rotationAngle = 0.0;
+  final double line1InitialPosition = 150;
+  final double line2InitialPosition = 200;
+  final double line3InitialPosition = 250;
+  final double line4InitialPosition = 300;
+
+  double rotationAngle = 0.0;
   bool freezeImage = false;
   bool toggleLinesDirection = true;
   double lineThickness = 2;
+  Orientation? lastOrientation;
 
   Customer? customer;
-
   XFile? img;
 
-  @override
-  void initState() {
-    customer = widget.customer;
-    super.initState();
-
+  void initializeState(Customer? initialCustomer) {
+    customer = initialCustomer;
     disableScreenshots();
   }
 
   Future<void> setImage(XFile image) async {
     final loaderOverlay = context.loaderOverlay;
-
     loaderOverlay.show();
     await preProcessImage(image);
     loaderOverlay.hide();
-
     setState(() => img = image);
   }
 
   Future<void> preProcessImage(XFile image) async {
     final decodedImage = await decodeImageFromList(await image.readAsBytes());
-    final int imageHeight = decodedImage.height;
-    final int imageWidth = decodedImage.width;
-    if (imageWidth > imageHeight) {
+    if (decodedImage.width > decodedImage.height) {
       rotateImage();
     }
   }
 
   void rotateImage() {
     setState(() {
-      _rotationAngle += 90.0;
-      if (_rotationAngle == 360.0) {
-        _rotationAngle = 0.0;
+      rotationAngle += 90.0;
+      if (rotationAngle == 360.0) {
+        rotationAngle = 0.0;
       }
     });
+  }
+
+  void toggleFreezeImage() {
+    setState(() => freezeImage = !freezeImage);
+  }
+
+  void showSettingsMenu(BuildContext context) {
+    final AppLocalizations? localization = AppLocalizations.of(context);
+    final TextTheme textTheme = Theme.of(context).textTheme;
+    final ColorScheme colorScheme = Theme.of(context).colorScheme;
+
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: colorScheme.surface,
+      isScrollControlled: true,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(20),
+        ),
+      ),
+      builder: (BuildContext context) {
+        return StatefulBuilder(builder: (context, innerSetState) {
+          return Wrap(
+            children: [
+              Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      localization!.settings,
+                      style: textTheme.titleLarge!.copyWith(
+                        color: colorScheme.onSurface,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    ListTile(
+                      leading: Icon(
+                        toggleLinesDirection
+                            ? FontAwesomeIcons.gripLinesVertical
+                            : FontAwesomeIcons.gripLines,
+                        color: colorScheme.onSurface,
+                      ),
+                      title: Text(
+                        localization.reverseLines,
+                        style: textTheme.bodyMedium!.copyWith(
+                          color: colorScheme.onSurface,
+                        ),
+                      ),
+                      onTap: () {
+                        setState(() {
+                          toggleLinesDirection = !toggleLinesDirection;
+                        });
+                        Navigator.pop(context);
+                      },
+                    ),
+                    const SizedBox(height: 16),
+                    Padding(
+                      padding: EdgeInsets.only(left: 20),
+                      child: Text(
+                        localization.linesSize +
+                            lineThickness.toStringAsFixed(1),
+                        style: textTheme.bodyMedium!.copyWith(
+                          color: colorScheme.onSurface,
+                        ),
+                      ),
+                    ),
+                    Slider(
+                      value: lineThickness,
+                      activeColor: colorScheme.primary,
+                      overlayColor:
+                          WidgetStatePropertyAll(colorScheme.onSurface),
+                      secondaryActiveColor: colorScheme.onSurface,
+                      inactiveColor:
+                          colorScheme.onSurface.withValues(alpha: 0.5),
+                      min: 1.0,
+                      max: 3.0,
+                      divisions: 4,
+                      label: lineThickness.toStringAsFixed(1),
+                      onChanged: (newValue) {
+                        innerSetState(() {
+                          lineThickness = newValue;
+                        });
+
+                        setState(() {
+                          lineThickness = newValue;
+                        });
+                      },
+                    ),
+                    const SizedBox(height: 16),
+                  ],
+                ),
+              ),
+            ],
+          );
+        });
+      },
+    );
+  }
+
+  GestureDetector getProfilePicture(
+    Customer customer, {
+    bool readOnly = false,
+  }) {
+    Widget? child;
+    ImageProvider? img;
+
+    if (customer.profilePicture != null) {
+      img = Image.memory(base64Decode(customer.profilePicture!)).image;
+    } else {
+      child = Text(
+        customer.name[0],
+        style: TextStyle(fontSize: 16),
+      );
+    }
+
+    return GestureDetector(
+      onTap: readOnly ? null : chooseCustomer,
+      child: CircleAvatar(
+        backgroundImage: img,
+        radius: 16,
+        child: child,
+      ),
+    );
+  }
+
+  void chooseCustomer() async {
+    final selectedCustomer = await Navigator.of(context).push(
+      SlideRightRoute(
+        page: CustomersList(
+          onSelectCustomer: (BuildContext ctx, Customer customer) =>
+              Navigator.of(ctx).pop(customer),
+        ),
+      ),
+    );
+    setState(() => customer = selectedCustomer);
   }
 
   Future<bool?> showSaveImagePreview() async {
     final AppLocalizations? localization = AppLocalizations.of(context);
     final TextTheme textTheme = Theme.of(context).textTheme;
     final ColorScheme colorScheme = Theme.of(context).colorScheme;
+    final UserProvider userProvider = context.read<UserProvider>();
 
     final boundary =
         key.currentContext?.findRenderObject() as RenderRepaintBoundary?;
     final image = await boundary?.toImage();
-    final byteData = await image?.toByteData(format: ui.ImageByteFormat.png);
+    final byteData = await image?.toByteData(format: ImageByteFormat.png);
     Uint8List? imageBytes = byteData?.buffer.asUint8List();
-    bool isPremiumUser = true; //TODO: fix this
+    bool isPremiumUser = !userProvider.isRegularUser; //TODO: fix this
     bool saveInGallery = true;
     bool saveInCloud = isPremiumUser;
     ImageQuality quality = isPremiumUser ? ImageQuality.high : ImageQuality.low;
@@ -124,8 +244,11 @@ class _SymmetryAnalyzerState extends State<SymmetryAnalyzer> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Center(
-                        child:
-                            Image.memory(imageBytes!, width: 200, height: 300),
+                        child: Image.memory(
+                          imageBytes!,
+                          width: image!.width * 0.5,
+                          height: image.height * 0.5,
+                        ),
                       ),
                       const SizedBox(height: 24),
                       if (customer != null)
@@ -329,8 +452,28 @@ class _SymmetryAnalyzerState extends State<SymmetryAnalyzer> {
                                       tapTargetSize:
                                           MaterialTapTargetSize.shrinkWrap,
                                     ),
-                                    onPressed: () {
-                                      // Navegar para a tela de assinatura
+                                    onPressed: () async {
+                                      await showModalBottomSheet(
+                                        useRootNavigator: true,
+                                        isDismissible: true,
+                                        isScrollControlled: true,
+                                        shape: const RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.vertical(
+                                              top: Radius.circular(25.0)),
+                                        ),
+                                        context: context,
+                                        builder: (BuildContext context) {
+                                          return StatefulBuilder(builder:
+                                              (BuildContext context,
+                                                  StateSetter setModalState) {
+                                            return PaywallView(
+                                              displayCloseButton: true,
+                                              onDismiss: () =>
+                                                  Navigator.of(context).pop(),
+                                            );
+                                          });
+                                        },
+                                      );
                                     },
                                     child: Text(
                                       localization.findOutMore,
@@ -417,139 +560,17 @@ class _SymmetryAnalyzerState extends State<SymmetryAnalyzer> {
     }
   }
 
-  void chooseCustomer() async {
-    final selectedCustomer = await Navigator.of(context).push(
-      SlideRightRoute(
-        page: CustomersList(
-          onSelectCustomer: (BuildContext ctx, Customer customer) =>
-              Navigator.of(ctx).pop(customer),
-        ),
-      ),
-    );
-    setState(() => customer = selectedCustomer);
-  }
-
-  GestureDetector getProfilePicture(
-    Customer customer, {
-    bool readOnly = false,
-  }) {
-    Widget? child;
-    ImageProvider? img;
-
-    if (customer.profilePicture != null) {
-      img = Image.memory(base64Decode(customer.profilePicture!)).image;
-    } else {
-      child = Text(
-        customer.name[0],
-        style: TextStyle(fontSize: 16),
-      );
-    }
-
-    return GestureDetector(
-      onTap: readOnly ? null : chooseCustomer,
-      child: CircleAvatar(
-        backgroundImage: img,
-        radius: 16,
-        child: child,
-      ),
+  void backToHome() async {
+    // ensure home is the current index
+    context.read<ScreenIndexProvider>().updateIndex(ScreenIndex.home);
+    // clear all routes and go back to home
+    Navigator.of(context).pushAndRemoveUntil(
+      SlideRightRoute(page: RootPage()),
+      (Route<dynamic> route) => false,
     );
   }
 
-  void showSettingsMenu(BuildContext context) {
-    final AppLocalizations? localization = AppLocalizations.of(context);
-    final TextTheme textTheme = Theme.of(context).textTheme;
-    final ColorScheme colorScheme = Theme.of(context).colorScheme;
-
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: colorScheme.surface,
-      isScrollControlled: true,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(20),
-        ),
-      ),
-      builder: (BuildContext context) {
-        return StatefulBuilder(builder: (context, innerSetState) {
-          return Wrap(
-            children: [
-              Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      localization!.settings,
-                      style: textTheme.titleLarge!.copyWith(
-                        color: colorScheme.onSurface,
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    ListTile(
-                      leading: Icon(
-                        toggleLinesDirection
-                            ? FontAwesomeIcons.gripLinesVertical
-                            : FontAwesomeIcons.gripLines,
-                        color: colorScheme.onSurface,
-                      ),
-                      title: Text(
-                        localization.reverseLines,
-                        style: textTheme.bodyMedium!.copyWith(
-                          color: colorScheme.onSurface,
-                        ),
-                      ),
-                      onTap: () {
-                        setState(
-                            () => toggleLinesDirection = !toggleLinesDirection);
-                        Navigator.pop(context);
-                      },
-                    ),
-                    const SizedBox(height: 16),
-                    Padding(
-                      padding: EdgeInsets.only(left: 20),
-                      child: Text(
-                        localization.linesSize +
-                            lineThickness.toStringAsFixed(1),
-                        style: textTheme.bodyMedium!.copyWith(
-                          color: colorScheme.onSurface,
-                        ),
-                      ),
-                    ),
-                    Slider(
-                      value: lineThickness,
-                      activeColor: colorScheme.primary,
-                      overlayColor:
-                          WidgetStatePropertyAll(colorScheme.onSurface),
-                      secondaryActiveColor: colorScheme.onSurface,
-                      inactiveColor:
-                          colorScheme.onSurface.withValues(alpha: 0.5),
-                      min: 1.0,
-                      max: 3.0,
-                      divisions: 4,
-                      label: lineThickness.toStringAsFixed(1),
-                      onChanged: (newValue) {
-                        innerSetState(() {
-                          lineThickness = newValue;
-                        });
-
-                        setState(() {
-                          lineThickness = newValue;
-                        });
-                      },
-                    ),
-                    const SizedBox(height: 16),
-                  ],
-                ),
-              ),
-            ],
-          );
-        });
-      },
-    );
-  }
-
-  Future<bool?> _showBackDialog() {
+  Future<bool?> showBackDialog() {
     final AppLocalizations? localization = AppLocalizations.of(context);
     final TextTheme textTheme = Theme.of(context).textTheme;
     final ColorScheme colorScheme = Theme.of(context).colorScheme;
@@ -588,232 +609,6 @@ class _SymmetryAnalyzerState extends State<SymmetryAnalyzer> {
           ],
         );
       },
-    );
-  }
-
-  void backToHome() async {
-    // ensure home is the current index
-    context.read<ScreenIndexProvider>().updateIndex(ScreenIndex.home);
-    // clear all routes and go back to home
-    Navigator.of(context).pushAndRemoveUntil(
-      SlideRightRoute(page: RootPage()),
-      (Route<dynamic> route) => false,
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final AppLocalizations? localization = AppLocalizations.of(context);
-    final UserProvider userProvider = context.read<UserProvider>();
-    final TextTheme textTheme = Theme.of(context).textTheme;
-    final ColorScheme colorScheme = Theme.of(context).colorScheme;
-
-    return Scaffold(
-      appBar: DefaultAppBar(
-        actions: [
-          Visibility(
-            visible: customer == null,
-            child: IconButton(
-              icon: Icon(Icons.person_add_alt, color: colorScheme.onSurface),
-              onPressed: chooseCustomer,
-            ),
-          ),
-          if (customer != null)
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                getProfilePicture(customer!),
-                const SizedBox(width: 10),
-                GestureDetector(
-                  onTap: chooseCustomer,
-                  child: Text(
-                    customer!.name,
-                    style: TextStyle(fontSize: 16),
-                  ),
-                ),
-                const SizedBox(width: 10),
-              ],
-            ),
-        ],
-      ),
-      body: PopScope(
-        canPop: false,
-        onPopInvokedWithResult: (bool didPop, Object? result) async {
-          if (didPop) {
-            return;
-          }
-          final bool shouldPop = await _showBackDialog() ?? false;
-          if (shouldPop) {
-            backToHome();
-          }
-        },
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            Visibility(
-              visible: img != null,
-              child: Expanded(
-                child: RepaintBoundary(
-                  key: key,
-                  child: ClipRect(
-                    child: Stack(
-                      children: [
-                        if (img != null)
-                          PhotoView.customChild(
-                            minScale: PhotoViewComputedScale.covered,
-                            initialScale: PhotoViewComputedScale.covered,
-                            maxScale: PhotoViewComputedScale.covered * 5,
-                            backgroundDecoration: const BoxDecoration(
-                              color: Colors.black12,
-                            ),
-                            disableGestures: freezeImage,
-                            enableRotation: true,
-                            child: Transform.rotate(
-                              angle: _rotationAngle * pi / 180,
-                              child: SizedBox.expand(
-                                child: FittedBox(
-                                  fit: BoxFit.cover,
-                                  child: Image.file(File(img!.path)),
-                                ),
-                              ),
-                            ),
-                          ),
-                        if (toggleLinesDirection)
-                          Stack(
-                            children: [
-                              ConnectedHorizontalLines(
-                                thickness: lineThickness,
-                              ),
-                              VerticalLine(
-                                position: 150,
-                                thickness: lineThickness,
-                              ),
-                              VerticalLine(
-                                position: 200,
-                                thickness: lineThickness,
-                              ),
-                              VerticalLine(
-                                position: 250,
-                                thickness: lineThickness,
-                              ),
-                              VerticalLine(
-                                position: 300,
-                                color: Colors.white,
-                                thickness: lineThickness,
-                              ),
-                            ],
-                          )
-                        else
-                          Stack(
-                            children: [
-                              ConnectedVerticalLines(
-                                thickness: lineThickness,
-                              ),
-                              HorizontalLine(
-                                position: 150,
-                                thickness: lineThickness,
-                              ),
-                              HorizontalLine(
-                                position: 200,
-                                thickness: lineThickness,
-                              ),
-                              HorizontalLine(
-                                position: 250,
-                                thickness: lineThickness,
-                              ),
-                              HorizontalLine(
-                                position: 300,
-                                color: Colors.white,
-                                thickness: lineThickness,
-                              ),
-                            ],
-                          ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            Visibility(
-              visible: img == null,
-              child: Expanded(
-                child: GestureDetector(
-                  onTap: () async {
-                    final XFile? selectedImg =
-                        await SymmetryImagePicker.showSymmetryPicker(context);
-
-                    if (selectedImg != null) {
-                      await setImage(selectedImg);
-                      await userProvider.updateQty(1);
-                    }
-                  },
-                  child: Center(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(
-                          FontAwesomeIcons.plus,
-                          color: colorScheme.onSurface,
-                        ),
-                        const SizedBox(height: 10),
-                        Text(
-                          localization!.addImage,
-                          style: textTheme.bodyMedium!.copyWith(
-                            color: colorScheme.onSurface,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            Visibility(
-              visible: img != null,
-              child: Container(
-                padding: const EdgeInsets.all(16.0),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                  children: [
-                    IconButton(
-                      icon: const Icon(Icons.tune),
-                      color: colorScheme.onSurface,
-                      onPressed: () => showSettingsMenu(context),
-                    ),
-                    IconButton(
-                      icon: const Icon(Icons.rotate_90_degrees_ccw_sharp),
-                      color: colorScheme.onSurface,
-                      onPressed: rotateImage,
-                    ),
-                    IconButton(
-                      icon: const Icon(FontAwesomeIcons.snowflake),
-                      color: freezeImage
-                          ? colorScheme.primary
-                          : colorScheme.onSurface,
-                      onPressed: () {
-                        setState(() => freezeImage = !freezeImage);
-                      },
-                    ),
-                    IconButton(
-                      icon: const Icon(FontAwesomeIcons.check),
-                      color: colorScheme.onSurface,
-                      onPressed: () async {
-                        final bool shouldPop =
-                            await showSaveImagePreview() ?? false;
-                        if (shouldPop && context.mounted) {
-                          backToHome();
-                        }
-                      },
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

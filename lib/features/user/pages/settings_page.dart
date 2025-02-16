@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:purchases_flutter/purchases_flutter.dart';
+import 'package:purchases_ui_flutter/purchases_ui_flutter.dart';
 import 'package:simettrica/core/components/default_app_bar.dart';
 import 'package:simettrica/features/user/pages/preferences_page.dart';
 import 'package:simettrica/features/user/pages/profile_page.dart';
@@ -110,21 +112,44 @@ class _SettingsPageState extends State<SettingsPage> {
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
                 children: [
-                  ListTile(
-                    shape: RoundedRectangleBorder(
-                      side: BorderSide(color: colorScheme.primary, width: 2),
-                      borderRadius: BorderRadius.circular(10.0),
-                    ),
-                    title: Text(localization.manageSubscription),
-                    subtitle: Text(
-                      localization.manageSubscription,
-                      style: textTheme.bodySmall!.copyWith(
+                  GestureDetector(
+                    onTap: () async {
+                      await showModalBottomSheet(
+                        useRootNavigator: true,
+                        isDismissible: true,
+                        isScrollControlled: true,
+                        shape: const RoundedRectangleBorder(
+                          borderRadius:
+                              BorderRadius.vertical(top: Radius.circular(25.0)),
+                        ),
+                        context: context,
+                        builder: (BuildContext context) {
+                          return StatefulBuilder(builder: (BuildContext context,
+                              StateSetter setModalState) {
+                            return PaywallView(
+                              displayCloseButton: true,
+                              onDismiss: () => Navigator.of(context).pop(),
+                            );
+                          });
+                        },
+                      );
+                    },
+                    child: ListTile(
+                      shape: RoundedRectangleBorder(
+                        side: BorderSide(color: colorScheme.primary, width: 2),
+                        borderRadius: BorderRadius.circular(10.0),
+                      ),
+                      title: Text(localization.manageSubscription),
+                      subtitle: Text(
+                        localization.manageSubscription,
+                        style: textTheme.bodySmall!.copyWith(
+                          color: colorScheme.onSurface,
+                        ),
+                      ),
+                      trailing: Icon(
+                        Icons.arrow_forward_ios,
                         color: colorScheme.onSurface,
                       ),
-                    ),
-                    trailing: Icon(
-                      Icons.arrow_forward_ios,
-                      color: colorScheme.onSurface,
                     ),
                   ),
                 ],
@@ -191,11 +216,13 @@ class _SettingsPageState extends State<SettingsPage> {
                 width: double.infinity,
                 child: ElevatedButton(
                   onPressed: () async {
+                    await Purchases.logOut();
+                    await userProvider.signOut();
+
                     if (context.mounted) {
                       context.read<CustomerProvider>().reset();
                       context.read<ScreenIndexProvider>().reset();
                     }
-                    await userProvider.signOut();
                   },
                   style: ElevatedButton.styleFrom(
                     backgroundColor: colorScheme.surface,
