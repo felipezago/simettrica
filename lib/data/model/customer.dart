@@ -1,13 +1,15 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:simettrica/data/model/entity.dart';
 
-class Customer {
+class Customer extends Entity {
+  @override
   final String? uid;
   final String name;
   final String? notes;
   final String? phone;
   final String? profilePicture;
 
-  const Customer({
+  Customer({
     required this.name,
     this.phone,
     this.notes,
@@ -15,6 +17,7 @@ class Customer {
     this.profilePicture,
   });
 
+  @override
   factory Customer.fromFirestore(
     DocumentSnapshot<Map<String, dynamic>> snapshot,
     SnapshotOptions? options,
@@ -29,6 +32,7 @@ class Customer {
     );
   }
 
+  @override
   Map<String, dynamic> toFirestore() {
     return {
       "name": name,
@@ -38,6 +42,7 @@ class Customer {
     };
   }
 
+  @override
   Customer copyWith({
     String? uid,
     String? phone,

@@ -3,6 +3,7 @@ import 'package:simettrica/core/enums/permission.dart';
 import 'package:simettrica/core/providers/base_provider.dart';
 import 'package:simettrica/data/model/user.dart';
 import 'package:simettrica/data/model/user_device.dart';
+import 'package:simettrica/data/services/ambassador_service.dart';
 import 'package:simettrica/data/services/daily_usage_service.dart';
 import 'package:simettrica/data/services/user_service.dart';
 import 'package:simettrica/core/enums/loading_state.dart';
@@ -12,6 +13,7 @@ class UserProvider extends BaseProvider {
   int _qtyUsed = 0;
   List<UserDevice> _availableDevices = [];
   final UserService _userService = UserService();
+  final AmbassadorService _ambassadorService = AmbassadorService();
   final DailyUsageService _usageService = DailyUsageService();
 
   UserProfile? get user => _user;
@@ -46,6 +48,11 @@ class UserProvider extends BaseProvider {
 
     // refresh the user so it updates the display name
     await refreshUser();
+
+    if (await _ambassadorService.isAmbassador(email)) {
+      update(user!.copyWith(permission: Permission.ambassador));
+    }
+
     setLoadingState(LoadingState.loaded);
     return response;
   }
@@ -59,6 +66,11 @@ class UserProvider extends BaseProvider {
       email: email,
       password: password,
     );
+
+    await refreshUser();
+    if (user != null && user!.email != email) {
+      update(user!.copyWith(email: email));
+    }
 
     setLoadingState(LoadingState.loaded);
     return response;
@@ -81,6 +93,10 @@ class UserProvider extends BaseProvider {
       email: email,
       password: password,
     );
+
+    if (user != null) {
+      await _userService.updateUser(user!.copyWith(email: email));
+    }
 
     setLoadingState(LoadingState.loaded);
     return response;

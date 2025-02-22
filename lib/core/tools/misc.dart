@@ -38,7 +38,7 @@ InputDecoration getFormFieldInputDecorationDefault({
     errorBorder: UnderlineInputBorder(
       borderSide: BorderSide(color: colorScheme.error),
     ),
-    errorStyle: TextStyle(color: colorScheme.onError),
+    errorStyle: TextStyle(color: colorScheme.error),
     labelStyle: TextStyle(color: labelColor, fontSize: 14),
     suffixIcon: trailing,
   );

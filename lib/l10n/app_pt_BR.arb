@@ -555,5 +555,41 @@
     "premium": "Premium",
     "@admin": {
         "description": "Usuário com permissão Premium"
+    },
+    "ambassors": "Embaixadores",
+    "@ambassors": {
+        "description": "Embaixadores"
+    },
+    "manage": "Gerenciar",
+    "@manage": {
+        "description": "Gerenciar"
+    },
+    "errorLoadingAmbassadors": "Erro ao carregar Embaixadores. Tente novamente mais tarde.",
+    "@errorLoadingAmbassadors":{
+        "description": "Mensagem de erro ao carregar embaixadoras"
+    },
+    "noAmbassadors": "Nenhum embaixador(a) encontrado...",
+    "@noAmbassadors":{
+        "description": "Mensagem de nenhum embaixador encontrado"
+    },
+    "ambassadorCreated": "Embaixador(a) criado com sucesso!",
+    "@ambassadorCreated":{
+        "description": "Mensagem de confirmação de criação do Embaixador"
+    },
+    "ambassadorUpdated": "Embaixador(a) atualizado com sucesso!",
+    "@ambassadorUpdated":{
+        "description": "Mensagem de confirmação de atualização do Embaixador"
+    },
+    "ambassadorRemoved": "Embaixador(a) removido com sucesso!",
+    "@ambassadorRemoved":{
+        "description": "Mensagem de confirmação de remoção do Embaixador"
+    },
+    "invalidAmbassador": "Embaixador(a) Inválido",
+    "@invalidCustomer":{
+        "description": "Mensagem de Embaixador inválido"
+    },
+    "confirmRemoveAmbassador": "Você tem certeza que deseja excluir esse embaixador(a)?",
+    "@confirmRemoveAmbassador":{
+        "description": "Mensagem de confirmação de remoção de embaixador"
     }
 }

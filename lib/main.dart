@@ -5,6 +5,7 @@ import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:provider/provider.dart';
 import 'package:simettrica/core/pages/root.page.dart';
+import 'package:simettrica/features/ambassador/providers/ambassador.provider.dart';
 import 'package:simettrica/features/customer/providers/customer_image.provider.dart';
 import 'package:simettrica/features/customer/providers/customer.provider.dart';
 import 'package:simettrica/features/user/pages/email_verification_page.dart';
@@ -42,6 +43,7 @@ void main() async {
           ChangeNotifierProvider(create: (_) => ScreenIndexProvider()),
           ChangeNotifierProvider(create: (_) => CustomerProvider()),
           ChangeNotifierProvider(create: (_) => CustomerImageProvider()),
+          ChangeNotifierProvider(create: (_) => AmbassadorProvider()),
           ChangeNotifierProvider(create: (_) => langProvider),
           ChangeNotifierProvider(create: (_) => themeProvider),
         ],
@@ -69,6 +71,7 @@ class _SimettricaState extends State<Simettrica> {
 
     return MaterialApp(
       title: "Simettrica",
+      debugShowCheckedModeBanner: false,
       navigatorKey: Simettrica.navigatorKey,
       locale: langProvider.locale,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -79,9 +82,9 @@ class _SimettricaState extends State<Simettrica> {
           builder: (ctx, snapshot) {
             if (snapshot.connectionState == ConnectionState.active) {
               if (snapshot.hasData) {
-                if (!snapshot.data!.emailVerified) {
+                /*if (!snapshot.data!.emailVerified) {
                   return const EmailVerificationPage();
-                }
+                }*/
 
                 return const RootPage();
               } else if (snapshot.hasError) {

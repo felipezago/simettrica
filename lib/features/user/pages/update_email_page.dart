@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:simettrica/core/components/default_app_bar.dart';
+import 'package:simettrica/core/components/text_input_field.dart';
 import 'package:simettrica/features/user/providers/user.provider.dart';
 import 'package:simettrica/core/tools/misc.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
@@ -16,6 +17,7 @@ class UpdateEmailPage extends StatefulWidget {
 class _UpdateEmailPageState extends State<UpdateEmailPage> {
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
+  final GlobalKey<FormState> formKey = GlobalKey<FormState>();
 
   @override
   void dispose() {
@@ -26,6 +28,8 @@ class _UpdateEmailPageState extends State<UpdateEmailPage> {
 
   void changeEmail() async {
     if (!mounted) return;
+    if (formKey.currentState == null) return null;
+    if (!formKey.currentState!.validate()) return null;
 
     final UserProvider userProvider =
         Provider.of<UserProvider>(context, listen: false);
@@ -65,71 +69,68 @@ class _UpdateEmailPageState extends State<UpdateEmailPage> {
         child: SingleChildScrollView(
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 32),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const SizedBox(height: 20),
-                Text(
-                  localization!.emailUpdate,
-                  style: textTheme.titleMedium!.copyWith(
-                    color: colorScheme.onSurface,
-                  ),
-                ),
-                const SizedBox(height: 20),
-                Text(
-                  localization.emailUpdateDescription1,
-                  style: textTheme.bodyMedium!.copyWith(
-                    color: colorScheme.onSurface,
-                  ),
-                ),
-                const SizedBox(height: 10),
-                Text(
-                  localization.emailUpdateDescription2,
-                  style: textTheme.bodyMedium!.copyWith(
-                    color: colorScheme.onSurface,
-                  ),
-                ),
-                const SizedBox(height: 20),
-                Text(
-                  localization.insertNewEmail,
-                  style: textTheme.bodySmall!.copyWith(
-                    color: colorScheme.onSurface,
-                  ),
-                ),
-                TextField(controller: _emailController),
-                const SizedBox(height: 20),
-                Text(
-                  localization.insertPasswordToConfirm,
-                  style: textTheme.bodySmall!.copyWith(
-                    color: colorScheme.onSurface,
-                  ),
-                ),
-                TextField(
-                  controller: _passwordController,
-                  obscureText: true,
-                ),
-                const SizedBox(height: 20),
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    onPressed: changeEmail,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: colorScheme.surface,
-                      padding: const EdgeInsets.fromLTRB(20, 10, 20, 10),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10.0),
-                        side: BorderSide(color: colorScheme.primary),
-                      ),
+            child: Form(
+              key: formKey,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const SizedBox(height: 20),
+                  Text(
+                    localization!.emailUpdate,
+                    style: textTheme.titleMedium!.copyWith(
+                      color: colorScheme.onSurface,
                     ),
-                    child: Text(
-                      localization.update,
-                      style: textTheme.bodyMedium!.copyWith(
-                        color: colorScheme.onSurface,
+                  ),
+                  const SizedBox(height: 20),
+                  Text(
+                    localization.emailUpdateDescription1,
+                    style: textTheme.bodyMedium!.copyWith(
+                      color: colorScheme.onSurface,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    localization.emailUpdateDescription2,
+                    style: textTheme.bodyMedium!.copyWith(
+                      color: colorScheme.onSurface,
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  DefaultTextFormField(
+                    controller: _emailController,
+                    label: localization.insertNewEmail,
+                    required: true,
+                  ),
+                  const SizedBox(height: 20),
+                  DefaultTextFormField(
+                    controller: _passwordController,
+                    label: localization.insertPasswordToConfirm,
+                    isPassword: true,
+                    required: true,
+                  ),
+                  const SizedBox(height: 20),
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton(
+                      onPressed: changeEmail,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: colorScheme.surface,
+                        padding: const EdgeInsets.fromLTRB(20, 10, 20, 10),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10.0),
+                          side: BorderSide(color: colorScheme.primary),
+                        ),
+                      ),
+                      child: Text(
+                        localization.update,
+                        style: textTheme.bodyMedium!.copyWith(
+                          color: colorScheme.onSurface,
+                        ),
                       ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

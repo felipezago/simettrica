@@ -28,6 +28,7 @@ class _EmailVerificationPageState extends State<EmailVerificationPage>
   bool checkAnimationVisible = false;
   late final AnimationController _emailController;
   late final AnimationController _checkController;
+  int emailCounter = 0;
 
   @override
   void initState() {
@@ -69,25 +70,38 @@ class _EmailVerificationPageState extends State<EmailVerificationPage>
   }
 
   void checkEmailVerified() {
+    if (emailCounter == 5) {
+      timer?.cancel();
+      return;
+    }
+
+    reloadUserAndCheckVerified();
+
+    emailCounter += 1;
+  }
+
+  reloadUserAndCheckVerified() {
     _currentUser?.reload().then((_) {
-      if (_isEmailVerified && mounted) {
-        timer?.cancel();
-        _emailController.stop();
+      if (_isEmailVerified && mounted) redirectUser();
+    });
+  }
 
-        setState(() => checkAnimationVisible = true);
-        _checkController
-          ..duration = Duration(seconds: 3)
-          ..forward();
+  redirectUser() {
+    timer?.cancel();
+    _emailController.stop();
 
-        // wait for the animation to complete before navigating
-        _checkController.addStatusListener((status) {
-          if (status == AnimationStatus.completed) {
-            Navigator.pushReplacement(
-              context,
-              SlideRightRoute(page: RootPage()),
-            );
-          }
-        });
+    setState(() => checkAnimationVisible = true);
+    _checkController
+      ..duration = Duration(seconds: 3)
+      ..forward();
+
+    // wait for the animation to complete before navigating
+    _checkController.addStatusListener((status) {
+      if (status == AnimationStatus.completed) {
+        Navigator.pushReplacement(
+          context,
+          SlideRightRoute(page: RootPage()),
+        );
       }
     });
   }

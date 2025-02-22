@@ -12,11 +12,18 @@ class SymmetryAnalyzer extends StatefulWidget {
   State<SymmetryAnalyzer> createState() => _SymmetryAnalyzerState();
 }
 
-class _SymmetryAnalyzerState extends SymmetryAnalyzerBase<SymmetryAnalyzer> with SymmetryAnalyzerUI {
+class _SymmetryAnalyzerState extends SymmetryAnalyzerBase<SymmetryAnalyzer>
+    with SymmetryAnalyzerUI {
   @override
   void initState() {
     super.initState();
     initializeState(widget.customer);
+  }
+
+  @override
+  void dispose() {
+    disposeState();
+    super.dispose();
   }
 
   @override

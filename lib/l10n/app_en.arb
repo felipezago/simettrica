@@ -131,5 +131,14 @@
   "regular": "Regular",
   "ambassor": "Ambassor",
   "admin": "Administrator",
-  "premium": "Premium"
+  "premium": "Premium",
+  "ambassors": "Ambassadors",
+  "manage": "Manage",
+  "errorLoadingAmbassadors": "Error loading ambassadors. Try again later.",
+  "noAmbassadors": "No ambassador found..",
+  "ambassadorCreated": "Ambassador created succesfully!",
+  "ambassadorUpdated": "Ambassador updated succesfully!",
+  "ambassadorRemoved": "Ambassador deleted succesfully!",
+  "invalidAmbassador": "Invalid Ambassador",
+  "confirmRemoveAmbassador": "Are you sure you want to delete this ambassador?"
 }

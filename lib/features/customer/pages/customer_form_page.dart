@@ -349,31 +349,34 @@ class _CustomerFormPageState extends State<CustomerFormPage> {
                         const SizedBox(height: 30),
                         Row(
                           children: [
-                            Expanded(
-                              child: ElevatedButton.icon(
-                                onPressed: () =>
-                                    deleteCustomer(customerProvider),
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: colorScheme.surface,
-                                  padding:
-                                      const EdgeInsets.fromLTRB(20, 10, 20, 10),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(10.0),
-                                    side:
-                                        BorderSide(color: colorScheme.primary),
+                            Visibility(
+                              visible: !isCreate,
+                              child: Expanded(
+                                child: ElevatedButton.icon(
+                                  onPressed: () =>
+                                      deleteCustomer(customerProvider),
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: colorScheme.surface,
+                                    padding: const EdgeInsets.fromLTRB(
+                                        20, 10, 20, 10),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(10.0),
+                                      side: BorderSide(
+                                          color: colorScheme.primary),
+                                    ),
                                   ),
-                                ),
-                                label: Text(
-                                  localization.delete,
-                                  style: TextStyle(color: colorScheme.error),
-                                ),
-                                icon: Icon(
-                                  Iconsax.trash,
-                                  color: colorScheme.error,
+                                  label: Text(
+                                    localization.delete,
+                                    style: TextStyle(color: colorScheme.error),
+                                  ),
+                                  icon: Icon(
+                                    Iconsax.trash,
+                                    color: colorScheme.error,
+                                  ),
                                 ),
                               ),
                             ),
-                            const SizedBox(width: 10),
+                            if (!isCreate) const SizedBox(width: 10),
                             Expanded(
                               child: ElevatedButton.icon(
                                 onPressed: () =>

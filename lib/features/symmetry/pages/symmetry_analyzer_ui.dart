@@ -131,12 +131,15 @@ mixin SymmetryAnalyzerUI on SymmetryAnalyzerBase<SymmetryAnalyzer> {
         child: Stack(
           children: [
             PhotoView.customChild(
-              minScale: PhotoViewComputedScale.covered,
+              controller: photoController,
+              minScale: 0.5,
+              enablePanAlways: true,
               initialScale: PhotoViewComputedScale.covered,
-              maxScale: PhotoViewComputedScale.covered * 5,
+              maxScale: PhotoViewComputedScale.covered * 3,
               backgroundDecoration: const BoxDecoration(color: Colors.black12),
               disableGestures: freezeImage,
               enableRotation: true,
+              basePosition: Alignment.center,
               child: Transform.rotate(
                 angle: rotationAngle * pi / 180,
                 child: SizedBox.expand(

@@ -30,6 +30,7 @@ class UserProfile {
       "lang": preferredLang.toString(),
       "theme": preferredTheme.name,
       "permission": permission.name,
+      "email": email,
       if (profilePicture != null) "profile_pic": profilePicture,
     };
   }
@@ -51,6 +52,7 @@ class UserProfile {
       preferredLang: language ?? const Locale("pt", "BR"),
       preferredTheme: ThemeMode.values.byName(data?['theme'] ?? 'light'),
       permission: Permission.values.byName(data?['permission'] ?? 'regular'),
+      email: data?['email'],
     );
   }
 

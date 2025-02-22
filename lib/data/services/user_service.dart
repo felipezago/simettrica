@@ -37,6 +37,7 @@ class UserService {
         UserProfile userData = UserProfile(
           uid: user.uid,
           name: name,
+          email: email,
           preferredLang: preferredLang,
         );
         await Future.wait([
@@ -169,10 +170,7 @@ class UserService {
         await userCollection.doc(currentUser!.uid).get();
     final UserProfile userProfile = UserProfile.fromJson(snapshot);
 
-    return userProfile.copyWith(
-      name: currentUser!.displayName,
-      email: currentUser!.email,
-    );
+    return userProfile.copyWith(name: currentUser!.displayName);
   }
 
   CollectionReference<UserDevice> getUserDeviceCollection() {
@@ -202,5 +200,11 @@ class UserService {
 
     final UserDevice userDevice = UserDevice(uid: deviceId, name: deviceName);
     await getUserDeviceCollection().add(userDevice);
+  }
+
+  Future<bool> accountExists(String email) async {
+    final QuerySnapshot<Map<String, dynamic>> userAccount =
+        await userCollection.where('email', isEqualTo: email).get();
+    return userAccount.docs.isNotEmpty;
   }
 }

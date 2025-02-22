@@ -131,5 +131,14 @@
   "regular": "Normal",
   "ambassor": "Embaixador(a)",
   "admin": "Administrador",
-  "premium": "Premium"
+  "premium": "Premium",
+  "ambassors": "Embaixadoras",
+  "manage": "Gerenciar",
+  "errorLoadingAmbassadors": "Erro ao carregar as embaixadoras. Tente novamente mais tarde.",
+  "noAmbassadors": "Nenhuma embaixadora encontrada...",
+  "ambassadorCreated": "Embaixador(a) criado com sucesso!",
+  "ambassadorUpdated": "Embaixador(a) atualizado com sucesso!",
+  "ambassadorRemoved": "Embaixador(a) removido com sucesso!",
+  "invalidAmbassador": "Embaixador(a) Inválido",
+  "confirmRemoveAmbassador": "Você tem certeza que deseja excluir esse embaixador(a)?"
 }

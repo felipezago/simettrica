@@ -69,7 +69,15 @@ class _CustomersListState extends State<CustomersList> {
     final ColorScheme colorScheme = Theme.of(context).colorScheme;
 
     return Scaffold(
-      appBar: DefaultAppBar(title: localization!.customers),
+      appBar: DefaultAppBar(
+          title: localization!.customers,
+          titleColor: colorScheme.primary,
+          leading: Icon(
+            Icons.person,
+            color: colorScheme.primary,
+            size: 24,
+          ),
+      ),
       body: SafeArea(
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 12),

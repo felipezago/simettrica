@@ -8,6 +8,7 @@ import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:gal/gal.dart';
 import 'package:loader_overlay/loader_overlay.dart';
+import 'package:photo_view/photo_view.dart';
 import 'package:provider/provider.dart';
 import 'package:purchases_ui_flutter/purchases_ui_flutter.dart';
 import 'package:simettrica/core/components/slide_route.dart';
@@ -31,6 +32,8 @@ abstract class SymmetryAnalyzerBase<T extends StatefulWidget> extends State<T> {
   final double line3InitialPosition = 250;
   final double line4InitialPosition = 300;
 
+  PhotoViewController? photoController;
+
   double rotationAngle = 0.0;
   bool freezeImage = false;
   bool toggleLinesDirection = true;
@@ -42,7 +45,30 @@ abstract class SymmetryAnalyzerBase<T extends StatefulWidget> extends State<T> {
 
   void initializeState(Customer? initialCustomer) {
     customer = initialCustomer;
+
+    photoController = PhotoViewController()
+      ..outputStateStream.listen((state) {
+        _limitPan(state);
+      });
     disableScreenshots();
+  }
+
+  disposeState() {
+    photoController?.dispose();
+  }
+
+  void _limitPan(PhotoViewControllerValue state) {
+    final offset = state.position;
+
+    const double maxPanX = 100;
+    const double maxPanY = 100;
+
+    double newX = offset.dx.clamp(-maxPanX, maxPanX);
+    double newY = offset.dy.clamp(-maxPanY, maxPanY);
+
+    if (newX != offset.dx || newY != offset.dy) {
+      photoController?.updateMultiple(position: Offset(newX, newY));
+    }
   }
 
   Future<void> setImage(XFile image) async {
