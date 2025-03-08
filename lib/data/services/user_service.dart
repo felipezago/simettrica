@@ -25,6 +25,7 @@ class UserService {
     required String name,
     required String password,
     required Locale preferredLang,
+    String? indicationCode
   }) async {
     String? response;
     try {
@@ -39,6 +40,7 @@ class UserService {
           name: name,
           email: email,
           preferredLang: preferredLang,
+          indicationCode: indicationCode,
         );
         await Future.wait([
           userCollection.doc(user.uid).set(userData.toJson()),

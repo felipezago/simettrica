@@ -6,35 +6,26 @@
   <component name="ChangeListManager">
     <list default="true" id="dbc427ac-85eb-4fa9-a557-4a41ce7aa634" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/android/app/google-services.json" beforeDir="false" afterPath="$PROJECT_DIR$/android/app/google-services.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/android/app/src/main/res/drawable-hdpi/ic_launcher_foreground.png" beforeDir="false" afterPath="$PROJECT_DIR$/android/app/src/main/res/drawable-hdpi/ic_launcher_foreground.png" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/android/app/src/main/res/drawable-mdpi/ic_launcher_foreground.png" beforeDir="false" afterPath="$PROJECT_DIR$/android/app/src/main/res/drawable-mdpi/ic_launcher_foreground.png" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/android/app/src/main/res/drawable-xhdpi/ic_launcher_foreground.png" beforeDir="false" afterPath="$PROJECT_DIR$/android/app/src/main/res/drawable-xhdpi/ic_launcher_foreground.png" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/android/app/src/main/res/drawable-xxhdpi/ic_launcher_foreground.png" beforeDir="false" afterPath="$PROJECT_DIR$/android/app/src/main/res/drawable-xxhdpi/ic_launcher_foreground.png" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/android/app/src/main/res/drawable-xxxhdpi/ic_launcher_foreground.png" beforeDir="false" afterPath="$PROJECT_DIR$/android/app/src/main/res/drawable-xxxhdpi/ic_launcher_foreground.png" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml" beforeDir="false" afterPath="$PROJECT_DIR$/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/assets/icon/foreground.png" beforeDir="false" afterPath="$PROJECT_DIR$/assets/icon/foreground.png" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/ios/Runner.xcodeproj/project.pbxproj" beforeDir="false" afterPath="$PROJECT_DIR$/ios/Runner.xcodeproj/project.pbxproj" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/core/components/default_app_bar.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/core/components/default_app_bar.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/core/enums/permission.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/core/enums/permission.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/core/tools/misc.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/core/tools/misc.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/data/model/customer.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/data/model/customer.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/android/app/src/debug/AndroidManifest.xml" beforeDir="false" afterPath="$PROJECT_DIR$/android/app/src/debug/AndroidManifest.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/android/app/src/main/AndroidManifest.xml" beforeDir="false" afterPath="$PROJECT_DIR$/android/app/src/main/AndroidManifest.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/android/app/src/profile/AndroidManifest.xml" beforeDir="false" afterPath="$PROJECT_DIR$/android/app/src/profile/AndroidManifest.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/ios/Runner/AppDelegate.swift" beforeDir="false" afterPath="$PROJECT_DIR$/ios/Runner/AppDelegate.swift" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/ios/Runner/Info.plist" beforeDir="false" afterPath="$PROJECT_DIR$/ios/Runner/Info.plist" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/data/model/ambassador.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/data/model/ambassador.dart" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/lib/data/model/user.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/data/model/user.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/data/services/customer_service.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/data/services/customer_service.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/data/services/ambassador_service.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/data/services/ambassador_service.dart" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/lib/data/services/user_service.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/data/services/user_service.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/features/customer/pages/customer_form_page.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/customer/pages/customer_form_page.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/features/customer/pages/customers_list_page.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/customer/pages/customers_list_page.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/features/symmetry/pages/symmetry_analyzer.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/symmetry/pages/symmetry_analyzer.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/features/symmetry/pages/symmetry_analyzer_ui.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/symmetry/pages/symmetry_analyzer_ui.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/features/symmetry/pages/symmetry_analyzer_utils.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/symmetry/pages/symmetry_analyzer_utils.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/features/user/pages/email_verification_page.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/user/pages/email_verification_page.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/features/ambassador/pages/ambassador_form_page.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/ambassador/pages/ambassador_form_page.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/features/ambassador/providers/ambassador.provider.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/ambassador/providers/ambassador.provider.dart" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/lib/features/user/pages/settings_page.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/user/pages/settings_page.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/features/user/pages/update_email_page.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/user/pages/update_email_page.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/features/user/pages/signup_page.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/user/pages/signup_page.dart" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/lib/features/user/providers/user.provider.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/user/providers/user.provider.dart" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/lib/l10n/app_en.arb" beforeDir="false" afterPath="$PROJECT_DIR$/lib/l10n/app_en.arb" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/lib/l10n/app_pt.arb" beforeDir="false" afterPath="$PROJECT_DIR$/lib/l10n/app_pt.arb" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/lib/l10n/app_pt_BR.arb" beforeDir="false" afterPath="$PROJECT_DIR$/lib/l10n/app_pt_BR.arb" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/lib/main.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/main.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/pubspec.lock" beforeDir="false" afterPath="$PROJECT_DIR$/pubspec.lock" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/pubspec.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/pubspec.yaml" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />

@@ -140,5 +140,6 @@
   "ambassadorUpdated": "Embaixador(a) atualizado com sucesso!",
   "ambassadorRemoved": "Embaixador(a) removido com sucesso!",
   "invalidAmbassador": "Embaixador(a) Inválido",
-  "confirmRemoveAmbassador": "Você tem certeza que deseja excluir esse embaixador(a)?"
+  "confirmRemoveAmbassador": "Você tem certeza que deseja excluir esse embaixador(a)?",
+  "ambassadorWithSameEmailError": "Já existe um embaixador(a) mesmo email."
 }

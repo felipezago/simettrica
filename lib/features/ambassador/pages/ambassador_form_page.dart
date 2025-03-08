@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_branch_sdk/flutter_branch_sdk.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:provider/provider.dart';
 import 'package:simettrica/core/components/default_app_bar.dart';
@@ -23,7 +25,12 @@ class AmbassadorFormPage extends StatefulWidget {
 
 class _AmbassadorFormPageState extends State<AmbassadorFormPage> {
   final TextEditingController _emailController = TextEditingController();
+  final TextEditingController _codeController = TextEditingController();
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
+
+  BranchContentMetaData metadata = BranchContentMetaData();
+  BranchLinkProperties lp = BranchLinkProperties();
+  late BranchUniversalObject buo;
 
   bool get isCreate => widget.ambassador == null;
 
@@ -33,10 +40,13 @@ class _AmbassadorFormPageState extends State<AmbassadorFormPage> {
 
     if (!isCreate) {
       _emailController.text = widget.ambassador!.email;
+      _codeController.text = widget.ambassador!.linkUrl ?? "";
 
       WidgetsBinding.instance.addPostFrameCallback((_) => context
           .read<AmbassadorProvider>()
           .lookForAccount(_emailController.text));
+
+      FlutterBranchSdk.validateSDKIntegration();
     }
   }
 
@@ -175,7 +185,8 @@ class _AmbassadorFormPageState extends State<AmbassadorFormPage> {
     final AmbassadorProvider ambassadorProvider =
         Provider.of<AmbassadorProvider>(context, listen: false);
     final ColorScheme colorScheme = Theme.of(context).colorScheme;
-    final bool userIsAmbassador = context.read<UserProvider>().user?.permission == Permission.ambassador;
+    final bool userIsAmbassador =
+        context.read<UserProvider>().user?.permission == Permission.ambassador;
 
     return Scaffold(
       appBar: DefaultAppBar(
@@ -187,13 +198,58 @@ class _AmbassadorFormPageState extends State<AmbassadorFormPage> {
           padding: const EdgeInsets.symmetric(horizontal: 32),
           child: Column(
             children: [
-              const SizedBox(height: 24),
+              if (widget.ambassador?.linkUrl != null)
+                const SizedBox(height: 24),
               Expanded(
                 child: SingleChildScrollView(
                   child: Form(
                     key: formKey,
                     child: Column(
                       children: [
+                        const SizedBox(height: 10),
+                        Visibility(
+                          visible:
+                              !isCreate && widget.ambassador?.linkUrl != null,
+                          child: Row(
+                            children: [
+                              Expanded(
+                                flex: 11,
+                                child: DefaultTextFormField(
+                                  controller: _codeController,
+                                  label: "Link",
+                                  enabled: false,
+                                  decoration: InputDecoration(
+                                    labelText: "Link",
+                                    border: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(10),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                flex: 1,
+                                child: IconButton(
+                                  onPressed: () async {
+                                    await Clipboard.setData(
+                                      ClipboardData(text: _codeController.text),
+                                    );
+                                    if (context.mounted) {
+                                      ScaffoldMessenger.of(context)
+                                          .showSnackBar(
+                                        getSuccessSnackBar(
+                                          "Copiado com sucesso!",
+                                        ),
+                                      );
+                                    }
+                                  },
+                                  icon: Icon(Icons.copy),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 15),
                         Container(
                           margin: const EdgeInsets.only(top: 10),
                           child: DefaultTextFormField(
@@ -206,6 +262,7 @@ class _AmbassadorFormPageState extends State<AmbassadorFormPage> {
                                     : localization.invalidEmail,
                           ),
                         ),
+                        const SizedBox(height: 10),
                         if (!isCreate && !userIsAmbassador)
                           Consumer<AmbassadorProvider>(
                             builder: (context, ambassadorProvider, child) {
@@ -240,7 +297,7 @@ class _AmbassadorFormPageState extends State<AmbassadorFormPage> {
                         Row(
                           children: [
                             Visibility(
-                              visible: !isCreate,
+                              visible: !isCreate && !userIsAmbassador,
                               child: Expanded(
                                 child: ElevatedButton.icon(
                                   onPressed: () =>

@@ -12,6 +12,7 @@ class UserProfile {
   final ThemeMode preferredTheme;
   final DateTime? lastUsedDate;
   final Permission permission;
+  final String? indicationCode;
 
   const UserProfile({
     required this.uid,
@@ -22,6 +23,7 @@ class UserProfile {
     this.name,
     this.email,
     this.profilePicture,
+    this.indicationCode,
   });
 
   Map<String, dynamic> toJson() {
@@ -31,6 +33,7 @@ class UserProfile {
       "theme": preferredTheme.name,
       "permission": permission.name,
       "email": email,
+      "indicationCode": indicationCode,
       if (profilePicture != null) "profile_pic": profilePicture,
     };
   }
@@ -53,6 +56,7 @@ class UserProfile {
       preferredTheme: ThemeMode.values.byName(data?['theme'] ?? 'light'),
       permission: Permission.values.byName(data?['permission'] ?? 'regular'),
       email: data?['email'],
+      indicationCode: data?["indicationCode"],
     );
   }
 
@@ -65,6 +69,7 @@ class UserProfile {
     Locale? preferredLang,
     ThemeMode? preferredTheme,
     Permission? permission,
+    String? indicationCode,
   }) {
     return UserProfile(
       uid: uid ?? this.uid,
@@ -74,6 +79,7 @@ class UserProfile {
       preferredLang: preferredLang ?? this.preferredLang,
       preferredTheme: preferredTheme ?? this.preferredTheme,
       permission: permission ?? this.permission,
+      indicationCode: indicationCode ?? this.indicationCode,
     );
   }
 }

@@ -33,16 +33,18 @@ class _SettingsPageState extends State<SettingsPage> {
     Navigator.of(context).push(SlideRightRoute(page: const ProfilePage()));
   }
 
-  void openAmbassadorList() {
+  void openAmbassadorList() async {
     final UserProfile? user = context.read<UserProvider>().user;
     if (user?.permission == Permission.ambassador) {
-      Navigator.of(context).push(
-        SlideRightRoute(
-          page: AmbassadorFormPage(
-            ambassador: Ambassador(email: user!.email!),
-          ),
-        ),
-      );
+      final Ambassador? amb =
+          await context.read<AmbassadorProvider>().getByEmail(user!.email!);
+
+      if (mounted) {
+        Navigator.of(context).push(
+          SlideRightRoute(page: AmbassadorFormPage(ambassador: amb)),
+        );
+      }
+
       return;
     }
 
@@ -178,8 +180,13 @@ class _SettingsPageState extends State<SettingsPage> {
                     if (context.mounted) {
                       context.read<CustomerProvider>().reset();
                       context.read<AmbassadorProvider>().reset();
-                      context.read<ScreenIndexProvider>().reset();
                     }
+
+                    Future.delayed(Duration.zero, () {
+                      if (context.mounted) {
+                        context.read<ScreenIndexProvider>().reset();
+                      }
+                    });
                   },
                   style: ElevatedButton.styleFrom(
                     backgroundColor: colorScheme.error.withValues(alpha: 0.8),

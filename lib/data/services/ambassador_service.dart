@@ -3,6 +3,7 @@ import 'package:simettrica/core/tools/locale.dart';
 import 'package:simettrica/data/model/ambassador.dart';
 import 'package:simettrica/data/services/crud_service.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:simettrica/data/shared/utils.dart';
 
 class AmbassadorService extends CrudService<Ambassador> {
   AmbassadorService() : super(collectionName: 'ambassadors');
@@ -23,19 +24,53 @@ class AmbassadorService extends CrudService<Ambassador> {
         await collection.where("email", isEqualTo: entity.email).get();
     if (ambassadorWithSameEmail.docs.isNotEmpty &&
         !ambassadorWithSameEmail.docs.any((doc) => doc.id == entity.uid)) {
-      return t.customerWithSamePhoneError;
+      return t.ambassadorWithSameEmailError;
     }
 
     return null;
   }
 
-  Future<bool> isAmbassador(String email) async {
-    final QuerySnapshot<Ambassador> ambassador =
-        await collection.where("email", isEqualTo: email).get();
-    return ambassador.docs.isNotEmpty;
+  @override
+  Future<String?> createOrUpdate(Ambassador entity) async {
+    if (entity.code == null) {
+      final String generatedCode = await generateUniqueCode();
+      final String linkUrl = await Utils.generateShortUrl(generatedCode);
+      entity = entity.copyWith(code: generatedCode, linkUrl: linkUrl);
+    }
+
+    return super.createOrUpdate(entity);
   }
 
   Future<bool> accountExists(String email) async {
     return await userService.accountExists(email);
+  }
+
+  Future<Ambassador?> findAmbassadorByEmail(String email) async {
+    final QuerySnapshot<Ambassador> ambassador =
+        await collection.where("email", isEqualTo: email).get();
+    if (ambassador.docs.isEmpty) return null;
+
+    return ambassador.docs.first.data();
+  }
+
+  Future<String> generateUniqueCode() async {
+    String generatedCode = "";
+    bool isUnique = false;
+
+    while (!isUnique) {
+      generatedCode = Utils.generateCode(6);
+
+      if (!await ambassadorWithCodeExists(generatedCode)) {
+        isUnique = true;
+      }
+    }
+
+    return generatedCode;
+  }
+
+  Future<bool> ambassadorWithCodeExists(String code) async {
+    final QuerySnapshot<Ambassador> ambassador =
+        await collection.where("code", isEqualTo: code).get();
+    return ambassador.docs.isNotEmpty;
   }
 }

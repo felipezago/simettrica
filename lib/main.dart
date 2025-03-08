@@ -20,6 +20,7 @@ import 'core/config/firebase_options.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
 import 'dart:io' show Platform;
+import 'package:flutter_branch_sdk/flutter_branch_sdk.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -33,7 +34,12 @@ void main() async {
   final LanguageProvider langProvider = LanguageProvider();
   await langProvider.load();
 
-  await _configureSDK();
+  await _configurePurchasesSDK();
+
+  await FlutterBranchSdk.init(
+    enableLogging: true,
+    branchAttributionLevel: BranchAttributionLevel.NONE,
+  );
 
   runApp(
     GlobalLoaderOverlay(
@@ -82,9 +88,9 @@ class _SimettricaState extends State<Simettrica> {
           builder: (ctx, snapshot) {
             if (snapshot.connectionState == ConnectionState.active) {
               if (snapshot.hasData) {
-                /*if (!snapshot.data!.emailVerified) {
+                if (!snapshot.data!.emailVerified) {
                   return const EmailVerificationPage();
-                }*/
+                }
 
                 return const RootPage();
               } else if (snapshot.hasError) {
@@ -124,13 +130,13 @@ class _SimettricaState extends State<Simettrica> {
   }
 }
 
-Future<void> _configureSDK() async {
+Future<void> _configurePurchasesSDK() async {
   await Purchases.setLogLevel(LogLevel.debug);
 
   PurchasesConfiguration configuration;
   if (Platform.isAndroid) {
     configuration = PurchasesConfiguration("goog_IYvPhCFiDlITrEAhlkmhkPLuumx");
-  } else{
+  } else {
     configuration = PurchasesConfiguration("");
   }
   await Purchases.configure(configuration);

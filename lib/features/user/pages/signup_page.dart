@@ -1,13 +1,16 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter_branch_sdk/flutter_branch_sdk.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:provider/provider.dart';
 import 'package:simettrica/core/components/lang_select_dropdown.dart';
 import 'package:simettrica/core/components/text_input_field.dart';
 import 'package:simettrica/core/tools/misc.dart';
+import 'package:simettrica/features/ambassador/providers/ambassador.provider.dart';
 import 'package:simettrica/features/user/providers/theme.provider.dart';
 import 'package:simettrica/features/user/providers/user.provider.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
-
 
 class SignupPage extends StatefulWidget {
   const SignupPage({super.key});
@@ -24,8 +27,24 @@ class _SignupPageState extends State<SignupPage> {
       TextEditingController();
 
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
+  final GlobalKey<ScaffoldMessengerState> scaffoldMessengerKey =
+      GlobalKey<ScaffoldMessengerState>();
+
+  StreamSubscription<Map>? streamSubscription;
+  StreamController<String> controllerData = StreamController<String>();
+  StreamController<String> controllerInitSession = StreamController<String>();
 
   Locale preferredLang = Locale('pt', 'BR');
+
+  String? indicationCode;
+
+  @override
+  void initState() {
+    super.initState();
+
+    FlutterBranchSdk.validateSDKIntegration();
+    listenDynamicLinks();
+  }
 
   @override
   void dispose() {
@@ -33,7 +52,45 @@ class _SignupPageState extends State<SignupPage> {
     _emailController.dispose();
     _passwordController.dispose();
     _passwordConfirmationController.dispose();
+    streamSubscription?.cancel();
     super.dispose();
+  }
+
+  void listenDynamicLinks() async {
+    streamSubscription = FlutterBranchSdk.listSession().listen((data) async {
+      print('listenDynamicLinks - DeepLink Data: $data');
+      controllerData.sink.add((data.toString()));
+
+      if (data.containsKey('+clicked_branch_link') &&
+          data['+clicked_branch_link'] == true) {
+        print(
+            '------------------------------------Link clicked----------------------------------------------');
+        print('Title: ${data['\$og_title']}');
+        print('Indication Code: ${data['indication_code']}'); // <-- Adicionado
+        print(
+            '------------------------------------------------------------------------------------------------');
+
+        indicationCode = data['indication_code'];
+
+        showSnackBar(
+          message:
+              'Link clicked: Indication Code - ${data['indication_code'] ?? 'N/A'}',
+          duration: 10,
+        );
+      }
+    }, onError: (error) {
+      print('listSession error: ${error.toString()}');
+    });
+  }
+
+  void showSnackBar({required String message, int duration = 2}) {
+    scaffoldMessengerKey.currentState!.removeCurrentSnackBar();
+    scaffoldMessengerKey.currentState!.showSnackBar(
+      SnackBar(
+        content: Text(message),
+        duration: Duration(seconds: duration),
+      ),
+    );
   }
 
   void registerUser() async {
@@ -42,6 +99,8 @@ class _SignupPageState extends State<SignupPage> {
 
     final UserProvider userProvider =
         Provider.of<UserProvider>(context, listen: false);
+    final AmbassadorProvider ambasssadorProvider =
+        Provider.of<AmbassadorProvider>(context, listen: false);
     final loaderOverlay = context.loaderOverlay;
 
     loaderOverlay.show();
@@ -50,7 +109,10 @@ class _SignupPageState extends State<SignupPage> {
       name: _nameController.text,
       password: _passwordController.text,
       preferredLang: preferredLang,
+      indicationCode: indicationCode,
     );
+    await ambasssadorProvider.setupAmbassador(_emailController.text);
+    await userProvider.refreshUser();
     loaderOverlay.hide();
     if (!mounted) return;
 

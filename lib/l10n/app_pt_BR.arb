@@ -591,5 +591,9 @@
     "confirmRemoveAmbassador": "Você tem certeza que deseja excluir esse embaixador(a)?",
     "@confirmRemoveAmbassador":{
         "description": "Mensagem de confirmação de remoção de embaixador"
+    },
+    "ambassadorWithSameEmailError": "Já existe um embaixador(a) mesmo email.",
+    "@ambassadorWithSameEmailError":{
+        "description": "Mensagem de erro informando que já existe embaixador com o mesmo email"
     }
 }

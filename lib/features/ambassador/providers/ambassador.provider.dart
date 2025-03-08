@@ -1,10 +1,14 @@
+import 'package:simettrica/core/enums/permission.dart';
 import 'package:simettrica/core/providers/base_provider.dart';
 import 'package:simettrica/data/model/ambassador.dart';
+import 'package:simettrica/data/model/user.dart';
 import 'package:simettrica/data/services/ambassador_service.dart';
 import 'package:simettrica/core/enums/loading_state.dart';
+import 'package:simettrica/data/services/user_service.dart';
 
 class AmbassadorProvider extends BaseProvider {
   final AmbassadorService _ambassadorService = AmbassadorService();
+  final UserService _userService = UserService();
   List<Ambassador>? _ambassadors;
   List<Ambassador>? _filteredAmbassadors;
   bool _hasAccount = false;
@@ -23,6 +27,21 @@ class AmbassadorProvider extends BaseProvider {
     } catch (e) {
       setLoadingState(LoadingState.error);
     }
+  }
+
+  Future<Ambassador?> getByEmail(String email) async {
+        setLoadingState(LoadingState.loading);
+
+    Ambassador? amb;
+    try {
+      amb = await _ambassadorService.findAmbassadorByEmail(email);
+      _filteredAmbassadors = _ambassadors;
+      setLoadingState(LoadingState.loaded);
+    } catch (e) {
+      setLoadingState(LoadingState.error);
+    }
+
+    return amb;
   }
 
   Future<String?> createOrUpdate(Ambassador ambassador) async {
@@ -71,6 +90,15 @@ class AmbassadorProvider extends BaseProvider {
     } catch (e) {
       setLoadingState(LoadingState.error);
     }
+  }
+
+  Future<void> setupAmbassador(String email) async {
+    Ambassador? amb = await _ambassadorService.findAmbassadorByEmail(email);
+    if (amb == null || _userService.currentUser == null) return;
+
+    await _userService.currentUser!.reload();
+    final UserProfile user = await _userService.getUserDetails();
+    _userService.updateUser(user.copyWith(permission: Permission.ambassador));
   }
 
   void reset() {
