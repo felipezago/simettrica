@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 import 'dart:ui';
 
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_image_compress/flutter_image_compress.dart';
@@ -10,6 +11,7 @@ import 'package:gal/gal.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:photo_view/photo_view.dart';
 import 'package:provider/provider.dart';
+import 'package:purchases_flutter/purchases_flutter.dart';
 import 'package:purchases_ui_flutter/purchases_ui_flutter.dart';
 import 'package:simettrica/core/components/slide_route.dart';
 import 'package:simettrica/core/enums/image_quality.dart';
@@ -236,14 +238,16 @@ abstract class SymmetryAnalyzerBase<T extends StatefulWidget> extends State<T> {
     final AppLocalizations? localization = AppLocalizations.of(context);
     final TextTheme textTheme = Theme.of(context).textTheme;
     final ColorScheme colorScheme = Theme.of(context).colorScheme;
-    final UserProvider userProvider = context.read<UserProvider>();
+    final UserProvider userProvider =
+        Provider.of<UserProvider>(context, listen: false);
+    final CustomerInfo customerInfo = await Purchases.getCustomerInfo();
+    bool isPremiumUser = !userProvider.isRegularUser || customerInfo.entitlements.active.isNotEmpty;
 
     final boundary =
         key.currentContext?.findRenderObject() as RenderRepaintBoundary?;
     final image = await boundary?.toImage();
     final byteData = await image?.toByteData(format: ImageByteFormat.png);
     Uint8List? imageBytes = byteData?.buffer.asUint8List();
-    bool isPremiumUser = !userProvider.isRegularUser; //TODO: fix this
     bool saveInGallery = true;
     bool saveInCloud = isPremiumUser;
     ImageQuality quality = isPremiumUser ? ImageQuality.high : ImageQuality.low;
@@ -479,7 +483,10 @@ abstract class SymmetryAnalyzerBase<T extends StatefulWidget> extends State<T> {
                                           MaterialTapTargetSize.shrinkWrap,
                                     ),
                                     onPressed: () async {
-                                      await showModalBottomSheet(
+                                      RevenueCatUI.presentPaywall(
+                                          displayCloseButton: true);
+
+                                      /*await showModalBottomSheet(
                                         useRootNavigator: true,
                                         isDismissible: true,
                                         isScrollControlled: true,
@@ -499,7 +506,7 @@ abstract class SymmetryAnalyzerBase<T extends StatefulWidget> extends State<T> {
                                             );
                                           });
                                         },
-                                      );
+                                      );*/
                                     },
                                     child: Text(
                                       localization.findOutMore,

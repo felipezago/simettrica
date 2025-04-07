@@ -56,7 +56,8 @@ class _HomePageState extends State<HomePage> {
     await configurePurchases(userProvider);
 
     final String? deviceId = await getDeviceId();
-    final bool isDeviceAllowed = userProvider.availableDevices.any((device) => device.uid == deviceId);
+    final bool isDeviceAllowed =
+        userProvider.availableDevices.any((device) => device.uid == deviceId);
     if (!isDeviceAllowed && mounted) {
       // TODO: allow only one device
       await userProvider.setCurrentDevice();
@@ -84,6 +85,14 @@ class _HomePageState extends State<HomePage> {
 
     await Purchases.configure(configuration);
     await Purchases.logIn(configuration.appUserID!);
+
+    try {
+      final CustomerInfo customerInfo = await Purchases.getCustomerInfo();
+      isPremium = !userProvider.isRegularUser ||
+          customerInfo.entitlements.active.isNotEmpty;
+    } catch (e) {
+      isPremium = false;
+    }
   }
 
   void loadAds() async {
@@ -155,7 +164,6 @@ class _HomePageState extends State<HomePage> {
     final ColorScheme colorScheme = Theme.of(context).colorScheme;
 
     user = userProvider.user;
-    isPremium = !userProvider.isRegularUser;
 
     return Scaffold(
       body: SafeArea(
@@ -254,8 +262,7 @@ class _HomePageState extends State<HomePage> {
                                   Expanded(
                                     flex: 3,
                                     child: Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.end,
+                                      mainAxisAlignment: MainAxisAlignment.end,
                                       children: [
                                         Text(
                                           userProvider.remainingAttempts <= 0

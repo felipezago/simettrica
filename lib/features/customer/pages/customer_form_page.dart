@@ -7,6 +7,7 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
+import 'package:purchases_flutter/purchases_flutter.dart';
 import 'package:purchases_ui_flutter/purchases_ui_flutter.dart';
 import 'package:simettrica/core/components/default_app_bar.dart';
 import 'package:simettrica/data/model/customer.dart';
@@ -54,6 +55,8 @@ class _CustomerFormPageState extends State<CustomerFormPage> {
       _notesController.text = widget.customer!.notes ?? "";
       profilePicture = widget.customer!.profilePicture;
     }
+
+    WidgetsBinding.instance.addPostFrameCallback((_) => checkUserPremium());
   }
 
   @override
@@ -62,6 +65,23 @@ class _CustomerFormPageState extends State<CustomerFormPage> {
     _phoneController.dispose();
     _notesController.dispose();
     super.dispose();
+  }
+
+  Future<void> checkUserPremium() async {
+    final loaderOverlay = context.loaderOverlay;
+    final UserProvider userProvider =
+        Provider.of<UserProvider>(context, listen: false);
+
+    loaderOverlay.show();
+    try {
+      final CustomerInfo customerInfo = await Purchases.getCustomerInfo();
+      isPremium = !userProvider.isRegularUser ||
+          customerInfo.entitlements.active.isNotEmpty;
+    } catch (e) {
+      isPremium = false;
+    } finally {
+      loaderOverlay.hide();
+    }
   }
 
   void createOrUpdateCustomer(CustomerProvider customerProvider) async {
@@ -256,8 +276,6 @@ class _CustomerFormPageState extends State<CustomerFormPage> {
     final CustomerProvider customerProvider =
         Provider.of<CustomerProvider>(context, listen: false);
     final ColorScheme colorScheme = Theme.of(context).colorScheme;
-
-    isPremium = !context.read<UserProvider>().isRegularUser;
 
     return Scaffold(
       appBar: DefaultAppBar(
@@ -460,25 +478,6 @@ class _CustomerFormPageState extends State<CustomerFormPage> {
                   ),
                   onTap: () async {
                     if (!isPremium) {
-                      /*await showModalBottomSheet(
-                        useRootNavigator: true,
-                        isDismissible: true,
-                        isScrollControlled: true,
-                        shape: const RoundedRectangleBorder(
-                          borderRadius:
-                              BorderRadius.vertical(top: Radius.circular(25.0)),
-                        ),
-                        context: context,
-                        builder: (BuildContext context) {
-                          return StatefulBuilder(builder: (BuildContext context,
-                              StateSetter setModalState) {
-                            return PaywallView(
-                              displayCloseButton: true,
-                              onDismiss: () => Navigator.of(context).pop(),
-                            );
-                          });
-                        },
-                      );*/
                       RevenueCatUI.presentPaywall(displayCloseButton: true);
                     } else {
                       Navigator.of(context).push(

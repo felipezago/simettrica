@@ -21,6 +21,7 @@ class _HorizontalLineState extends State<HorizontalLine>
     with WidgetsBindingObserver {
   late double pos;
   late double initialPos;
+  Orientation? lastOrientation;
 
   @override
   void initState() {
@@ -39,7 +40,11 @@ class _HorizontalLineState extends State<HorizontalLine>
 
   @override
   void didChangeMetrics() {
-    setState(() => pos = widget.position);
+    Orientation currentOrientation = MediaQuery.of(context).orientation;
+    if (currentOrientation != lastOrientation) {
+      lastOrientation = currentOrientation;
+      setState(() => pos = widget.position);
+    }
   }
 
   @override

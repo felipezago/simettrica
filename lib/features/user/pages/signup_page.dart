@@ -23,6 +23,7 @@ class _SignupPageState extends State<SignupPage> {
   final TextEditingController _nameController = TextEditingController();
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
+  final TextEditingController _indicationController = TextEditingController();
   final TextEditingController _passwordConfirmationController =
       TextEditingController();
 
@@ -61,6 +62,14 @@ class _SignupPageState extends State<SignupPage> {
       print('listenDynamicLinks - DeepLink Data: $data');
       controllerData.sink.add((data.toString()));
 
+      showSnackBar(
+        message: 'Link clicked: DATA - $data',
+        duration: 10,
+      );
+
+      indicationCode = data['indication_code'];
+      _indicationController.text = indicationCode.toString();
+
       if (data.containsKey('+clicked_branch_link') &&
           data['+clicked_branch_link'] == true) {
         print(
@@ -71,6 +80,7 @@ class _SignupPageState extends State<SignupPage> {
             '------------------------------------------------------------------------------------------------');
 
         indicationCode = data['indication_code'];
+        _indicationController.text = indicationCode.toString();
 
         showSnackBar(
           message:
@@ -212,112 +222,128 @@ class _SignupPageState extends State<SignupPage> {
                   ),
                   Padding(
                     padding: const EdgeInsets.fromLTRB(20, 100, 20, 20),
-                    child: Form(
-                      key: formKey,
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          LangSelectDropdown(
-                            onChanged: (item) =>
-                                preferredLang = item!['locale'],
-                            backgroundColor: Colors.white,
-                            textColor: Colors.black,
-                          ),
-                          const SizedBox(height: 15),
-                          DefaultTextFormField(
-                            controller: _nameController,
-                            label: localization!.name,
-                            labelColor: Colors.black,
-                            enabledBorderColor: colorScheme.onSecondary,
-                            required: true,
-                            decoration: InputDecoration(
-                              labelText: localization.name,
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(10),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 15),
-                          DefaultTextFormField(
-                            controller: _emailController,
-                            label: localization.email,
-                            labelColor: Colors.black,
-                            enabledBorderColor: colorScheme.onSecondary,
-                            required: true,
-                            decoration: InputDecoration(
-                              labelText: localization.email,
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(10),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 15),
-                          DefaultTextFormField(
-                            controller: _passwordController,
-                            label: localization.password,
-                            inputAction: TextInputAction.done,
-                            required: true,
-                            isPassword: true,
-                            labelColor: Colors.black,
-                            enabledBorderColor: colorScheme.onSecondary,
-                            decoration: InputDecoration(
-                              labelText: localization.password,
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(10),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 15),
-                          DefaultTextFormField(
-                            controller: _passwordConfirmationController,
-                            label: localization.confirmPassword,
-                            inputAction: TextInputAction.done,
-                            required: true,
-                            isPassword: true,
-                            labelColor: Colors.black,
-                            enabledBorderColor: colorScheme.onSecondary,
-                            validator: validatePasswordConfirmation,
-                            decoration: InputDecoration(
-                              labelText: localization.confirmPassword,
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(10),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 25),
-                          SizedBox(
-                            width: double.infinity,
-                            child: ElevatedButton(
-                              onPressed: registerUser,
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: colorScheme.primary,
-                                padding:
-                                    const EdgeInsets.fromLTRB(20, 10, 20, 10),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(10.0),
-                                ),
-                              ),
-                              child: Text(
-                                localization.register(''),
-                                style: textTheme.titleSmall!.copyWith(
-                                  color: colorScheme.onPrimary,
+                    child: SingleChildScrollView(
+                      child: Form(
+                        key: formKey,
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            DefaultTextFormField(
+                              controller: _indicationController,
+                              label: "CÓDIGO DE INDICAÇÃO",
+                              labelColor: Colors.black,
+                              enabledBorderColor: colorScheme.onSecondary,
+                              enabled: false,
+                              decoration: InputDecoration(
+                                labelText: "CÓDIGO DE INDICAÇÃO",
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(10),
                                 ),
                               ),
                             ),
-                          ),
-                          Center(
-                            child: TextButton(
-                              onPressed: Navigator.of(context).pop,
-                              child: Text(
-                                localization.alreadyHaveAcc,
-                                style: TextStyle(
-                                  color: Colors.black.withValues(alpha: 0.7),
+                            const SizedBox(height: 15),
+                            LangSelectDropdown(
+                              onChanged: (item) =>
+                                  preferredLang = item!['locale'],
+                              backgroundColor: Colors.white,
+                              textColor: Colors.black,
+                            ),
+                            const SizedBox(height: 15),
+                            DefaultTextFormField(
+                              controller: _nameController,
+                              label: localization!.name,
+                              labelColor: Colors.black,
+                              enabledBorderColor: colorScheme.onSecondary,
+                              required: true,
+                              decoration: InputDecoration(
+                                labelText: localization.name,
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(10),
                                 ),
                               ),
                             ),
-                          ),
-                        ],
+                            const SizedBox(height: 15),
+                            DefaultTextFormField(
+                              controller: _emailController,
+                              label: localization.email,
+                              labelColor: Colors.black,
+                              enabledBorderColor: colorScheme.onSecondary,
+                              required: true,
+                              decoration: InputDecoration(
+                                labelText: localization.email,
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 15),
+                            DefaultTextFormField(
+                              controller: _passwordController,
+                              label: localization.password,
+                              inputAction: TextInputAction.done,
+                              required: true,
+                              isPassword: true,
+                              labelColor: Colors.black,
+                              enabledBorderColor: colorScheme.onSecondary,
+                              decoration: InputDecoration(
+                                labelText: localization.password,
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 15),
+                            DefaultTextFormField(
+                              controller: _passwordConfirmationController,
+                              label: localization.confirmPassword,
+                              inputAction: TextInputAction.done,
+                              required: true,
+                              isPassword: true,
+                              labelColor: Colors.black,
+                              enabledBorderColor: colorScheme.onSecondary,
+                              validator: validatePasswordConfirmation,
+                              decoration: InputDecoration(
+                                labelText: localization.confirmPassword,
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 25),
+                            SizedBox(
+                              width: double.infinity,
+                              child: ElevatedButton(
+                                onPressed: registerUser,
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: colorScheme.primary,
+                                  padding:
+                                      const EdgeInsets.fromLTRB(20, 10, 20, 10),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(10.0),
+                                  ),
+                                ),
+                                child: Text(
+                                  localization.register(''),
+                                  style: textTheme.titleSmall!.copyWith(
+                                    color: colorScheme.onPrimary,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            Center(
+                              child: TextButton(
+                                onPressed: Navigator.of(context).pop,
+                                child: Text(
+                                  localization.alreadyHaveAcc,
+                                  style: TextStyle(
+                                    color: Colors.black.withValues(alpha: 0.7),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),

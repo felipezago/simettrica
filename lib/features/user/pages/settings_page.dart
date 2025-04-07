@@ -102,7 +102,9 @@ class _SettingsPageState extends State<SettingsPage> {
                     SettingItem(
                       title: localization.manageSubscription,
                       onTap: () async {
-                        await showModalBottomSheet(
+                        RevenueCatUI.presentPaywall(displayCloseButton: true);
+
+                        /*await showModalBottomSheet(
                           useRootNavigator: true,
                           isDismissible: true,
                           isScrollControlled: true,
@@ -122,7 +124,7 @@ class _SettingsPageState extends State<SettingsPage> {
                               top: Radius.circular(25.0),
                             ),
                           ),
-                        );
+                        );*/
                       },
                     ),
                   ],

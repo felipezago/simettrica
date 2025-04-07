@@ -34,8 +34,6 @@ void main() async {
   final LanguageProvider langProvider = LanguageProvider();
   await langProvider.load();
 
-  await _configurePurchasesSDK();
-
   await FlutterBranchSdk.init(
     enableLogging: true,
     branchAttributionLevel: BranchAttributionLevel.NONE,
@@ -128,16 +126,4 @@ class _SimettricaState extends State<Simettrica> {
       ),
     );
   }
-}
-
-Future<void> _configurePurchasesSDK() async {
-  await Purchases.setLogLevel(LogLevel.debug);
-
-  PurchasesConfiguration configuration;
-  if (Platform.isAndroid) {
-    configuration = PurchasesConfiguration("goog_IYvPhCFiDlITrEAhlkmhkPLuumx");
-  } else {
-    configuration = PurchasesConfiguration("");
-  }
-  await Purchases.configure(configuration);
 }
