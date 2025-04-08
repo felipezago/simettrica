@@ -2,7 +2,6 @@ import 'dart:convert';
 import 'dart:typed_data';
 import 'dart:ui';
 
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_image_compress/flutter_image_compress.dart';
@@ -11,7 +10,6 @@ import 'package:gal/gal.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:photo_view/photo_view.dart';
 import 'package:provider/provider.dart';
-import 'package:purchases_flutter/purchases_flutter.dart';
 import 'package:purchases_ui_flutter/purchases_ui_flutter.dart';
 import 'package:simettrica/core/components/slide_route.dart';
 import 'package:simettrica/core/enums/image_quality.dart';
@@ -240,8 +238,7 @@ abstract class SymmetryAnalyzerBase<T extends StatefulWidget> extends State<T> {
     final ColorScheme colorScheme = Theme.of(context).colorScheme;
     final UserProvider userProvider =
         Provider.of<UserProvider>(context, listen: false);
-    final CustomerInfo customerInfo = await Purchases.getCustomerInfo();
-    bool isPremiumUser = !userProvider.isRegularUser || customerInfo.entitlements.active.isNotEmpty;
+    bool isPremiumUser = await userProvider.hasPremiumAccess();
 
     final boundary =
         key.currentContext?.findRenderObject() as RenderRepaintBoundary?;
@@ -483,30 +480,17 @@ abstract class SymmetryAnalyzerBase<T extends StatefulWidget> extends State<T> {
                                           MaterialTapTargetSize.shrinkWrap,
                                     ),
                                     onPressed: () async {
-                                      RevenueCatUI.presentPaywall(
-                                          displayCloseButton: true);
+                                      final PaywallResult result =
+                                          await RevenueCatUI.presentPaywall(
+                                        displayCloseButton: true,
+                                      );
 
-                                      /*await showModalBottomSheet(
-                                        useRootNavigator: true,
-                                        isDismissible: true,
-                                        isScrollControlled: true,
-                                        shape: const RoundedRectangleBorder(
-                                          borderRadius: BorderRadius.vertical(
-                                              top: Radius.circular(25.0)),
-                                        ),
-                                        context: context,
-                                        builder: (BuildContext context) {
-                                          return StatefulBuilder(builder:
-                                              (BuildContext context,
-                                                  StateSetter setModalState) {
-                                            return PaywallView(
-                                              displayCloseButton: true,
-                                              onDismiss: () =>
-                                                  Navigator.of(context).pop(),
-                                            );
-                                          });
-                                        },
-                                      );*/
+                                      if (result == PaywallResult.purchased ||
+                                          result == PaywallResult.restored) {
+                                        isPremiumUser = await userProvider
+                                            .hasPremiumAccess();
+                                        setState(() {});
+                                      }
                                     },
                                     child: Text(
                                       localization.findOutMore,

@@ -7,7 +7,6 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
-import 'package:purchases_flutter/purchases_flutter.dart';
 import 'package:purchases_ui_flutter/purchases_ui_flutter.dart';
 import 'package:simettrica/core/components/default_app_bar.dart';
 import 'package:simettrica/data/model/customer.dart';
@@ -73,14 +72,11 @@ class _CustomerFormPageState extends State<CustomerFormPage> {
         Provider.of<UserProvider>(context, listen: false);
 
     loaderOverlay.show();
-    try {
-      final CustomerInfo customerInfo = await Purchases.getCustomerInfo();
-      isPremium = !userProvider.isRegularUser ||
-          customerInfo.entitlements.active.isNotEmpty;
-    } catch (e) {
-      isPremium = false;
-    } finally {
-      loaderOverlay.hide();
+    isPremium = await userProvider.hasPremiumAccess();
+    loaderOverlay.hide();
+
+    if (mounted) {
+      setState(() {});
     }
   }
 
@@ -478,7 +474,12 @@ class _CustomerFormPageState extends State<CustomerFormPage> {
                   ),
                   onTap: () async {
                     if (!isPremium) {
-                      RevenueCatUI.presentPaywall(displayCloseButton: true);
+                      PaywallResult result = await RevenueCatUI.presentPaywall(
+                          displayCloseButton: true);
+
+                      if (result == PaywallResult.purchased) {
+                        await checkUserPremium();
+                      }
                     } else {
                       Navigator.of(context).push(
                         SlideRightRoute(

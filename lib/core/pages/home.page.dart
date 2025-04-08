@@ -1,7 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:badges/badges.dart' as badges;
 import 'package:flutter/material.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:iconsax/iconsax.dart';
@@ -55,12 +54,21 @@ class _HomePageState extends State<HomePage> {
     await userProvider.fetchAvailableDevices();
     await configurePurchases(userProvider);
 
+    if (userProvider.user?.uid != null) {
+      await Purchases.logIn(userProvider.user!.uid);
+    }
+
     final String? deviceId = await getDeviceId();
     final bool isDeviceAllowed =
         userProvider.availableDevices.any((device) => device.uid == deviceId);
     if (!isDeviceAllowed && mounted) {
       // TODO: allow only one device
       await userProvider.setCurrentDevice();
+    }
+
+    isPremium = await userProvider.hasPremiumAccess();
+    if (mounted) {
+      setState(() {});
     }
 
     loaderOverlay.hide();
@@ -85,14 +93,6 @@ class _HomePageState extends State<HomePage> {
 
     await Purchases.configure(configuration);
     await Purchases.logIn(configuration.appUserID!);
-
-    try {
-      final CustomerInfo customerInfo = await Purchases.getCustomerInfo();
-      isPremium = !userProvider.isRegularUser ||
-          customerInfo.entitlements.active.isNotEmpty;
-    } catch (e) {
-      isPremium = false;
-    }
   }
 
   void loadAds() async {
@@ -302,14 +302,24 @@ class _HomePageState extends State<HomePage> {
                                                           .shrinkWrap,
                                                 ),
                                                 onPressed: () async {
-                                                  final paywallResult =
+                                                  final PaywallResult result =
                                                       await RevenueCatUI
                                                           .presentPaywallIfNeeded(
                                                     "premium",
                                                     displayCloseButton: true,
                                                   );
-                                                  print(
-                                                      "======= PAYWALL RESULT: $paywallResult");
+
+                                                  if (result ==
+                                                          PaywallResult
+                                                              .purchased ||
+                                                      result ==
+                                                          PaywallResult
+                                                              .restored) {
+                                                    isPremium =
+                                                        await userProvider
+                                                            .hasPremiumAccess();
+                                                    setState(() {});
+                                                  }
                                                 },
                                                 child: Text(
                                                   localization.findOutMore,
@@ -453,33 +463,15 @@ class _HomePageState extends State<HomePage> {
                   Center(
                     child: GestureDetector(
                       onTap: () async {
-                        CustomerInfo customerInfo =
-                            await Purchases.getCustomerInfo();
-                        print(
-                            "========== CUSTOMER ENTITLEMENTS: ${customerInfo}");
+                        PaywallResult result =
+                            await RevenueCatUI.presentPaywall(
+                                displayCloseButton: true);
 
-                        RevenueCatUI.presentPaywall(displayCloseButton: true);
-
-                        /*await showModalBottomSheet(
-                          useRootNavigator: true,
-                          isDismissible: true,
-                          isScrollControlled: true,
-                          shape: const RoundedRectangleBorder(
-                            borderRadius: BorderRadius.vertical(
-                                top: Radius.circular(25.0)),
-                          ),
-                          context: context,
-                          builder: (BuildContext context) {
-                            return StatefulBuilder(builder:
-                                (BuildContext context,
-                                    StateSetter setModalState) {
-                              return PaywallView(
-                                displayCloseButton: true,
-                                onDismiss: () => Navigator.of(context).pop(),
-                              );
-                            });
-                          },
-                        );*/
+                        if (result == PaywallResult.purchased ||
+                            result == PaywallResult.restored) {
+                          isPremium = await userProvider.hasPremiumAccess();
+                          setState(() {});
+                        }
                       },
                       child: Text(
                         localization.removeAds,

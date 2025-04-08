@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:provider/provider.dart';
-import 'package:purchases_flutter/purchases_flutter.dart';
 import 'package:purchases_ui_flutter/purchases_ui_flutter.dart';
 import 'package:simettrica/core/components/default_app_bar.dart';
 import 'package:simettrica/core/enums/permission.dart';
@@ -29,6 +28,15 @@ class SettingsPage extends StatefulWidget {
 }
 
 class _SettingsPageState extends State<SettingsPage> {
+  late Future<bool> _futureCheckUserPremium;
+
+  _onRefresh(UserProvider userProvider) {
+    _futureCheckUserPremium = userProvider.hasPremiumAccess();
+    if (mounted) {
+      setState(() {});
+    }
+  }
+
   void openProfile() {
     Navigator.of(context).push(SlideRightRoute(page: const ProfilePage()));
   }
@@ -64,6 +72,8 @@ class _SettingsPageState extends State<SettingsPage> {
     final TextTheme textTheme = Theme.of(context).textTheme;
     final ColorScheme colorScheme = Theme.of(context).colorScheme;
 
+    _onRefresh(userProvider);
+
     return Scaffold(
       appBar: DefaultAppBar(
         title: localization!.settings,
@@ -92,43 +102,36 @@ class _SettingsPageState extends State<SettingsPage> {
                   ),
                 ],
               ),
-              Visibility(
-                visible: userProvider.isRegularUser,
-                child: SettingContainer(
-                  margin: EdgeInsets.only(top: 30),
-                  title: localization.subscription,
-                  iconData: Icons.credit_card_outlined,
-                  settingItems: [
-                    SettingItem(
-                      title: localization.manageSubscription,
-                      onTap: () async {
-                        RevenueCatUI.presentPaywall(displayCloseButton: true);
+              FutureBuilder(
+                future: _futureCheckUserPremium,
+                builder: (context, snapshot) {
+                  if (!snapshot.hasData) return Container();
 
-                        /*await showModalBottomSheet(
-                          useRootNavigator: true,
-                          isDismissible: true,
-                          isScrollControlled: true,
-                          context: context,
-                          builder: (BuildContext context) {
-                            return StatefulBuilder(builder:
-                                (BuildContext context,
-                                    StateSetter setModalState) {
-                              return PaywallView(
-                                displayCloseButton: true,
-                                onDismiss: () => Navigator.of(context).pop(),
-                              );
-                            });
+                  return Visibility(
+                    visible: !(snapshot.data as bool),
+                    child: SettingContainer(
+                      margin: EdgeInsets.only(top: 30),
+                      title: localization.subscription,
+                      iconData: Icons.credit_card_outlined,
+                      settingItems: [
+                        SettingItem(
+                          title: localization.manageSubscription,
+                          onTap: () async {
+                            final PaywallResult result =
+                                await RevenueCatUI.presentPaywall(
+                              displayCloseButton: true,
+                            );
+
+                            if (result == PaywallResult.purchased ||
+                                result == PaywallResult.restored) {
+                              _onRefresh(userProvider);
+                            }
                           },
-                          shape: const RoundedRectangleBorder(
-                            borderRadius: BorderRadius.vertical(
-                              top: Radius.circular(25.0),
-                            ),
-                          ),
-                        );*/
-                      },
+                        ),
+                      ],
                     ),
-                  ],
-                ),
+                  );
+                },
               ),
               Visibility(
                 visible: userProvider.user?.permission == Permission.admin ||
@@ -174,15 +177,12 @@ class _SettingsPageState extends State<SettingsPage> {
                 ),
                 child: ElevatedButton.icon(
                   onPressed: () async {
-                    if (!await Purchases.isAnonymous) {
-                      await Purchases.logOut();
-                    }
-                    await userProvider.signOut();
-
                     if (context.mounted) {
                       context.read<CustomerProvider>().reset();
                       context.read<AmbassadorProvider>().reset();
                     }
+
+                    await userProvider.signOut();
 
                     Future.delayed(Duration.zero, () {
                       if (context.mounted) {

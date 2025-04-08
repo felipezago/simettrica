@@ -18,8 +18,6 @@ import 'package:simettrica/core/theme/color_scheme.dart';
 import 'package:simettrica/core/theme/text_theme.dart';
 import 'core/config/firebase_options.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
-import 'package:purchases_flutter/purchases_flutter.dart';
-import 'dart:io' show Platform;
 import 'package:flutter_branch_sdk/flutter_branch_sdk.dart';
 
 void main() async {

@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import 'package:purchases_flutter/purchases_flutter.dart';
 import 'package:simettrica/core/enums/permission.dart';
 import 'package:simettrica/core/providers/base_provider.dart';
 import 'package:simettrica/data/model/user.dart';
@@ -154,6 +155,12 @@ class UserProvider extends BaseProvider {
     setLoadingState(LoadingState.loading);
     await _userService.saveDevice();
     setLoadingState(LoadingState.loaded);
+  }
+
+  Future<bool> hasPremiumAccess() async {
+    await Purchases.invalidateCustomerInfoCache();
+    final CustomerInfo customerInfo = await Purchases.getCustomerInfo();
+    return !isRegularUser || customerInfo.entitlements.active.isNotEmpty;
   }
 
   void reset() {
