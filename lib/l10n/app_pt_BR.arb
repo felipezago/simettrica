@@ -595,5 +595,23 @@
     "ambassadorWithSameEmailError": "Já existe um embaixador(a) mesmo email.",
     "@ambassadorWithSameEmailError":{
         "description": "Mensagem de erro informando que já existe embaixador com o mesmo email"
+    },
+    "ambassadorHasAccount": "Embaixadora possui conta ativa",
+    "@ambassadorWithSameEmailError":{
+        "description": "Mensagem informando que embaixadora possui conta"
+    },
+    "ambassadorDoesntHaveAccount": "Embaixadora não possui conta ativa",
+    "@ambassadorWithSameEmailError":{
+        "description": "Mensagem informando que embaixadora não possui conta"
+    },
+    "referredUsers": "Usuários indicados: {count}",
+    "@referredUsers": {
+        "description": "Mensagem de indicação de quantidade de usuarios indicados pela embaixadora",
+        "placeholders": {
+            "count": {
+                "type": "int",
+                "example": "0"
+            }
+        }
     }
 }

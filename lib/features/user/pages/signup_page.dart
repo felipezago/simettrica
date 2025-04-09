@@ -1,9 +1,7 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
-import 'package:flutter_branch_sdk/flutter_branch_sdk.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:simettrica/core/components/lang_select_dropdown.dart';
 import 'package:simettrica/core/components/text_input_field.dart';
 import 'package:simettrica/core/tools/misc.dart';
@@ -23,7 +21,6 @@ class _SignupPageState extends State<SignupPage> {
   final TextEditingController _nameController = TextEditingController();
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
-  final TextEditingController _indicationController = TextEditingController();
   final TextEditingController _passwordConfirmationController =
       TextEditingController();
 
@@ -31,21 +28,7 @@ class _SignupPageState extends State<SignupPage> {
   final GlobalKey<ScaffoldMessengerState> scaffoldMessengerKey =
       GlobalKey<ScaffoldMessengerState>();
 
-  StreamSubscription<Map>? streamSubscription;
-  StreamController<String> controllerData = StreamController<String>();
-  StreamController<String> controllerInitSession = StreamController<String>();
-
   Locale preferredLang = Locale('pt', 'BR');
-
-  String? indicationCode;
-
-  @override
-  void initState() {
-    super.initState();
-
-    FlutterBranchSdk.validateSDKIntegration();
-    listenDynamicLinks();
-  }
 
   @override
   void dispose() {
@@ -53,54 +36,7 @@ class _SignupPageState extends State<SignupPage> {
     _emailController.dispose();
     _passwordController.dispose();
     _passwordConfirmationController.dispose();
-    streamSubscription?.cancel();
     super.dispose();
-  }
-
-  void listenDynamicLinks() async {
-    streamSubscription = FlutterBranchSdk.listSession().listen((data) async {
-      print('listenDynamicLinks - DeepLink Data: $data');
-      controllerData.sink.add((data.toString()));
-
-      showSnackBar(
-        message: 'Link clicked: DATA - $data',
-        duration: 10,
-      );
-
-      indicationCode = data['indication_code'];
-      _indicationController.text = indicationCode.toString();
-
-      if (data.containsKey('+clicked_branch_link') &&
-          data['+clicked_branch_link'] == true) {
-        print(
-            '------------------------------------Link clicked----------------------------------------------');
-        print('Title: ${data['\$og_title']}');
-        print('Indication Code: ${data['indication_code']}'); // <-- Adicionado
-        print(
-            '------------------------------------------------------------------------------------------------');
-
-        indicationCode = data['indication_code'];
-        _indicationController.text = indicationCode.toString();
-
-        showSnackBar(
-          message:
-              'Link clicked: Indication Code - ${data['indication_code'] ?? 'N/A'}',
-          duration: 10,
-        );
-      }
-    }, onError: (error) {
-      print('listSession error: ${error.toString()}');
-    });
-  }
-
-  void showSnackBar({required String message, int duration = 2}) {
-    scaffoldMessengerKey.currentState!.removeCurrentSnackBar();
-    scaffoldMessengerKey.currentState!.showSnackBar(
-      SnackBar(
-        content: Text(message),
-        duration: Duration(seconds: duration),
-      ),
-    );
   }
 
   void registerUser() async {
@@ -112,6 +48,8 @@ class _SignupPageState extends State<SignupPage> {
     final AmbassadorProvider ambasssadorProvider =
         Provider.of<AmbassadorProvider>(context, listen: false);
     final loaderOverlay = context.loaderOverlay;
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    final String? indicationCode = prefs.getString('indicationCode');
 
     loaderOverlay.show();
     String? response = await userProvider.register(
@@ -123,6 +61,7 @@ class _SignupPageState extends State<SignupPage> {
     );
     await ambasssadorProvider.setupAmbassador(_emailController.text);
     await userProvider.refreshUser();
+    prefs.remove('indicationCode');
     loaderOverlay.hide();
     if (!mounted) return;
 
@@ -221,7 +160,7 @@ class _SignupPageState extends State<SignupPage> {
                     ),
                   ),
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 100, 20, 20),
+                    padding: const EdgeInsets.fromLTRB(20, 75, 20, 20),
                     child: SingleChildScrollView(
                       child: Form(
                         key: formKey,
@@ -229,19 +168,6 @@ class _SignupPageState extends State<SignupPage> {
                           mainAxisAlignment: MainAxisAlignment.center,
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            DefaultTextFormField(
-                              controller: _indicationController,
-                              label: "CÓDIGO DE INDICAÇÃO",
-                              labelColor: Colors.black,
-                              enabledBorderColor: colorScheme.onSecondary,
-                              enabled: false,
-                              decoration: InputDecoration(
-                                labelText: "CÓDIGO DE INDICAÇÃO",
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                              ),
-                            ),
                             const SizedBox(height: 15),
                             LangSelectDropdown(
                               onChanged: (item) =>

@@ -141,5 +141,8 @@
   "ambassadorRemoved": "Embaixador(a) removido com sucesso!",
   "invalidAmbassador": "Embaixador(a) Inválido",
   "confirmRemoveAmbassador": "Você tem certeza que deseja excluir esse embaixador(a)?",
-  "ambassadorWithSameEmailError": "Já existe um embaixador(a) mesmo email."
+  "ambassadorWithSameEmailError": "Já existe um embaixador(a) mesmo email.",
+  "ambassadorHasAccount": "Embaixadora possui conta ativa",
+  "ambassadorDoesntHaveAccount": "Embaixadora não possui conta ativa",
+  "referredUsers": "Usuários indicados: "
 }

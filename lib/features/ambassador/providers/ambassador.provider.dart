@@ -12,10 +12,12 @@ class AmbassadorProvider extends BaseProvider {
   List<Ambassador>? _ambassadors;
   List<Ambassador>? _filteredAmbassadors;
   bool _hasAccount = false;
+  int _referredUsers = 0;
 
   List<Ambassador>? get ambassadors => _ambassadors;
   List<Ambassador>? get filteredAmbassadors => _filteredAmbassadors;
   bool get hasAcccount => _hasAccount;
+  int get referredUsers => _referredUsers;
 
   Future<void> loadAmbassadors() async {
     setLoadingState(LoadingState.loading);
@@ -99,6 +101,17 @@ class AmbassadorProvider extends BaseProvider {
     await _userService.currentUser!.reload();
     final UserProfile user = await _userService.getUserDetails();
     _userService.updateUser(user.copyWith(permission: Permission.ambassador));
+  }
+
+  Future<void> countUsersWithIndicationCode(String email) async {
+    setLoadingState(LoadingState.loading);
+
+    try {
+      _referredUsers = await _ambassadorService.getReferredUsersCount(email);
+      setLoadingState(LoadingState.loaded);
+    } catch (e) {
+      setLoadingState(LoadingState.error);
+    }
   }
 
   void reset() {

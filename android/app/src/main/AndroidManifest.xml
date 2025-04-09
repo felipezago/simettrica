@@ -1,7 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application
         android:label="Simettrica"
-        android:name="${applicationName}"
+        android:name=".MyApplication"
         android:icon="@mipmap/ic_launcher"
         android:enableOnBackInvokedCallback="false"
         android:requestLegacyExternalStorage="true">
@@ -29,33 +29,31 @@
 				<category android:name="android.intent.category.LAUNCHER" />
 			</intent-filter>
 
-			<!-- Branch URI Scheme -->
+            <!-- Branch URI Scheme -->
             <intent-filter>
-                <data android:scheme="flutterbranchsdk" android:host="open"/>
+                <data android:scheme="simettrica" android:host="open"/>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
             </intent-filter>
-            <!-- Branch App Links -->
-            <intent-filter android:autoVerify="true">
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="https" android:host="vx6j9-alternate.app.link" />
-                <data android:scheme="https" android:host="vx6j9.app.link" />
-                <data android:scheme="https" android:host="vx6j9-alternate.test-app.link" />
-                <data android:scheme="https" android:host="vx6j9.test-app.link" />
-            </intent-filter>
 
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
+            <!-- Branch App Links - Live App -->
+			<intent-filter android:autoVerify="true">
+				<action android:name="android.intent.action.VIEW" />
+				<category android:name="android.intent.category.DEFAULT" />
+				<category android:name="android.intent.category.BROWSABLE" />
+				<data android:scheme="https" android:host="sc1t5.app.link" />
+				<data android:scheme="https" android:host="sc1t5-alternate.app.link" />
+			</intent-filter>
 
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-
-                <data android:scheme="simettrica" android:host="open" />
-            </intent-filter>
-
+			<!-- Branch App Links - Test App -->
+			<intent-filter android:autoVerify="true">
+				<action android:name="android.intent.action.VIEW" />
+				<category android:name="android.intent.category.DEFAULT" />
+				<category android:name="android.intent.category.BROWSABLE" />
+				<data android:scheme="https" android:host="sc1t5.test-app.link" />
+				<data android:scheme="https" android:host="sc1t5-alternate.test-app.link" />
+			</intent-filter>
         </activity>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
@@ -64,16 +62,18 @@
             android:value="2" />
         
         <!-- Branch init -->
-        <!-- REPLACE `BranchKey` with the value from your Branch Dashboard -->
-        <meta-data android:name="io.branch.sdk.BranchKey" android:value="key_live_lAbWQ0lTvUnHdnC5D2tPnipkqrh5SEu8" />
-        <!-- REPLACE `BranchKey.test` with the value from your Branch Dashboard -->
-        <meta-data android:name="io.branch.sdk.BranchKey.test" android:value="key_test_mre7Q4eUyRePnnz2y5xNgbpiAvlXUEVe" />
-        <!-- Set to `true` to use `BranchKey.test` -->
-        <meta-data android:name="io.branch.sdk.TestMode" android:value="true" />
+		<meta-data android:name="io.branch.sdk.BranchKey" android:value="key_live_kva99ZyOZWK7RmNchVUjVjjesFiTdzjq" />
+		<meta-data android:name="io.branch.sdk.BranchKey.test" android:value="key_test_kDcY32xUZ4H5PgJnoIGqhdcaxybHkEeO" />
+		<!-- Set to `true` to use `BranchKey.test` -->
+		<meta-data android:name="io.branch.sdk.TestMode" android:value="true" />
+
         <meta-data android:name="flutter_deeplinking_enabled" android:value="false" />
     </application>
+
     <uses-permission android:name="com.android.vending.BILLING" />
     <uses-permission android:name="com.google.android.gms.permission.AD_ID" />
+    <uses-permission android:name="android.permission.INTERNET"/>
+
     <!-- Required to query activities that can process text, see:
          https://developer.android.com/training/package-visibility?hl=en and
          https://developer.android.com/reference/android/content/Intent#ACTION_PROCESS_TEXT.

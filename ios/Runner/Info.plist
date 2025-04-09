@@ -61,21 +61,21 @@
 		</array>
 		<key>branch_universal_link_domains</key>
 		<array>
-			<string>vx6j9-alternate.app.link</string>
-			<string>vx6j9.app.link</string>
-			<string>vx6j9-alternate.test-app.link</string>
-			<string>vx6j9.test-app.link</string>
+			<string>sc1t5-alternate.app.link</string>
+			<string>sc1t5.app.link</string>
+			<string>sc1t5-alternate.test-app.link</string>
+			<string>sc1t5.test-app.link</string>
 		</array>
 		<key>branch_key</key>
 		<dict>
 			<key>live</key>
-			<string>key_live_lAbWQ0lTvUnHdnC5D2tPnipkqrh5SEu8</string>
+			<string>key_live_kva99ZyOZWK7RmNchVUjVjjesFiTdzjq</string>
 			<key>test</key>
-			<string>key_test_mre7Q4eUyRePnnz2y5xNgbpiAvlXUEVe</string>
+			<string>key_test_kDcY32xUZ4H5PgJnoIGqhdcaxybHkEeO</string>
 		</dict>
-		<key>FlutterDeepLinkingEnabled</key>
-		<false/>
 		<key>UIStatusBarHidden</key>
+		<false/>
+		<key>FlutterDeepLinkingEnabled</key>
 		<false/>
 	</dict>
 </plist>

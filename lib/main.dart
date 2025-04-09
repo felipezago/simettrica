@@ -32,10 +32,7 @@ void main() async {
   final LanguageProvider langProvider = LanguageProvider();
   await langProvider.load();
 
-  await FlutterBranchSdk.init(
-    enableLogging: true,
-    branchAttributionLevel: BranchAttributionLevel.NONE,
-  );
+  await FlutterBranchSdk.init(enableLogging: true);
 
   runApp(
     GlobalLoaderOverlay(

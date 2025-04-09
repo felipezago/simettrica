@@ -141,5 +141,8 @@
   "ambassadorRemoved": "Ambassador deleted succesfully!",
   "invalidAmbassador": "Invalid Ambassador",
   "confirmRemoveAmbassador": "Are you sure you want to delete this ambassador?",
-  "ambassadorWithSameEmailError": "An ambassador with same email already exists."
+  "ambassadorWithSameEmailError": "An ambassador with same email already exists.",
+  "ambassadorHasAccount": "Ambassador has account",
+  "ambassadorDoesntHaveAccount": "Ambassador doesn't have account",
+  "referredUsers": "Referred users: {count}"
 }

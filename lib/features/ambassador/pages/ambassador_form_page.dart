@@ -42,11 +42,17 @@ class _AmbassadorFormPageState extends State<AmbassadorFormPage> {
       _emailController.text = widget.ambassador!.email;
       _codeController.text = widget.ambassador!.linkUrl ?? "";
 
-      WidgetsBinding.instance.addPostFrameCallback((_) => context
-          .read<AmbassadorProvider>()
-          .lookForAccount(_emailController.text));
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final AmbassadorProvider ambassadorProvider =
+            context.read<AmbassadorProvider>();
 
-      FlutterBranchSdk.validateSDKIntegration();
+        ambassadorProvider.lookForAccount(_emailController.text);
+
+        if (widget.ambassador!.code != null) {
+          ambassadorProvider
+              .countUsersWithIndicationCode(widget.ambassador!.code!);
+        }
+      });
     }
   }
 
@@ -234,16 +240,11 @@ class _AmbassadorFormPageState extends State<AmbassadorFormPage> {
                                     await Clipboard.setData(
                                       ClipboardData(text: _codeController.text),
                                     );
-                                    if (context.mounted) {
-                                      ScaffoldMessenger.of(context)
-                                          .showSnackBar(
-                                        getSuccessSnackBar(
-                                          "Copiado com sucesso!",
-                                        ),
-                                      );
-                                    }
                                   },
-                                  icon: Icon(Icons.copy),
+                                  icon: Icon(
+                                    Icons.copy,
+                                    color: colorScheme.onSurface,
+                                  ),
                                 ),
                               ),
                             ],
@@ -272,24 +273,56 @@ class _AmbassadorFormPageState extends State<AmbassadorFormPage> {
                                     child: CircularProgressIndicator());
                               }
 
-                              return Container(
-                                margin: const EdgeInsets.only(top: 10),
-                                child: Row(
-                                  children: [
-                                    Icon(
-                                      ambassadorProvider.hasAcccount
-                                          ? Icons.check
-                                          : Icons.error,
-                                      color: ambassadorProvider.hasAcccount
-                                          ? Colors.lightGreen
-                                          : Colors.redAccent,
+                              return Column(
+                                children: [
+                                  Container(
+                                    margin: const EdgeInsets.only(top: 10),
+                                    child: Row(
+                                      children: [
+                                        Icon(
+                                          ambassadorProvider.hasAcccount
+                                              ? Icons.check
+                                              : Icons.error,
+                                          color: ambassadorProvider.hasAcccount
+                                              ? Colors.lightGreen
+                                              : Colors.redAccent,
+                                        ),
+                                        const SizedBox(width: 10),
+                                        Text(
+                                          ambassadorProvider.hasAcccount
+                                              ? localization
+                                                  .ambassadorHasAccount
+                                              : localization
+                                                  .ambassadorDoesntHaveAccount,
+                                          style: TextStyle(
+                                            color: colorScheme.onSurface,
+                                          ),
+                                        ),
+                                      ],
                                     ),
-                                    const SizedBox(width: 10),
-                                    Text(ambassadorProvider.hasAcccount
-                                        ? "Embaixadora possui conta ativa"
-                                        : "Embaixadora não possui conta ativa"),
-                                  ],
-                                ),
+                                  ),
+                                  SizedBox(height: 10),
+                                  Visibility(
+                                    visible:
+                                        ambassadorProvider.referredUsers > 0,
+                                    child: Row(
+                                      children: [
+                                        Icon(
+                                          Icons.check,
+                                          color: Colors.lightGreen,
+                                        ),
+                                        const SizedBox(width: 10),
+                                        Text(
+                                          localization.referredUsers(
+                                              ambassadorProvider.referredUsers),
+                                          style: TextStyle(
+                                            color: colorScheme.onSurface,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
                               );
                             },
                           ),

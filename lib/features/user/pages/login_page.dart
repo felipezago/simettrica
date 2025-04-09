@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:simettrica/core/components/slide_route.dart';
 import 'package:simettrica/core/components/text_input_field.dart';
 import 'package:simettrica/core/tools/misc.dart';
@@ -10,6 +11,7 @@ import 'package:simettrica/features/user/providers/language.provider.dart';
 import 'package:simettrica/features/user/providers/theme.provider.dart';
 import 'package:simettrica/features/user/providers/user.provider.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:flutter_branch_sdk/flutter_branch_sdk.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -24,10 +26,31 @@ class _LoginPageState extends State<LoginPage> {
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
 
   @override
+  void initState() {
+    super.initState();
+
+    _listenIndicationCodeLink();
+  }
+
+  @override
   void dispose() {
     _emailController.dispose();
     _passwordController.dispose();
     super.dispose();
+  }
+
+  void _listenIndicationCodeLink() async {
+    FlutterBranchSdk.listSession().listen((data) async {
+      if (data.containsKey('+clicked_branch_link') &&
+          data['+clicked_branch_link'] == true &&
+          data.containsKey('indication_code')) {
+        // store the indication code on a shared preference to retrieve it on signup.
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setString('indicationCode', data['indication_code']);
+      }
+    }, onError: (error) {
+      print('listSession error: ${error.toString()}');
+    });
   }
 
   void loginUser() async {
@@ -56,6 +79,12 @@ class _LoginPageState extends State<LoginPage> {
     } else {
       await themeProvider.load();
       await langProvider.load();
+
+      final prefs = await SharedPreferences.getInstance();
+      // Since the login has been made, remove the indication code
+      if (prefs.getString('indicationCode') != null) {
+        await prefs.remove('indicationCode');
+      }
     }
   }
 
@@ -182,7 +211,7 @@ class _LoginPageState extends State<LoginPage> {
                                 onPressed: () {
                                   Navigator.of(context).push(
                                     MaterialPageRoute(
-                                      builder: (context) => SignupPage()
+                                      builder: (context) => SignupPage(),
                                     ),
                                   );
                                 },

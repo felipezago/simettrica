@@ -28,9 +28,9 @@ class Utils {
 
     final canonicalIdentifier = const Uuid().v4();
     final BranchUniversalObject buo = BranchUniversalObject(
-      canonicalIdentifier: 'flutter/branch_$canonicalIdentifier',
-      title: 'Flutter Branch Plugin - $dateString',
-      contentDescription: 'Flutter Branch Description - $dateString',
+      canonicalIdentifier: 'simettrica/branch_$canonicalIdentifier',
+      title: 'Simettrica - $dateString',
+      contentDescription: 'Simettrica Indication Code Link - $dateString',
       contentMetadata: metadata,
       keywords: ['Plugin', 'Branch', 'Flutter'],
       publiclyIndex: true,

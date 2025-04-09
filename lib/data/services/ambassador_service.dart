@@ -3,10 +3,13 @@ import 'package:simettrica/core/tools/locale.dart';
 import 'package:simettrica/data/model/ambassador.dart';
 import 'package:simettrica/data/services/crud_service.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:simettrica/data/services/user_service.dart';
 import 'package:simettrica/data/shared/utils.dart';
 
 class AmbassadorService extends CrudService<Ambassador> {
   AmbassadorService() : super(collectionName: 'ambassadors');
+
+  final UserService userService = UserService();
 
   @override
   Ambassador fromFirestore(
@@ -72,5 +75,12 @@ class AmbassadorService extends CrudService<Ambassador> {
     final QuerySnapshot<Ambassador> ambassador =
         await collection.where("code", isEqualTo: code).get();
     return ambassador.docs.isNotEmpty;
+  }
+
+  Future<int> getReferredUsersCount(String code) async {
+    final snapshot = await userService.userCollection
+        .where('indicationCode', isEqualTo: code)
+        .get();
+    return snapshot.size;
   }
 }
