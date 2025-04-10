@@ -1,24 +1,50 @@
 workflows:
-  simettrica-release:
-    name: Simettrica Android Release Pipeline
-    max_build_duration: 20
+  develop-build:
+    name: Develop Build (Alpha)
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: develop
+          include: true
     environment:
-      flutter: stable
-      android_signing:
-        - release
-      vars:
-        PACKAGE_NAME: "br.com.simettrica"
+      flutter: 3.29.1
     scripts:
-      - name: Instalar dependências
-        script: flutter pub get
-
-      - name: Build AAB (Android App Bundle)
-        script: flutter build appbundle --release
-
+      - name: Flutter clean & pub get
+        script: |
+          flutter clean
+          flutter pub get
+      - name: Build .aab
+        script: |
+          flutter build appbundle --release
     artifacts:
-      - build/app/outputs/bundle/release/app-release.aab
-
+      - build/app/outputs/bundle/release/*.aab
     publishing:
       google_play:
         credentials: $GCLOUD_SERVICE_ACCOUNT
-        track: internal
+        track: alpha
+
+  production-build:
+    name: Production Build
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: main
+          include: true
+    environment:
+      flutter: 3.29.1
+    scripts:
+      - name: Flutter clean & pub get
+        script: |
+          flutter clean
+          flutter pub get
+      - name: Build .aab
+        script: |
+          flutter build appbundle --release
+    artifacts:
+      - build/app/outputs/bundle/release/*.aab
+    publishing:
+      google_play:
+        credentials: $GCLOUD_SERVICE_ACCOUNT
+        track: alpha
