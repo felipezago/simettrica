@@ -9,6 +9,8 @@ workflows:
           include: true
     environment:
       flutter: 3.29.1
+      groups:
+        - google_credentials
     scripts:
       - name: Flutter clean & pub get
         script: |
@@ -34,6 +36,8 @@ workflows:
           include: true
     environment:
       flutter: 3.29.1
+      groups:
+        - google_credentials
     scripts:
       - name: Flutter clean & pub get
         script: |
