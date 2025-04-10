@@ -18,7 +18,7 @@ workflows:
           flutter pub get
       - name: Build .aab
         script: |
-          flutter build appbundle --release
+          flutter build appbundle --release -v
     artifacts:
       - build/app/outputs/bundle/release/*.aab
     publishing:
@@ -45,7 +45,7 @@ workflows:
           flutter pub get
       - name: Build .aab
         script: |
-          flutter build appbundle --release
+          flutter build appbundle --release -v
     artifacts:
       - build/app/outputs/bundle/release/*.aab
     publishing:
