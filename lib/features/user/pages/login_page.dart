@@ -136,9 +136,10 @@ class _LoginPageState extends State<LoginPage> {
               child: Stack(
                 children: [
                   Positioned(
-                      top: 35,
-                      left: 25,
-                      child: Text(localization!.helloWelcome)),
+                    top: 35,
+                    left: 25,
+                    child: Text(localization!.helloWelcome),
+                  ),
                   Positioned(
                     top: 30,
                     right: 30,

@@ -112,6 +112,11 @@ class _EmailVerificationPageState extends State<EmailVerificationPage>
     _currentUser!.sendEmailVerification();
   }
 
+  Future<void> logOut() async {
+    timer?.cancel();
+    await context.read<UserProvider>().signOut();
+  }
+
   @override
   Widget build(BuildContext context) {
     final ThemeProvider themeProvider =
@@ -132,6 +137,16 @@ class _EmailVerificationPageState extends State<EmailVerificationPage>
               themeProvider.currentTheme == ThemeMode.light
                   ? Icons.dark_mode_sharp
                   : Icons.light_mode_sharp,
+              color: colorScheme.onSurface,
+            ),
+          ),
+          const SizedBox(width: 10),
+          GestureDetector(
+            onTap: () async {
+              await logOut();
+            },
+            child: Icon(
+              Icons.logout,
               color: colorScheme.onSurface,
             ),
           ),
