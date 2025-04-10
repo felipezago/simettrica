@@ -154,99 +154,107 @@ class _LoginPageState extends State<LoginPage> {
                       ),
                     ),
                   ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 60, 20, 20),
-                    child: Form(
-                      key: formKey,
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          DefaultTextFormField(
-                            controller: _emailController,
-                            label: localization.email,
-                            labelColor: Colors.black,
-                            enabledBorderColor: colorScheme.onSecondary,
-                            required: true,
-                            decoration: InputDecoration(
-                              labelText: localization.email,
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(10),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 10),
-                          DefaultTextFormField(
-                            controller: _passwordController,
-                            label: localization.password,
-                            inputAction: TextInputAction.done,
-                            required: true,
-                            isPassword: true,
-                            labelColor: Colors.black,
-                            enabledBorderColor: colorScheme.onSecondary,
-                            decoration: InputDecoration(
-                              labelText: localization.password,
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(10),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 10),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  Align(
+                    alignment: Alignment.center,
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 60, 20, 20),
+                      child: SingleChildScrollView(
+                        child: Form(
+                          key: formKey,
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              TextButton(
-                                onPressed: () => Navigator.of(context).push(
-                                  SlideRightRoute(
-                                    page: ResetPasswordPage(),
-                                  ),
-                                ),
-                                child: Text(
-                                  localization.forgotMyPassword,
-                                  style: TextStyle(
-                                    color: Colors.black.withValues(alpha: 0.7),
+                              DefaultTextFormField(
+                                controller: _emailController,
+                                label: localization.email,
+                                labelColor: Colors.black,
+                                enabledBorderColor: colorScheme.onSecondary,
+                                required: true,
+                                decoration: InputDecoration(
+                                  labelText: localization.email,
+                                  border: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(10),
                                   ),
                                 ),
                               ),
-                              TextButton(
-                                onPressed: () {
-                                  Navigator.of(context).push(
-                                    MaterialPageRoute(
-                                      builder: (context) => SignupPage(),
+                              const SizedBox(height: 10),
+                              DefaultTextFormField(
+                                controller: _passwordController,
+                                label: localization.password,
+                                inputAction: TextInputAction.done,
+                                required: true,
+                                isPassword: true,
+                                labelColor: Colors.black,
+                                enabledBorderColor: colorScheme.onSecondary,
+                                decoration: InputDecoration(
+                                  labelText: localization.password,
+                                  border: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 10),
+                              Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  TextButton(
+                                    onPressed: () => Navigator.of(context).push(
+                                      SlideRightRoute(
+                                        page: ResetPasswordPage(),
+                                      ),
                                     ),
-                                  );
-                                },
-                                child: Text(
-                                  localization.doesntHaveAcc,
-                                  style: TextStyle(
-                                    color: Colors.black.withValues(alpha: 0.7),
+                                    child: Text(
+                                      localization.forgotMyPassword,
+                                      style: TextStyle(
+                                        color:
+                                            Colors.black.withValues(alpha: 0.7),
+                                      ),
+                                    ),
+                                  ),
+                                  TextButton(
+                                    onPressed: () {
+                                      Navigator.of(context).push(
+                                        MaterialPageRoute(
+                                          builder: (context) => SignupPage(),
+                                        ),
+                                      );
+                                    },
+                                    child: Text(
+                                      localization.doesntHaveAcc,
+                                      style: TextStyle(
+                                        color:
+                                            Colors.black.withValues(alpha: 0.7),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 10),
+                              SizedBox(
+                                width: double.infinity,
+                                child: ElevatedButton(
+                                  onPressed: loginUser,
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: colorScheme.primary,
+                                    padding: const EdgeInsets.fromLTRB(
+                                        20, 10, 20, 10),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(10.0),
+                                    ),
+                                  ),
+                                  child: Text(
+                                    localization.login,
+                                    style: textTheme.titleSmall!.copyWith(
+                                      color: colorScheme.onPrimary,
+                                    ),
                                   ),
                                 ),
                               ),
                             ],
                           ),
-                          const SizedBox(height: 10),
-                          SizedBox(
-                            width: double.infinity,
-                            child: ElevatedButton(
-                              onPressed: loginUser,
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: colorScheme.primary,
-                                padding:
-                                    const EdgeInsets.fromLTRB(20, 10, 20, 10),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(10.0),
-                                ),
-                              ),
-                              child: Text(
-                                localization.login,
-                                style: textTheme.titleSmall!.copyWith(
-                                  color: colorScheme.onPrimary,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
+                        ),
                       ),
                     ),
                   ),
