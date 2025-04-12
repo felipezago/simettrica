@@ -53,8 +53,7 @@ class _AmbassadorListPageState extends State<AmbassadorListPage> {
 
     return Scaffold(
       appBar: DefaultAppBar(
-        title: "Embaixadoras",
-        titleColor: colorScheme.primary,
+        title: localization!.ambassors,
         automaticallyImplyLeading: true,
       ),
       body: SafeArea(
@@ -78,7 +77,7 @@ class _AmbassadorListPageState extends State<AmbassadorListPage> {
                               provider.filteredAmbassadors!.isEmpty) {
                             return Center(
                               child: Text(
-                                localization!.noAmbassadors,
+                                localization.noAmbassadors,
                                 style: textTheme.bodyLarge!.copyWith(
                                   color: colorScheme.onSurface,
                                 ),
@@ -118,7 +117,7 @@ class _AmbassadorListPageState extends State<AmbassadorListPage> {
 
                         case LoadingState.error:
                           return Center(
-                            child: Text(localization!.errorLoadingAmbassadors),
+                            child: Text(localization.errorLoadingAmbassadors),
                           );
 
                         case LoadingState.initial:

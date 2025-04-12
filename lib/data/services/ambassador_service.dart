@@ -3,13 +3,10 @@ import 'package:simettrica/core/tools/locale.dart';
 import 'package:simettrica/data/model/ambassador.dart';
 import 'package:simettrica/data/services/crud_service.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
-import 'package:simettrica/data/services/user_service.dart';
 import 'package:simettrica/data/shared/utils.dart';
 
 class AmbassadorService extends CrudService<Ambassador> {
   AmbassadorService() : super(collectionName: 'ambassadors');
-
-  final UserService userService = UserService();
 
   @override
   Ambassador fromFirestore(
