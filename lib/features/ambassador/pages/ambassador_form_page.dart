@@ -264,7 +264,7 @@ class _AmbassadorFormPageState extends State<AmbassadorFormPage> {
                           ),
                         ),
                         const SizedBox(height: 10),
-                        if (!isCreate && !userIsAmbassador)
+                        if (!isCreate)
                           Consumer<AmbassadorProvider>(
                             builder: (context, ambassadorProvider, child) {
                               if (ambassadorProvider.state ==
@@ -277,28 +277,33 @@ class _AmbassadorFormPageState extends State<AmbassadorFormPage> {
                                 children: [
                                   Container(
                                     margin: const EdgeInsets.only(top: 10),
-                                    child: Row(
-                                      children: [
-                                        Icon(
-                                          ambassadorProvider.hasAcccount
-                                              ? Icons.check
-                                              : Icons.error,
-                                          color: ambassadorProvider.hasAcccount
-                                              ? Colors.lightGreen
-                                              : Colors.redAccent,
-                                        ),
-                                        const SizedBox(width: 10),
-                                        Text(
-                                          ambassadorProvider.hasAcccount
-                                              ? localization
-                                                  .ambassadorHasAccount
-                                              : localization
-                                                  .ambassadorDoesntHaveAccount,
-                                          style: TextStyle(
-                                            color: colorScheme.onSurface,
+                                    child: Visibility(
+                                      visible:
+                                          !userIsAmbassador,
+                                      child: Row(
+                                        children: [
+                                          Icon(
+                                            ambassadorProvider.hasAcccount
+                                                ? Icons.check
+                                                : Icons.error,
+                                            color:
+                                                ambassadorProvider.hasAcccount
+                                                    ? Colors.lightGreen
+                                                    : Colors.redAccent,
                                           ),
-                                        ),
-                                      ],
+                                          const SizedBox(width: 10),
+                                          Text(
+                                            ambassadorProvider.hasAcccount
+                                                ? localization
+                                                    .ambassadorHasAccount
+                                                : localization
+                                                    .ambassadorDoesntHaveAccount,
+                                            style: TextStyle(
+                                              color: colorScheme.onSurface,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
                                     ),
                                   ),
                                   SizedBox(height: 10),

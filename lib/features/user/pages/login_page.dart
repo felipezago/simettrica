@@ -4,7 +4,9 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:simettrica/core/components/slide_route.dart';
 import 'package:simettrica/core/components/text_input_field.dart';
+import 'package:simettrica/core/tools/logger_service.dart';
 import 'package:simettrica/core/tools/misc.dart';
+import 'package:simettrica/features/ambassador/providers/ambassador.provider.dart';
 import 'package:simettrica/features/user/pages/reset_password_page.dart';
 import 'package:simettrica/features/user/pages/signup_page.dart';
 import 'package:simettrica/features/user/providers/language.provider.dart';
@@ -49,7 +51,7 @@ class _LoginPageState extends State<LoginPage> {
         await prefs.setString('indicationCode', data['indication_code']);
       }
     }, onError: (error) {
-      print('listSession error: ${error.toString()}');
+      LoggerService.error('Branch error: ${error.toString()}', tag: 'ERROR');
     });
   }
 
@@ -63,6 +65,8 @@ class _LoginPageState extends State<LoginPage> {
         Provider.of<ThemeProvider>(context, listen: false);
     final LanguageProvider langProvider =
         Provider.of<LanguageProvider>(context, listen: false);
+    final AmbassadorProvider ambProvider =
+        Provider.of<AmbassadorProvider>(context, listen: false);
 
     final loaderOverlay = context.loaderOverlay;
 
@@ -73,8 +77,7 @@ class _LoginPageState extends State<LoginPage> {
     );
     loaderOverlay.hide();
 
-    if (!mounted) return;
-    if (response != null) {
+    if (mounted && response != null) {
       ScaffoldMessenger.of(context).showSnackBar(getErrorSnackBar(response));
     } else {
       await themeProvider.load();
@@ -85,6 +88,8 @@ class _LoginPageState extends State<LoginPage> {
       if (prefs.getString('indicationCode') != null) {
         await prefs.remove('indicationCode');
       }
+
+      await ambProvider.setupAmbassador(_emailController.text);
     }
   }
 

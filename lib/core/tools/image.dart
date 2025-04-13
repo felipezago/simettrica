@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:no_screenshot/no_screenshot.dart';
+import 'package:simettrica/core/tools/logger_service.dart';
 
 final _noScreenshot = NoScreenshot.instance;
 
@@ -23,10 +24,10 @@ Future<Uint8List?> compressImageFromUint8List(
 
 Future<void> disableScreenshots() async {
   bool result = await _noScreenshot.screenshotOff();
-  print('Screenshot Off: $result');
+  LoggerService.info('Screenshot Off: $result', tag: "SCREENSHOT");
 }
 
 Future<void> enableScreenshots() async {
   bool result = await _noScreenshot.screenshotOn();
-  print('Screenshot On: $result');
+  LoggerService.info('Screenshot On: $result', tag: "SCREENSHOT");
 }

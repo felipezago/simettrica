@@ -86,6 +86,7 @@ class _HomePageState extends State<HomePage> {
       configuration =
           PurchasesConfiguration("goog_IYvPhCFiDlITrEAhlkmhkPLuumx");
     } else {
+      // TODO: add iOS configuration
       configuration = PurchasesConfiguration("");
     }
 
