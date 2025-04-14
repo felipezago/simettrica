@@ -14,7 +14,6 @@ import 'package:simettrica/features/user/components/setting_item.dart';
 import 'package:simettrica/features/user/pages/preferences_page.dart';
 import 'package:simettrica/features/user/pages/profile_page.dart';
 import 'package:simettrica/features/customer/providers/customer.provider.dart';
-import 'package:simettrica/features/user/providers/screen_index.provider.dart';
 import 'package:simettrica/features/user/providers/user.provider.dart';
 import 'package:simettrica/core/components/slide_route.dart';
 import 'package:simettrica/core/tools/misc.dart';
@@ -183,12 +182,6 @@ class _SettingsPageState extends State<SettingsPage> {
                     }
 
                     await userProvider.signOut();
-
-                    Future.delayed(Duration.zero, () {
-                      if (context.mounted) {
-                        context.read<ScreenIndexProvider>().reset();
-                      }
-                    });
                   },
                   style: ElevatedButton.styleFrom(
                     backgroundColor: colorScheme.error.withValues(alpha: 0.8),

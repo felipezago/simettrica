@@ -10,6 +10,7 @@ import 'package:simettrica/features/ambassador/providers/ambassador.provider.dar
 import 'package:simettrica/features/user/pages/reset_password_page.dart';
 import 'package:simettrica/features/user/pages/signup_page.dart';
 import 'package:simettrica/features/user/providers/language.provider.dart';
+import 'package:simettrica/features/user/providers/screen_index.provider.dart';
 import 'package:simettrica/features/user/providers/theme.provider.dart';
 import 'package:simettrica/features/user/providers/user.provider.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
@@ -67,6 +68,7 @@ class _LoginPageState extends State<LoginPage> {
         Provider.of<LanguageProvider>(context, listen: false);
     final AmbassadorProvider ambProvider =
         Provider.of<AmbassadorProvider>(context, listen: false);
+    context.read<ScreenIndexProvider>().reset();
 
     final loaderOverlay = context.loaderOverlay;
 

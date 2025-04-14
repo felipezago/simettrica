@@ -2,8 +2,6 @@ import 'dart:convert';
 
 import 'package:extended_masked_text/extended_masked_text.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_speed_dial/flutter_speed_dial.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
@@ -329,7 +327,80 @@ class _CustomerFormPageState extends State<CustomerFormPage> {
                   ),
                 ),
               ),
-              const SizedBox(height: 24),
+              if (!isCreate) const SizedBox(height: 10),
+              Visibility(
+                visible: !isCreate,
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: ElevatedButton.icon(
+                        onPressed: startSymmetry,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: colorScheme.surface,
+                          padding: const EdgeInsets.fromLTRB(20, 10, 20, 10),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10.0),
+                            side: BorderSide(color: colorScheme.primary),
+                          ),
+                        ),
+                        label: Text(localization.symmetry),
+                        icon: Icon(Iconsax.camera),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: ElevatedButton.icon(
+                        onPressed: () async {
+                          if (!isPremium) {
+                            PaywallResult result =
+                                await RevenueCatUI.presentPaywall(
+                              displayCloseButton: true,
+                            );
+
+                            if (result == PaywallResult.purchased) {
+                              await checkUserPremium();
+                            }
+                          } else {
+                            Navigator.of(context).push(
+                              SlideRightRoute(
+                                page: CustomerGalleryPage(
+                                  customer: widget.customer!,
+                                ),
+                              ),
+                            );
+                          }
+                        },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: colorScheme.surface,
+                          padding: const EdgeInsets.fromLTRB(20, 10, 20, 10),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10.0),
+                            side: BorderSide(
+                                color: isPremium
+                                    ? colorScheme.primary
+                                    : colorScheme.error),
+                          ),
+                        ),
+                        label: Text(
+                          localization.gallery,
+                          style: TextStyle(
+                            color: isPremium
+                                ? colorScheme.primary
+                                : colorScheme.error,
+                          ),
+                        ),
+                        icon: Icon(
+                          isPremium ? Iconsax.gallery : Icons.lock_outline,
+                          color: isPremium
+                              ? colorScheme.primary
+                              : colorScheme.error,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (!isCreate) const SizedBox(height: 24),
               Expanded(
                 child: SingleChildScrollView(
                   child: Form(
@@ -426,73 +497,6 @@ class _CustomerFormPageState extends State<CustomerFormPage> {
           ),
         ),
       ),
-      floatingActionButton: isCreate
-          ? null
-          : SpeedDial(
-              icon: Icons.more_vert,
-              activeIcon: Icons.close,
-              spacing: 3,
-              childPadding: const EdgeInsets.all(5),
-              spaceBetweenChildren: 8,
-              children: [
-                SpeedDialChild(
-                  child: const Icon(Iconsax.camera),
-                  backgroundColor: colorScheme.primary,
-                  foregroundColor: colorScheme.onPrimary,
-                  labelBackgroundColor: colorScheme.primary,
-                  label: localization.symmetry,
-                  labelStyle: Theme.of(context).textTheme.bodyMedium!.copyWith(
-                        color: colorScheme.onPrimary,
-                      ),
-                  onTap: startSymmetry,
-                ),
-                SpeedDialChild(
-                  label: localization.gallery,
-                  labelStyle: Theme.of(context).textTheme.bodyMedium!.copyWith(
-                        color: colorScheme.onPrimary,
-                      ),
-                  backgroundColor: colorScheme.primary,
-                  foregroundColor: colorScheme.onPrimary,
-                  labelBackgroundColor: colorScheme.primary,
-                  child: Stack(
-                    clipBehavior: Clip.none,
-                    children: [
-                      const Icon(Iconsax.gallery),
-                      Visibility(
-                        visible: !isPremium,
-                        child: Positioned(
-                          top: -20,
-                          right: -15,
-                          child: Icon(
-                            FontAwesomeIcons.lock,
-                            size: 20,
-                            color: Colors.redAccent,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  onTap: () async {
-                    if (!isPremium) {
-                      PaywallResult result = await RevenueCatUI.presentPaywall(
-                          displayCloseButton: true);
-
-                      if (result == PaywallResult.purchased) {
-                        await checkUserPremium();
-                      }
-                    } else {
-                      Navigator.of(context).push(
-                        SlideRightRoute(
-                          page: CustomerGalleryPage(
-                            customer: widget.customer!,
-                          ),
-                        ),
-                      );
-                    }
-                  },
-                ),
-              ],
-            ),
     );
   }
 }
