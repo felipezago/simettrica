@@ -1,6 +1,7 @@
 import UIKit
 import Flutter
 import FirebaseCore
+import BranchSDK
 
 @UIApplicationMain
 @objc class AppDelegate: FlutterAppDelegate {
@@ -9,39 +10,27 @@ import FirebaseCore
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
   ) -> Bool {
 
-    if #available(iOS 16.0, *) {
-      Branch.getInstance().passPaste(itemProviders)
-    } else if #available(iOS 15.0, *) {
-      // Call `checkPasteboardOnInstall()` before Branch initialization
-      branch.checkPasteboardOnInstall()
+    if #available(iOS 15.0, *) {
+      Branch.getInstance().checkPasteboardOnInstall()
     }
 
-    // Check if pasteboard toast will show
-    if Branch.getInstance().willShowPasteboardToast(){
-      // You can notify the user of what just occurred here
-    }
-
-    // Branch initialization (listener for Branch Deep Link data)
+    // Inicializa Branch
     Branch.getInstance().initSession(launchOptions: launchOptions) { (params, error) in
-      // Do stuff with Branch Deep Link data (nav to page, display content, etc)
-      print(params as? [String: AnyObject] ?? {})
+      print(params as? [String: AnyObject] ?? [:])
     }
 
     self.window.makeSecure()
     GeneratedPluginRegistrant.register(with: self)
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }
-  // Screenshot Prevent Functions
 
-  override func applicationWillResignActive(
-    _ application: UIApplication
-  ) {
-    self.window.isHidden = true;
+  // Previne screenshot
+  override func applicationWillResignActive(_ application: UIApplication) {
+    self.window.isHidden = true
   }
-  override func applicationDidBecomeActive(
-    _ application: UIApplication
-  ) {
-    self.window.isHidden = false;
+
+  override func applicationDidBecomeActive(_ application: UIApplication) {
+    self.window.isHidden = false
   }
 }
 

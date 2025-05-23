@@ -1,9 +1,13 @@
+import 'dart:io';
+
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:provider/provider.dart';
+import 'package:purchases_flutter/object_wrappers.dart';
+import 'package:purchases_flutter/purchases_flutter.dart';
 import 'package:simettrica/core/pages/root.page.dart';
 import 'package:simettrica/features/ambassador/providers/ambassador.provider.dart';
 import 'package:simettrica/features/customer/providers/customer_image.provider.dart';
@@ -33,6 +37,19 @@ void main() async {
   await langProvider.load();
 
   await FlutterBranchSdk.init(enableLogging: true);
+  FlutterBranchSdk.validateSDKIntegration();
+
+  await Purchases.setLogLevel(LogLevel.debug);
+
+  PurchasesConfiguration configuration;
+  if (Platform.isAndroid) {
+    configuration =
+        PurchasesConfiguration("goog_IYvPhCFiDlITrEAhlkmhkPLuumx");
+  } else {
+    configuration = PurchasesConfiguration("appl_lcBgboQfhXkixRmdChsNkEfrGYu");
+  }
+
+  await Purchases.configure(configuration);
 
   runApp(
     GlobalLoaderOverlay(

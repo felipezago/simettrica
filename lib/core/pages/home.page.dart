@@ -27,7 +27,8 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
-  BannerAd? _bannerAd;
+  late BannerAd _bannerAd;
+  bool _isAdLoaded = false;
 
   UserProfile? user;
   String? profilePicture;
@@ -77,7 +78,7 @@ class _HomePageState extends State<HomePage> {
   }
 
   Future<void> configurePurchases(UserProvider userProvider) async {
-    if (await Purchases.isConfigured) return;
+    /*if (await Purchases.isConfigured) return;
 
     await Purchases.setLogLevel(LogLevel.debug);
 
@@ -86,35 +87,43 @@ class _HomePageState extends State<HomePage> {
       configuration =
           PurchasesConfiguration("goog_IYvPhCFiDlITrEAhlkmhkPLuumx");
     } else {
-      // TODO: add iOS configuration
-      configuration = PurchasesConfiguration("");
+      configuration = PurchasesConfiguration("appl_lcBgboQfhXkixRmdChsNkEfrGYu");
     }
 
     if (userProvider.user != null) {
       configuration.appUserID = userProvider.user!.uid;
     }
 
-    await Purchases.configure(configuration);
-    await Purchases.logIn(configuration.appUserID!);
+    await Purchases.configure(configuration);*/
+
+    if (userProvider.user == null) return;
+    await Purchases.logIn(userProvider.user!.uid);
   }
 
   void loadAds() async {
     // TODO: replace this test ad unit with your own ad unit.
     final bannerAdUnitId = Platform.isAndroid
-        ? 'ca-app-pub-3940256099942544/9214589741'
-        : 'ca-app-pub-3940256099942544/2435281174';
+        ? 'ca-app-pub-2500071389881877/7684997405'
+        : 'ca-app-pub-2500071389881877/2380699836';
 
     _bannerAd = BannerAd(
       adUnitId: bannerAdUnitId,
       request: const AdRequest(),
       size: AdSize.banner,
       listener: BannerAdListener(
+        onAdLoaded: (_) {
+          setState(() {
+            _isAdLoaded = true;
+          });
+        },
         onAdFailedToLoad: (ad, err) {
           debugPrint('BannerAd failed to load: $err');
           ad.dispose();
         },
       ),
-    )..load();
+    );
+    
+    _bannerAd.load();
   }
 
   ImageProvider? getProfilePicture() {
@@ -483,7 +492,7 @@ class _HomePageState extends State<HomePage> {
                 ],
               ),
             ),
-            if (_bannerAd != null)
+            if (_isAdLoaded)
               FutureBuilder(
                 future: _futureCheckUserPremium,
                 builder: (context, snapshot) {
@@ -518,9 +527,9 @@ class _HomePageState extends State<HomePage> {
                         alignment: Alignment.bottomCenter,
                         child: SafeArea(
                           child: SizedBox(
-                            width: _bannerAd!.size.width.toDouble(),
-                            height: _bannerAd!.size.height.toDouble(),
-                            child: AdWidget(ad: _bannerAd!),
+                            width: _bannerAd.size.width.toDouble(),
+                            height: _bannerAd.size.height.toDouble(),
+                            child: AdWidget(ad: _bannerAd),
                           ),
                         ),
                       ),
