@@ -20,34 +20,33 @@ import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 mixin SymmetryAnalyzerUI on SymmetryAnalyzerBase<SymmetryAnalyzer> {
   DefaultAppBar buildAppBar(
-      BuildContext context, Customer? customer, VoidCallback chooseCustomer) {
+    BuildContext context,
+    Customer? customer,
+    VoidCallback chooseCustomer,
+  ) {
     final ColorScheme colorScheme = Theme.of(context).colorScheme;
     return DefaultAppBar(
       actions: [
-        Visibility(
-          visible: customer == null,
-          child: IconButton(
-            icon: Icon(Icons.person_add_alt, color: colorScheme.onSurface),
-            onPressed: chooseCustomer,
-          ),
-        ),
-        if (customer != null)
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              getProfilePicture(customer),
-              const SizedBox(width: 10),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Visibility(
+              visible: customer == null,
+              child: IconButton(
+                icon: Icon(Icons.person_add_alt, color: colorScheme.onSurface),
+                onPressed: chooseCustomer,
+              ),
+            ),
+            if (customer != null)
               GestureDetector(
                 onTap: chooseCustomer,
-                child: Text(
-                  customer.name,
-                  style: TextStyle(fontSize: 16),
-                ),
+                child: getProfilePicture(customer),
               ),
-              const SizedBox(width: 10),
-            ],
-          ),
+            const SizedBox(width: 10),
+            buildMenu(context),
+            const SizedBox(width: 10),
+          ],
+        ),
       ],
     );
   }
@@ -70,54 +69,28 @@ mixin SymmetryAnalyzerUI on SymmetryAnalyzerBase<SymmetryAnalyzer> {
           }
 
           return orientation == Orientation.landscape
-              ? buildLandscapeUI(context)
-              : buildPortraitUI(context);
+              ? Row(children: buildUI(context))
+              : Column(children: buildUI(context));
         },
       ),
     );
   }
 
-  Widget buildLandscapeUI(BuildContext context) {
-    return Row(
-      children: [
-        if (img == null) Expanded(child: buildAddImageButton(context)),
-        if (img != null) buildSideMenu(context),
-        if (img != null) Expanded(child: buildImageWithLines(context)),
-      ],
-    );
+  List<Widget> buildUI(BuildContext context) {
+    return [
+      if (img == null) Expanded(child: buildAddImageButton(context)),
+      if (img != null) Expanded(child: buildImageWithLines(context)),
+    ];
   }
 
-  Widget buildPortraitUI(BuildContext context) {
-    return Column(
-      children: [
-        if (img == null) Expanded(child: buildAddImageButton(context)),
-        if (img != null) Expanded(child: buildImageWithLines(context)),
-        if (img != null) buildBottomMenu(context),
-      ],
-    );
-  }
-
-  Widget buildSideMenu(BuildContext context) {
-    final ColorScheme colorScheme = Theme.of(context).colorScheme;
-
-    return Container(
-      width: 50,
-      color: colorScheme.surface,
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-        children: buildMenuItems(context),
-      ),
-    );
-  }
-
-  Widget buildBottomMenu(BuildContext context) {
+  Widget buildMenu(BuildContext context) {
     final ColorScheme colorScheme = Theme.of(context).colorScheme;
 
     return Container(
       height: 55,
       color: colorScheme.surface,
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         crossAxisAlignment: CrossAxisAlignment.center,
         children: buildMenuItems(context),
       ),
