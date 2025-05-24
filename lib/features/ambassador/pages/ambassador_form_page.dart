@@ -1,17 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_branch_sdk/flutter_branch_sdk.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:iconsax/iconsax.dart';
+import 'package:loader_overlay/loader_overlay.dart';
 import 'package:provider/provider.dart';
 import 'package:simettrica/core/components/default_app_bar.dart';
+import 'package:simettrica/core/components/text_input_field.dart';
 import 'package:simettrica/core/enums/loading_state.dart';
 import 'package:simettrica/core/enums/permission.dart';
+import 'package:simettrica/core/tools/misc.dart';
 import 'package:simettrica/data/model/ambassador.dart';
 import 'package:simettrica/features/ambassador/providers/ambassador.provider.dart';
-import 'package:simettrica/core/components/text_input_field.dart';
-import 'package:simettrica/core/tools/misc.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
-import 'package:loader_overlay/loader_overlay.dart';
 import 'package:simettrica/features/user/providers/user.provider.dart';
 
 class AmbassadorFormPage extends StatefulWidget {
@@ -27,10 +26,6 @@ class _AmbassadorFormPageState extends State<AmbassadorFormPage> {
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _codeController = TextEditingController();
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
-
-  BranchContentMetaData metadata = BranchContentMetaData();
-  BranchLinkProperties lp = BranchLinkProperties();
-  late BranchUniversalObject buo;
 
   bool get isCreate => widget.ambassador == null;
 

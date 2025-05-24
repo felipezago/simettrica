@@ -78,30 +78,11 @@ class _HomePageState extends State<HomePage> {
   }
 
   Future<void> configurePurchases(UserProvider userProvider) async {
-    /*if (await Purchases.isConfigured) return;
-
-    await Purchases.setLogLevel(LogLevel.debug);
-
-    PurchasesConfiguration configuration;
-    if (Platform.isAndroid) {
-      configuration =
-          PurchasesConfiguration("goog_IYvPhCFiDlITrEAhlkmhkPLuumx");
-    } else {
-      configuration = PurchasesConfiguration("appl_lcBgboQfhXkixRmdChsNkEfrGYu");
-    }
-
-    if (userProvider.user != null) {
-      configuration.appUserID = userProvider.user!.uid;
-    }
-
-    await Purchases.configure(configuration);*/
-
     if (userProvider.user == null) return;
     await Purchases.logIn(userProvider.user!.uid);
   }
 
   void loadAds() async {
-    // TODO: replace this test ad unit with your own ad unit.
     final bannerAdUnitId = Platform.isAndroid
         ? 'ca-app-pub-2500071389881877/7684997405'
         : 'ca-app-pub-2500071389881877/2380699836';

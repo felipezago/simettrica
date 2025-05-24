@@ -52,10 +52,9 @@ Future<void> loadAndShowRewardedAd(
   final loaderOverlay = context.loaderOverlay;
   loaderOverlay.show();
 
-  // TODO: replace this test ad unit with your own ad unit.
   final adUnitId = Platform.isAndroid
-      ? 'ca-app-pub-2500071389881877/3161855509'
-      : 'ca-app-pub-2500071389881877/5094734339';
+      ? 'ca-app-pub-2500071389881877/8043798475'
+      : 'ca-app-pub-2500071389881877/1458801725';
 
   await RewardedAd.load(
     adUnitId: adUnitId,

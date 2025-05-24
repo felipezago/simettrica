@@ -7,7 +7,6 @@ import 'package:flutter/material.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:provider/provider.dart';
-import 'package:purchases_flutter/object_wrappers.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
 import 'package:simettrica/core/pages/root.page.dart';
 import 'package:simettrica/features/ambassador/providers/ambassador.provider.dart';
@@ -27,7 +26,11 @@ import 'package:flutter_branch_sdk/flutter_branch_sdk.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  MobileAds.instance.initialize();
+  
+  await MobileAds.instance.initialize();
+  await MobileAds.instance.updateRequestConfiguration(
+    RequestConfiguration(testDeviceIds: ['0DA8D504-4097-41E9-AE1B-F305D793AE86']),
+  );
 
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
@@ -38,7 +41,6 @@ void main() async {
   await langProvider.load();
 
   await FlutterBranchSdk.init(enableLogging: true);
-  FlutterBranchSdk.validateSDKIntegration();
 
   await Purchases.setLogLevel(LogLevel.debug);
 
