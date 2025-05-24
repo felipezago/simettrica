@@ -28,6 +28,8 @@ class _LoginPageState extends State<LoginPage> {
   final TextEditingController _passwordController = TextEditingController();
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
 
+  String? indicationCode;
+
   @override
   void initState() {
     super.initState();
@@ -50,6 +52,10 @@ class _LoginPageState extends State<LoginPage> {
         // store the indication code on a shared preference to retrieve it on signup.
         final prefs = await SharedPreferences.getInstance();
         await prefs.setString('indicationCode', data['indication_code']);
+      
+        setState(() {
+          indicationCode = data['indication_code'];
+        });
       }
     }, onError: (error) {
       LoggerService.error('Branch error: ${error.toString()}', tag: 'ERROR');
@@ -172,6 +178,7 @@ class _LoginPageState extends State<LoginPage> {
                             mainAxisAlignment: MainAxisAlignment.center,
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
+                              Text("Indication code: $indicationCode"),
                               DefaultTextFormField(
                                 controller: _emailController,
                                 label: localization.email,

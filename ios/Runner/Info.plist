@@ -77,6 +77,22 @@
 		<false/>
 		<key>FlutterDeepLinkingEnabled</key>
 		<false/>
+		<key>ITSAppUsesNonExemptEncryption</key>  
+		<false/>
+		<key>com.apple.developer.team-identifier</key>
+		<string>7DJ665JNLA</string>
+		<key>NSUserTrackingUsageDescription</key>
+		<string>Esse app usa dados para personalizar sua experiência.</string>
+
+		<key>CFBundleURLTypes</key>
+		<array>
+		<dict>
+			<key>CFBundleURLSchemes</key>
+			<array>
+			<string>simettrica</string>
+			</array>
+		</dict>
+		</array>
 
 		<key>SKAdNetworkItems</key>
 		<array>
