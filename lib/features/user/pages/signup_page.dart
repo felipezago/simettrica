@@ -59,17 +59,18 @@ class _SignupPageState extends State<SignupPage> {
       preferredLang: preferredLang,
       indicationCode: indicationCode,
     );
-    await ambasssadorProvider.setupAmbassador(_emailController.text);
-    await userProvider.refreshUser();
-    prefs.remove('indicationCode');
-    loaderOverlay.hide();
-    if (!mounted) return;
-
     if (response != null) {
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(getErrorSnackBar(response));
-    }
+    } else {
+      await ambasssadorProvider.setupAmbassador(_emailController.text);
+      await userProvider.refreshUser();
+      prefs.remove('indicationCode');
+      loaderOverlay.hide();
+      if (!mounted) return;
 
-    Navigator.of(context).pop();
+      Navigator.of(context).pop();
+    }
   }
 
   String? validatePasswordConfirmation(String? value) {

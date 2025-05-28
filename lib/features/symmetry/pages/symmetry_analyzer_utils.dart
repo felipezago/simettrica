@@ -50,7 +50,14 @@ abstract class SymmetryAnalyzerBase<T extends StatefulWidget> extends State<T> {
       ..outputStateStream.listen((state) {
         _limitPan(state);
       });
-    disableScreenshots();
+
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      final bool isPremium =
+          await context.read<UserProvider>().hasPremiumAccess();
+      if (!isPremium) {
+        disableScreenshots();
+      }
+    });
   }
 
   disposeState() {
@@ -530,7 +537,9 @@ abstract class SymmetryAnalyzerBase<T extends StatefulWidget> extends State<T> {
                               );
                             }
 
-                            await enableScreenshots();
+                            if (!isPremiumUser) {
+                              await enableScreenshots();
+                            }
 
                             if (context.mounted) {
                               Navigator.of(context).pop(true);

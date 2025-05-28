@@ -7,6 +7,7 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:photo_view/photo_view.dart';
 import 'package:provider/provider.dart';
 import 'package:simettrica/core/components/default_app_bar.dart';
+import 'package:simettrica/core/tools/image.dart';
 import 'package:simettrica/data/model/customer.dart';
 import 'package:simettrica/features/symmetry/pages/symmetry_analyzer.dart';
 import 'package:simettrica/features/symmetry/pages/symmetry_image_picker.dart';
@@ -59,6 +60,7 @@ mixin SymmetryAnalyzerUI on SymmetryAnalyzerBase<SymmetryAnalyzer> {
 
         final bool shouldPop = await showBackDialog() ?? false;
         if (shouldPop) {
+          await enableScreenshots();
           backToHome();
         }
       },
