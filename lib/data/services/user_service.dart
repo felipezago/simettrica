@@ -20,13 +20,12 @@ class UserService {
   CollectionReference<Map<String, dynamic>> get userCollection =>
       _fireStore.collection("users");
 
-  Future<String?> registerUser({
-    required String email,
-    required String name,
-    required String password,
-    required Locale preferredLang,
-    String? indicationCode
-  }) async {
+  Future<String?> registerUser(
+      {required String email,
+      required String name,
+      required String password,
+      required Locale preferredLang,
+      String? indicationCode}) async {
     String? response;
     try {
       UserCredential cred = await _auth.createUserWithEmailAndPassword(
@@ -164,7 +163,14 @@ class UserService {
   }
 
   Future<void> signOut() async {
-    await _auth.signOut();
+    try {
+      await _auth.signOut();
+      // Aguarda um pouco para garantir que o Firebase processou
+      await Future.delayed(const Duration(milliseconds: 100));
+    } catch (e) {
+      // Se der erro, tenta novamente
+      await _auth.signOut();
+    }
   }
 
   Future<UserProfile> getUserDetails() async {

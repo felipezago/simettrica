@@ -11,6 +11,7 @@ import 'package:simettrica/core/enums/loading_state.dart';
 class UserProvider extends BaseProvider {
   UserProfile? _user;
   int _qtyUsed = 0;
+  bool _isPremium = false;
   List<UserDevice> _availableDevices = [];
   final UserService _userService = UserService();
   final DailyUsageService _usageService = DailyUsageService();
@@ -21,6 +22,7 @@ class UserProvider extends BaseProvider {
   int get maxUsage => _usageService.maxUsageLimit;
   int get remainingAttempts => _usageService.maxUsageLimit - qtyUsed;
   List<UserDevice> get availableDevices => _availableDevices;
+  bool get isPremium => _isPremium;
 
   Future<void> refreshUser() async {
     setLoadingState(LoadingState.loading);
@@ -114,10 +116,23 @@ class UserProvider extends BaseProvider {
   }
 
   Future<void> signOut() async {
-    reset();
     setLoadingState(LoadingState.loading);
-    await _userService.signOut();
-    setLoadingState(LoadingState.loaded);
+
+    try {
+      // Primeiro limpa os dados locais
+      reset();
+
+      // Executa o logout do Firebase
+      await _userService.signOut();
+
+      // Aguarda um pouco para garantir que o Firebase processou o logout
+      await Future.delayed(const Duration(milliseconds: 200));
+    } catch (e) {
+      // Em caso de erro, ainda assim limpa os dados locais
+      reset();
+    } finally {
+      setLoadingState(LoadingState.loaded);
+    }
   }
 
   Future<void> getQtyUsed() async {
@@ -157,10 +172,10 @@ class UserProvider extends BaseProvider {
     setLoadingState(LoadingState.loaded);
   }
 
-  Future<bool> hasPremiumAccess() async {
+  Future<void> checkUserPermission() async {
     await Purchases.invalidateCustomerInfoCache();
     final CustomerInfo customerInfo = await Purchases.getCustomerInfo();
-    return !isRegularUser || customerInfo.entitlements.active.isNotEmpty;
+    _isPremium = !isRegularUser || customerInfo.entitlements.active.isNotEmpty;
   }
 
   void reset() {

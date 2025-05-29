@@ -52,9 +52,10 @@ abstract class SymmetryAnalyzerBase<T extends StatefulWidget> extends State<T> {
       });
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      final bool isPremium =
-          await context.read<UserProvider>().hasPremiumAccess();
-      if (!isPremium) {
+      final userProvider = context.read<UserProvider>();
+      await context.read<UserProvider>().checkUserPermission();
+
+      if (!userProvider.isPremium) {
         disableScreenshots();
       }
     });
@@ -245,7 +246,8 @@ abstract class SymmetryAnalyzerBase<T extends StatefulWidget> extends State<T> {
     final ColorScheme colorScheme = Theme.of(context).colorScheme;
     final UserProvider userProvider =
         Provider.of<UserProvider>(context, listen: false);
-    bool isPremiumUser = await userProvider.hasPremiumAccess();
+    await userProvider.checkUserPermission();
+    bool isPremiumUser = userProvider.isPremium;
 
     final boundary =
         key.currentContext?.findRenderObject() as RenderRepaintBoundary?;
@@ -494,8 +496,9 @@ abstract class SymmetryAnalyzerBase<T extends StatefulWidget> extends State<T> {
 
                                       if (result == PaywallResult.purchased ||
                                           result == PaywallResult.restored) {
-                                        isPremiumUser = await userProvider
-                                            .hasPremiumAccess();
+                                        await userProvider
+                                            .checkUserPermission();
+                                        isPremiumUser = userProvider.isPremium;
                                         setState(() {});
                                       }
                                     },

@@ -11,6 +11,7 @@ import 'package:simettrica/features/ambassador/pages/ambassador_list_page.dart';
 import 'package:simettrica/features/ambassador/providers/ambassador.provider.dart';
 import 'package:simettrica/features/user/components/setting_container.dart';
 import 'package:simettrica/features/user/components/setting_item.dart';
+import 'package:simettrica/features/user/pages/login_page.dart';
 import 'package:simettrica/features/user/pages/preferences_page.dart';
 import 'package:simettrica/features/user/pages/profile_page.dart';
 import 'package:simettrica/features/customer/providers/customer.provider.dart';
@@ -27,15 +28,6 @@ class SettingsPage extends StatefulWidget {
 }
 
 class _SettingsPageState extends State<SettingsPage> {
-  late Future<bool> _futureCheckUserPremium;
-
-  _onRefresh(UserProvider userProvider) {
-    _futureCheckUserPremium = userProvider.hasPremiumAccess();
-    if (mounted) {
-      setState(() {});
-    }
-  }
-
   void openProfile() {
     Navigator.of(context).push(SlideRightRoute(page: const ProfilePage()));
   }
@@ -66,12 +58,8 @@ class _SettingsPageState extends State<SettingsPage> {
   @override
   Widget build(BuildContext context) {
     final AppLocalizations? localization = AppLocalizations.of(context);
-    final UserProvider userProvider =
-        Provider.of<UserProvider>(context, listen: false);
     final TextTheme textTheme = Theme.of(context).textTheme;
     final ColorScheme colorScheme = Theme.of(context).colorScheme;
-
-    _onRefresh(userProvider);
 
     return Scaffold(
       appBar: DefaultAppBar(
@@ -86,131 +74,137 @@ class _SettingsPageState extends State<SettingsPage> {
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.only(top: 10, left: 20, right: 20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              SettingContainer(
-                margin: EdgeInsets.only(top: 20),
-                title: localization.account,
-                iconData: Icons.person_outline,
-                settingItems: [
-                  SettingItem(title: localization.profile, onTap: openProfile),
-                  SettingItem(
-                    title: localization.preferences,
-                    onTap: openPreferences,
-                  ),
-                ],
-              ),
-              FutureBuilder(
-                future: _futureCheckUserPremium,
-                builder: (context, snapshot) {
-                  if (!snapshot.hasData) return Container();
-
-                  return Visibility(
-                    visible: !(snapshot.data as bool),
-                    child: SettingContainer(
-                      margin: EdgeInsets.only(top: 30),
-                      title: localization.subscription,
-                      iconData: Icons.credit_card_outlined,
-                      settingItems: [
-                        SettingItem(
-                          title: localization.manageSubscription,
-                          onTap: () async {
-                            final PaywallResult result =
-                                await RevenueCatUI.presentPaywall(
-                              displayCloseButton: true,
-                            );
-
-                            if (result == PaywallResult.purchased ||
-                                result == PaywallResult.restored) {
-                              _onRefresh(userProvider);
-                            }
-                          },
-                        ),
-                      ],
-                    ),
-                  );
-                },
-              ),
-              Visibility(
-                visible: userProvider.user?.permission == Permission.admin ||
-                    userProvider.user?.permission == Permission.ambassador,
-                child: SettingContainer(
-                  title: localization.ambassors,
-                  margin: EdgeInsets.only(top: 30),
-                  iconData: FontAwesomeIcons.bullhorn,
-                  iconSize: 18,
+          child: Consumer<UserProvider>(
+            builder: (context, userProvider, child) => Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SettingContainer(
+                  margin: EdgeInsets.only(top: 20),
+                  title: localization.account,
+                  iconData: Icons.person_outline,
                   settingItems: [
                     SettingItem(
-                        title: localization.manage, onTap: openAmbassadorList),
-                  ],
-                ),
-              ),
-              SettingContainer(
-                title: localization.support,
-                margin: EdgeInsets.only(top: 30),
-                iconData: Icons.support_agent_outlined,
-                settingItems: [
-                  SettingItem(
-                    title: localization.support,
-                    onTap: () => sendEmail(subject: localization.support),
-                  ),
-                  SettingItem(
-                    title: localization.suggestions,
-                    onTap: () => sendEmail(subject: localization.suggestions),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 20),
-              Container(
-                width: double.infinity,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(10),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.1),
-                      blurRadius: 5,
-                      offset: const Offset(0, 2),
+                        title: localization.profile, onTap: openProfile),
+                    SettingItem(
+                      title: localization.preferences,
+                      onTap: openPreferences,
                     ),
                   ],
                 ),
-                child: ElevatedButton.icon(
-                  onPressed: () async {
-                    if (context.mounted) {
-                      context.read<CustomerProvider>().reset();
-                      context.read<AmbassadorProvider>().reset();
-                    }
+                Visibility(
+                  visible: !userProvider.isPremium,
+                  child: SettingContainer(
+                    margin: EdgeInsets.only(top: 30),
+                    title: localization.subscription,
+                    iconData: Icons.credit_card_outlined,
+                    settingItems: [
+                      SettingItem(
+                        title: localization.manageSubscription,
+                        onTap: () async {
+                          final PaywallResult result =
+                              await RevenueCatUI.presentPaywall(
+                            displayCloseButton: true,
+                          );
 
-                    await userProvider.signOut();
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: colorScheme.error.withValues(alpha: 0.8),
-                    padding: const EdgeInsets.symmetric(
-                      vertical: 9,
-                      horizontal: 9,
+                          if (result == PaywallResult.purchased ||
+                              result == PaywallResult.restored) {
+                            await userProvider.checkUserPermission();
+                          }
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+                Visibility(
+                  visible: userProvider.user?.permission == Permission.admin ||
+                      userProvider.user?.permission == Permission.ambassador,
+                  child: SettingContainer(
+                    title: localization.ambassors,
+                    margin: EdgeInsets.only(top: 30),
+                    iconData: FontAwesomeIcons.bullhorn,
+                    iconSize: 18,
+                    settingItems: [
+                      SettingItem(
+                          title: localization.manage,
+                          onTap: openAmbassadorList),
+                    ],
+                  ),
+                ),
+                SettingContainer(
+                  title: localization.support,
+                  margin: EdgeInsets.only(top: 30),
+                  iconData: Icons.support_agent_outlined,
+                  settingItems: [
+                    SettingItem(
+                      title: localization.support,
+                      onTap: () => sendEmail(subject: localization.support),
                     ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
-                      side: BorderSide(
-                        color: colorScheme.error.withValues(alpha: 0.8),
-                        width: 2,
+                    SettingItem(
+                      title: localization.suggestions,
+                      onTap: () => sendEmail(subject: localization.suggestions),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 20),
+                Container(
+                  width: double.infinity,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(10),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.1),
+                        blurRadius: 5,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
+                  ),
+                  child: ElevatedButton.icon(
+                    onPressed: () async {
+                      if (context.mounted) {
+                        context.read<CustomerProvider>().reset();
+                        context.read<AmbassadorProvider>().reset();
+                      }
+
+                      await userProvider.signOut();
+
+                      if (context.mounted) {
+                        Navigator.pushReplacement(
+                          context,
+                          SlideRightRoute(
+                            page: LoginPage(),
+                          ),
+                        );
+                      }
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: colorScheme.error.withValues(alpha: 0.8),
+                      padding: const EdgeInsets.symmetric(
+                        vertical: 9,
+                        horizontal: 9,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                        side: BorderSide(
+                          color: colorScheme.error.withValues(alpha: 0.8),
+                          width: 2,
+                        ),
+                      ),
+                    ),
+                    icon: Icon(
+                      Icons.logout,
+                      color: colorScheme.onErrorContainer,
+                    ),
+                    label: Text(
+                      localization.logout,
+                      style: textTheme.titleMedium!.copyWith(
+                        color: colorScheme.onErrorContainer,
+                        fontWeight: FontWeight.bold,
                       ),
                     ),
                   ),
-                  icon: Icon(
-                    Icons.logout,
-                    color: colorScheme.onErrorContainer,
-                  ),
-                  label: Text(
-                    localization.logout,
-                    style: textTheme.titleMedium!.copyWith(
-                      color: colorScheme.onErrorContainer,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

@@ -70,7 +70,8 @@ class _CustomerFormPageState extends State<CustomerFormPage> {
         Provider.of<UserProvider>(context, listen: false);
 
     loaderOverlay.show();
-    isPremium = await userProvider.hasPremiumAccess();
+    await userProvider.checkUserPermission();
+    isPremium = userProvider.isPremium;
     loaderOverlay.hide();
 
     if (mounted) {

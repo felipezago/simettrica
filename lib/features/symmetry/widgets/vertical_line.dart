@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:simettrica/features/symmetry/widgets/triangle_line_border.dart';
 
 class VerticalLine extends StatefulWidget {
   final double position;
@@ -17,7 +16,8 @@ class VerticalLine extends StatefulWidget {
   State<VerticalLine> createState() => _VerticalLineState();
 }
 
-class _VerticalLineState extends State<VerticalLine> with WidgetsBindingObserver {
+class _VerticalLineState extends State<VerticalLine>
+    with WidgetsBindingObserver {
   late double pos;
   late double initialPos;
   Orientation? lastOrientation;
@@ -57,40 +57,16 @@ class _VerticalLineState extends State<VerticalLine> with WidgetsBindingObserver
     return Positioned(
       top: 0,
       bottom: 0,
-      left: pos,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          GestureDetector(
-            onPanUpdate: (details) => updatePosition(details.delta.dx),
-            child: CustomPaint(
-              size: const Size(20, 20),
-              painter: TriangleLineBorder(
-                color: widget.color,
-                direction: TriangleDirection.down,
-              ),
-            ),
+      left: pos - 20,
+      child: GestureDetector(
+        onPanUpdate: (details) => updatePosition(details.delta.dx),
+        child: Container(
+          width: 40,
+          color: Colors.transparent,
+          child: Center(
+            child: Container(width: widget.thickness, color: widget.color),
           ),
-          Expanded(
-            child: GestureDetector(
-              onPanUpdate: (details) => updatePosition(details.delta.dx),
-              child: Container(
-                width: widget.thickness,
-                color: widget.color,
-              ),
-            ),
-          ),
-          GestureDetector(
-            onPanUpdate: (details) => updatePosition(details.delta.dx),
-            child: CustomPaint(
-              size: const Size(20, 20),
-              painter: TriangleLineBorder(
-                color: widget.color,
-                direction: TriangleDirection.up,
-              ),
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }

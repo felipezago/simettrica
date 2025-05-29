@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:simettrica/features/symmetry/widgets/triangle_line_border.dart';
 
 class ConnectedHorizontalLines extends StatefulWidget {
   final Color color;
@@ -26,7 +25,6 @@ class _ConnectedHorizontalLinesState extends State<ConnectedHorizontalLines> {
   Widget build(BuildContext context) {
     return LayoutBuilder(builder: (context, constraints) {
       const double minDistanceFromCenter = 25.0;
-
       double screenHeight = constraints.maxHeight;
 
       Orientation currentOrientation = MediaQuery.of(context).orientation;
@@ -40,7 +38,7 @@ class _ConnectedHorizontalLinesState extends State<ConnectedHorizontalLines> {
       return Stack(
         children: [
           Positioned(
-            top: topLinePosition,
+            top: topLinePosition! - 20,
             left: 0,
             right: 0,
             child: GestureDetector(
@@ -52,34 +50,20 @@ class _ConnectedHorizontalLinesState extends State<ConnectedHorizontalLines> {
                   bottomLinePosition = centralLinePosition! + displacement;
                 });
               },
-              child: Row(
-                children: [
-                  CustomPaint(
-                    size: const Size(20, 20),
-                    painter: TriangleLineBorder(
-                      color: widget.color,
-                      direction: TriangleDirection.right,
-                    ),
+              child: Container(
+                height: 40,
+                color: Colors.transparent,
+                child: Center(
+                  child: Container(
+                    height: widget.thickness,
+                    color: widget.color,
                   ),
-                  Expanded(
-                    child: Container(
-                      height: widget.thickness,
-                      color: widget.color,
-                    ),
-                  ),
-                  CustomPaint(
-                    size: const Size(20, 20),
-                    painter: TriangleLineBorder(
-                      color: widget.color,
-                      direction: TriangleDirection.left,
-                    ),
-                  ),
-                ],
+                ),
               ),
             ),
           ),
           Positioned(
-            top: centralLinePosition,
+            top: centralLinePosition! - 20,
             left: 0,
             right: 0,
             child: GestureDetector(
@@ -89,41 +73,28 @@ class _ConnectedHorizontalLinesState extends State<ConnectedHorizontalLines> {
                       (centralLinePosition! + details.delta.dy).clamp(
                           minDistanceFromCenter,
                           screenHeight - minDistanceFromCenter);
-                  double centralDelta = newCentralPosition - centralLinePosition!;
+                  double centralDelta =
+                      newCentralPosition - centralLinePosition!;
                   centralLinePosition = newCentralPosition;
                   topLinePosition = (topLinePosition! + centralDelta)
                       .clamp(0, screenHeight - 2);
                   bottomLinePosition = bottomLinePosition! + centralDelta;
                 });
               },
-              child: Row(
-                children: [
-                  CustomPaint(
-                    size: const Size(20, 20),
-                    painter: TriangleLineBorder(
-                      color: Colors.red,
-                      direction: TriangleDirection.right,
-                    ),
+              child: Container(
+                height: 40,
+                color: Colors.transparent,
+                child: Center(
+                  child: Container(
+                    height: widget.thickness,
+                    color: Colors.red,
                   ),
-                  Expanded(
-                    child: Container(
-                      height: widget.thickness,
-                      color: Colors.red,
-                    ),
-                  ),
-                  CustomPaint(
-                    size: const Size(20, 20),
-                    painter: TriangleLineBorder(
-                      color: Colors.red,
-                      direction: TriangleDirection.left,
-                    ),
-                  ),
-                ],
+                ),
               ),
             ),
           ),
           Positioned(
-            top: bottomLinePosition,
+            top: bottomLinePosition! - 20,
             left: 0,
             right: 0,
             child: GestureDetector(
@@ -137,34 +108,20 @@ class _ConnectedHorizontalLinesState extends State<ConnectedHorizontalLines> {
                   topLinePosition = centralLinePosition! - displacement;
                 });
               },
-              child: Row(
-                children: [
-                  CustomPaint(
-                    size: const Size(20, 20),
-                    painter: TriangleLineBorder(
-                      color: widget.color,
-                      direction: TriangleDirection.right,
-                    ),
+              child: Container(
+                height: 40,
+                color: Colors.transparent,
+                child: Center(
+                  child: Container(
+                    height: widget.thickness,
+                    color: widget.color,
                   ),
-                  Expanded(
-                    child: Container(
-                      height: widget.thickness,
-                      color: widget.color,
-                    ),
-                  ),
-                  CustomPaint(
-                    size: const Size(20, 20),
-                    painter: TriangleLineBorder(
-                      color: widget.color,
-                      direction: TriangleDirection.left,
-                    ),
-                  ),
-                ],
+                ),
               ),
             ),
           ),
         ],
       );
-    },);
+    });
   }
 }

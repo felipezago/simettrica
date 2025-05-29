@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:simettrica/features/symmetry/widgets/triangle_line_border.dart';
 
 class ConnectedVerticalLines extends StatefulWidget {
   final Color color;
@@ -41,18 +40,16 @@ class _ConnectedVerticalLinesState extends State<ConnectedVerticalLines> {
           children: [
             // Linha esquerda
             Positioned(
-              left: leftLinePosition,
+              left: leftLinePosition! - 20,
               top: 0,
               bottom: 0,
               child: GestureDetector(
                 onPanUpdate: (details) {
                   setState(() {
-                    // Impede que a linha saia da tela
                     leftLinePosition = (leftLinePosition! + details.delta.dx)
                         .clamp(
                             0.0, centralLinePosition! - minDistanceFromCenter);
 
-                    // Mover a linha inferior proporcionalmente
                     double displacement =
                         centralLinePosition! - leftLinePosition!;
                     rightLinePosition = (centralLinePosition! + displacement)
@@ -60,55 +57,36 @@ class _ConnectedVerticalLinesState extends State<ConnectedVerticalLines> {
                             screenWidth);
                   });
                 },
-                child: Column(
-                  children: [
-                    CustomPaint(
-                      size: const Size(20, 20),
-                      painter: TriangleLineBorder(
-                        color: widget.color,
-                        direction: TriangleDirection.down,
-                      ),
+                child: Container(
+                  width: 40,
+                  color: Colors.transparent,
+                  child: Center(
+                    child: Container(
+                      width: widget.thickness,
+                      color: widget.color,
                     ),
-                    Expanded(
-                      child: Container(
-                        width: widget.thickness,
-                        color: widget.color,
-                      ),
-                    ),
-                    CustomPaint(
-                      size: const Size(20, 20),
-                      painter: TriangleLineBorder(
-                        color: widget.color,
-                        direction: TriangleDirection.up,
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
               ),
             ),
 
             // Linha central
             Positioned(
-              left: centralLinePosition,
+              left: centralLinePosition! - 20,
               top: 0,
               bottom: 0,
               child: GestureDetector(
                 onPanUpdate: (details) {
                   setState(() {
-                    // Atualiza a posição da linha central com limites de movimento
                     double newCentralPosition =
                         (centralLinePosition! + details.delta.dx).clamp(
                             minDistanceFromCenter,
                             screenWidth - minDistanceFromCenter);
 
-                    // Calcule o deslocamento da linha central
                     double centralDelta =
                         newCentralPosition - centralLinePosition!;
-
-                    // Atualize a posição da linha central
                     centralLinePosition = newCentralPosition;
 
-                    // Atualize as posições das linhas superior e inferior, travando ao alcançar as bordas
                     leftLinePosition = (leftLinePosition! + centralDelta)
                         .clamp(0, screenWidth - 2);
                     rightLinePosition = (rightLinePosition! + centralDelta)
@@ -116,47 +94,31 @@ class _ConnectedVerticalLinesState extends State<ConnectedVerticalLines> {
                             screenWidth);
                   });
                 },
-                child: Column(
-                  children: [
-                    CustomPaint(
-                      size: const Size(20, 20),
-                      painter: TriangleLineBorder(
-                        color: Colors.red,
-                        direction: TriangleDirection.down,
-                      ),
+                child: Container(
+                  width: 40,
+                  color: Colors.transparent,
+                  child: Center(
+                    child: Container(
+                      width: widget.thickness,
+                      color: Colors.red,
                     ),
-                    Expanded(
-                      child: Container(
-                        width: widget.thickness,
-                        color: Colors.red,
-                      ),
-                    ),
-                    CustomPaint(
-                      size: const Size(20, 20),
-                      painter: TriangleLineBorder(
-                        color: Colors.red,
-                        direction: TriangleDirection.up,
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
               ),
             ),
 
             // Linha direita
             Positioned(
-              left: rightLinePosition,
+              left: rightLinePosition! - 20,
               top: 0,
               bottom: 0,
               child: GestureDetector(
                 onPanUpdate: (details) {
                   setState(() {
-                    // Impede que a linha saia da tela e limita o movimento à parte inferior da tela
                     rightLinePosition = (rightLinePosition! + details.delta.dx)
                         .clamp(centralLinePosition! + minDistanceFromCenter,
                             screenWidth - 25);
 
-                    // Mover a linha superior proporcionalmente
                     double displacement =
                         rightLinePosition! - centralLinePosition!;
                     leftLinePosition = (centralLinePosition! - displacement)
@@ -164,29 +126,15 @@ class _ConnectedVerticalLinesState extends State<ConnectedVerticalLines> {
                             0.0, centralLinePosition! - minDistanceFromCenter);
                   });
                 },
-                child: Column(
-                  children: [
-                    CustomPaint(
-                      size: const Size(20, 20),
-                      painter: TriangleLineBorder(
-                        color: widget.color,
-                        direction: TriangleDirection.down,
-                      ),
+                child: Container(
+                  width: 40,
+                  color: Colors.transparent,
+                  child: Center(
+                    child: Container(
+                      width: widget.thickness,
+                      color: widget.color,
                     ),
-                    Expanded(
-                      child: Container(
-                        width: widget.thickness,
-                        color: widget.color,
-                      ),
-                    ),
-                    CustomPaint(
-                      size: const Size(20, 20),
-                      painter: TriangleLineBorder(
-                        color: widget.color,
-                        direction: TriangleDirection.up,
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
               ),
             ),

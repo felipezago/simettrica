@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:simettrica/features/symmetry/widgets/triangle_line_border.dart';
 
 class HorizontalLine extends StatefulWidget {
   final double position;
@@ -65,41 +64,20 @@ class _HorizontalLineState extends State<HorizontalLine>
             Positioned(
               left: 0,
               right: 0,
-              top: pos.clamp(minPos, maxPos),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  GestureDetector(
-                    onPanUpdate: (details) => updatePosition(details.delta.dy),
-                    child: CustomPaint(
-                      size: const Size(20, 20),
-                      painter: TriangleLineBorder(
-                        color: widget.color,
-                        direction: TriangleDirection.right,
-                      ),
+              top: (pos.clamp(minPos, maxPos) - 20)
+                  .clamp(0, containerHeight - 40),
+              child: GestureDetector(
+                onPanUpdate: (details) => updatePosition(details.delta.dy),
+                child: Container(
+                  height: 40,
+                  color: Colors.transparent,
+                  child: Center(
+                    child: Container(
+                      height: widget.thickness,
+                      color: widget.color,
                     ),
                   ),
-                  Expanded(
-                    child: GestureDetector(
-                      onPanUpdate: (details) =>
-                          updatePosition(details.delta.dy),
-                      child: Container(
-                        height: widget.thickness,
-                        color: widget.color,
-                      ),
-                    ),
-                  ),
-                  GestureDetector(
-                    onPanUpdate: (details) => updatePosition(details.delta.dy),
-                    child: CustomPaint(
-                      size: const Size(20, 20),
-                      painter: TriangleLineBorder(
-                        color: widget.color,
-                        direction: TriangleDirection.left,
-                      ),
-                    ),
-                  ),
-                ],
+                ),
               ),
             ),
           ],

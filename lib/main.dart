@@ -26,10 +26,11 @@ import 'package:flutter_branch_sdk/flutter_branch_sdk.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  
+
   await MobileAds.instance.initialize();
   await MobileAds.instance.updateRequestConfiguration(
-    RequestConfiguration(testDeviceIds: ['0DA8D504-4097-41E9-AE1B-F305D793AE86']),
+    RequestConfiguration(
+        testDeviceIds: ['0DA8D504-4097-41E9-AE1B-F305D793AE86']),
   );
 
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
@@ -46,8 +47,7 @@ void main() async {
 
   PurchasesConfiguration configuration;
   if (Platform.isAndroid) {
-    configuration =
-        PurchasesConfiguration("goog_IYvPhCFiDlITrEAhlkmhkPLuumx");
+    configuration = PurchasesConfiguration("goog_IYvPhCFiDlITrEAhlkmhkPLuumx");
   } else {
     configuration = PurchasesConfiguration("appl_lcBgboQfhXkixRmdChsNkEfrGYu");
   }
@@ -101,7 +101,7 @@ class _SimettricaState extends State<Simettrica> {
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(
-        body: StreamBuilder(
+        body: StreamBuilder<User?>(
           stream: FirebaseAuth.instance.authStateChanges(),
           builder: (ctx, snapshot) {
             if (snapshot.connectionState == ConnectionState.active) {
@@ -109,7 +109,6 @@ class _SimettricaState extends State<Simettrica> {
                 if (!snapshot.data!.emailVerified) {
                   return const EmailVerificationPage();
                 }
-
                 return const RootPage();
               } else if (snapshot.hasError) {
                 return Center(
