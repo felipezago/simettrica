@@ -613,5 +613,61 @@
                 "example": "0"
             }
         }
+    },
+    "lineOrientation": "Orientação das Linhas",
+    "@lineOrientation":{
+        "description": "Orientação das Linhas"
+    },
+    "vertical": "Vertical",
+    "@vertical":{
+        "description": "Vertical"
+    },
+    "horizontal": "Horizontal",
+    "@horizontal":{
+        "description": "Horizontal"
+    },
+    "visibility": "Visibilidade",
+    "@visibility":{
+        "description": "Visibilidade"
+    },
+    "showLines": "Mostrar Linhas",
+    "@showLines":{
+        "description": "Mostrar Linhas"
+    },
+    "visibleLines": "Linhas visíveis",
+    "@visibleLines":{
+        "description": "Linhas visíveis"
+    },
+    "hiddenLines": "Linhas ocultas",
+    "@hiddenLines":{
+        "description": "Linhas ocultas"
+    },
+    "lineThickness": "Espessura das Linhas",
+    "@lineThickness":{
+        "description": "Espessura das Linhas"
+    },
+    "thickness": "Espessura",
+    "@thickness":{
+        "description": "Espessura"
+    },
+    "thin": "Fina",
+    "@thin":{
+        "description": "Fina"
+    },
+    "average": "Media",
+    "@average":{
+        "description": "Media"
+    },
+    "thick": "Grossa",
+    "@thick":{
+        "description": "Grossa"
+    },
+    "applySettings": "Aplicar Configurações",
+    "@applySettings":{
+        "description": "Aplicar configurações"
+    },
+    "link": "Link",
+    "@link":{
+        "description": "Link"
     }
 }

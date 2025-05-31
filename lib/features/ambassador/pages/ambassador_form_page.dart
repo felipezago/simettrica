@@ -217,10 +217,10 @@ class _AmbassadorFormPageState extends State<AmbassadorFormPage> {
                                 flex: 11,
                                 child: DefaultTextFormField(
                                   controller: _codeController,
-                                  label: "Link",
+                                  label: localization.link,
                                   enabled: false,
                                   decoration: InputDecoration(
-                                    labelText: "Link",
+                                    labelText: localization.link,
                                     border: OutlineInputBorder(
                                       borderRadius: BorderRadius.circular(10),
                                     ),
@@ -273,8 +273,7 @@ class _AmbassadorFormPageState extends State<AmbassadorFormPage> {
                                   Container(
                                     margin: const EdgeInsets.only(top: 10),
                                     child: Visibility(
-                                      visible:
-                                          !userIsAmbassador,
+                                      visible: !userIsAmbassador,
                                       child: Row(
                                         children: [
                                           Icon(

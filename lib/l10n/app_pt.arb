@@ -144,5 +144,19 @@
   "ambassadorWithSameEmailError": "Já existe um embaixador(a) mesmo email.",
   "ambassadorHasAccount": "Embaixadora possui conta ativa",
   "ambassadorDoesntHaveAccount": "Embaixadora não possui conta ativa",
-  "referredUsers": "Usuários indicados: "
+  "referredUsers": "Usuários indicados: ",
+  "lineOrientation": "Orientação das Linhas",
+  "vertical": "Vertical",
+  "horizontal": "Horizontal",
+  "visibility": "Visibilidade",
+  "showLines": "Mostrar Linhas",
+  "visibleLines": "Linhas visíveis",
+  "hiddenLines": "Linhas ocultas",
+  "lineThickness": "Espessura das Linhas",
+  "thickness": "Espessura",
+  "thin": "Fina",
+  "average": "Media",
+  "thick": "Grossa",
+  "applySettings": "Aplicar Configurações",
+  "link": "Link"
 }

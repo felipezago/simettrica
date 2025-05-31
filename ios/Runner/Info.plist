@@ -94,6 +94,9 @@
 		</dict>
 		</array>
 
+		<key>UIViewControllerBasedStatusBarAppearance</key>
+		<false/>
+
 		<key>SKAdNetworkItems</key>
 		<array>
 		<dict>

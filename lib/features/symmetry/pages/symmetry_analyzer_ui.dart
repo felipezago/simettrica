@@ -7,6 +7,7 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:photo_view/photo_view.dart';
 import 'package:provider/provider.dart';
 import 'package:simettrica/core/components/default_app_bar.dart';
+import 'package:simettrica/core/enums/line_direction.dart';
 import 'package:simettrica/core/tools/image.dart';
 import 'package:simettrica/data/model/customer.dart';
 import 'package:simettrica/features/symmetry/pages/symmetry_analyzer.dart';
@@ -28,25 +29,32 @@ mixin SymmetryAnalyzerUI on SymmetryAnalyzerBase<SymmetryAnalyzer> {
     final ColorScheme colorScheme = Theme.of(context).colorScheme;
     return DefaultAppBar(
       actions: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Visibility(
-              visible: customer == null,
-              child: IconButton(
-                icon: Icon(Icons.person_add_alt, color: colorScheme.onSurface),
-                onPressed: chooseCustomer,
+        Visibility(
+          visible: img != null,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Visibility(
+                visible: customer == null,
+                child: IconButton(
+                  icon: Icon(
+                    Icons.person_add_alt,
+                    color: colorScheme.onSurface,
+                    size: 26,
+                  ),
+                  onPressed: chooseCustomer,
+                ),
               ),
-            ),
-            if (customer != null)
-              GestureDetector(
-                onTap: chooseCustomer,
-                child: getProfilePicture(customer),
-              ),
-            const SizedBox(width: 10),
-            buildMenu(context),
-            const SizedBox(width: 10),
-          ],
+              if (customer != null)
+                GestureDetector(
+                  onTap: chooseCustomer,
+                  child: getProfilePicture(customer),
+                ),
+              const SizedBox(width: 10),
+              buildMenu(context),
+              const SizedBox(width: 10),
+            ],
+          ),
         ),
       ],
     );
@@ -107,12 +115,12 @@ mixin SymmetryAnalyzerUI on SymmetryAnalyzerBase<SymmetryAnalyzer> {
           children: [
             PhotoView.customChild(
               controller: photoController,
-              minScale: 0.5,
+              minScale: 0.1,
               enablePanAlways: true,
               initialScale: PhotoViewComputedScale.covered,
               maxScale: PhotoViewComputedScale.covered * 3,
               backgroundDecoration: const BoxDecoration(color: Colors.black12),
-              disableGestures: freezeImage,
+              disableGestures: settings.freezeImage,
               enableRotation: true,
               basePosition: Alignment.center,
               child: Transform.rotate(
@@ -125,52 +133,53 @@ mixin SymmetryAnalyzerUI on SymmetryAnalyzerBase<SymmetryAnalyzer> {
                 ),
               ),
             ),
-            if (toggleLinesDirection)
-              Stack(
-                children: [
-                  ConnectedHorizontalLines(thickness: lineThickness),
-                  VerticalLine(
-                    position: line1InitialPosition,
-                    thickness: lineThickness,
-                  ),
-                  VerticalLine(
-                    position: line2InitialPosition,
-                    thickness: lineThickness,
-                  ),
-                  VerticalLine(
-                    position: line3InitialPosition,
-                    thickness: lineThickness,
-                  ),
-                  VerticalLine(
-                    position: line4InitialPosition,
-                    color: Colors.white,
-                    thickness: lineThickness,
-                  ),
-                ],
-              )
-            else
-              Stack(
-                children: [
-                  ConnectedVerticalLines(thickness: lineThickness),
-                  HorizontalLine(
-                    position: line1InitialPosition,
-                    thickness: lineThickness,
-                  ),
-                  HorizontalLine(
-                    position: line2InitialPosition,
-                    thickness: lineThickness,
-                  ),
-                  HorizontalLine(
-                    position: line3InitialPosition,
-                    thickness: lineThickness,
-                  ),
-                  HorizontalLine(
-                    position: line4InitialPosition,
-                    color: Colors.white,
-                    thickness: lineThickness,
-                  ),
-                ],
-              ),
+            if (settings.showLines)
+              if (settings.lineDirection == LineDirection.vertical)
+                Stack(
+                  children: [
+                    ConnectedHorizontalLines(thickness: settings.lineThickness),
+                    VerticalLine(
+                      position: line1InitialPosition,
+                      thickness: settings.lineThickness,
+                    ),
+                    VerticalLine(
+                      position: line2InitialPosition,
+                      thickness: settings.lineThickness,
+                    ),
+                    VerticalLine(
+                      position: line3InitialPosition,
+                      thickness: settings.lineThickness,
+                    ),
+                    VerticalLine(
+                      position: line4InitialPosition,
+                      color: Colors.white,
+                      thickness: settings.lineThickness,
+                    ),
+                  ],
+                )
+              else
+                Stack(
+                  children: [
+                    ConnectedVerticalLines(thickness: settings.lineThickness),
+                    HorizontalLine(
+                      position: line1InitialPosition,
+                      thickness: settings.lineThickness,
+                    ),
+                    HorizontalLine(
+                      position: line2InitialPosition,
+                      thickness: settings.lineThickness,
+                    ),
+                    HorizontalLine(
+                      position: line3InitialPosition,
+                      thickness: settings.lineThickness,
+                    ),
+                    HorizontalLine(
+                      position: line4InitialPosition,
+                      color: Colors.white,
+                      thickness: settings.lineThickness,
+                    ),
+                  ],
+                ),
           ],
         ),
       ),
@@ -220,22 +229,23 @@ mixin SymmetryAnalyzerUI on SymmetryAnalyzerBase<SymmetryAnalyzer> {
 
     return [
       IconButton(
-        icon: const Icon(Icons.tune),
+        icon: const Icon(FontAwesomeIcons.sliders, size: 20),
         color: colorScheme.onSurface,
         onPressed: () => showSettingsMenu(context),
       ),
       IconButton(
-        icon: const Icon(Icons.rotate_90_degrees_ccw_sharp),
+        icon: const Icon(FontAwesomeIcons.rotateRight, size: 20),
         color: colorScheme.onSurface,
         onPressed: rotateImage,
       ),
       IconButton(
-        icon: const Icon(FontAwesomeIcons.snowflake),
-        color: freezeImage ? colorScheme.primary : colorScheme.onSurface,
+        icon: const Icon(FontAwesomeIcons.snowflake, size: 20),
+        color:
+            settings.freezeImage ? colorScheme.primary : colorScheme.onSurface,
         onPressed: toggleFreezeImage,
       ),
       IconButton(
-        icon: const Icon(FontAwesomeIcons.check),
+        icon: const Icon(FontAwesomeIcons.check, size: 20),
         color: colorScheme.onSurface,
         onPressed: () async {
           final bool shouldPop = await showSaveImagePreview() ?? false;

@@ -1,16 +1,16 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
-
+import 'package:flutter/services.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:provider/provider.dart';
 import 'package:simettrica/core/components/default_app_bar.dart';
+import 'package:simettrica/core/components/slide_route.dart';
+import 'package:simettrica/core/enums/loading_state.dart';
 import 'package:simettrica/data/model/customer.dart';
 import 'package:simettrica/features/customer/pages/customer_form_page.dart';
 import 'package:simettrica/features/customer/providers/customer.provider.dart';
-import 'package:simettrica/core/components/slide_route.dart';
-import 'package:simettrica/core/enums/loading_state.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class CustomersList extends StatefulWidget {
   final Function(BuildContext context, Customer customer)? onSelectCustomer;
@@ -68,15 +68,24 @@ class _CustomersListState extends State<CustomersList> {
     final TextTheme textTheme = Theme.of(context).textTheme;
     final ColorScheme colorScheme = Theme.of(context).colorScheme;
 
+    SystemChrome.setSystemUIOverlayStyle(
+      SystemUiOverlayStyle(
+        statusBarColor: colorScheme.surface,
+        statusBarIconBrightness: colorScheme.brightness == Brightness.dark
+            ? Brightness.light
+            : Brightness.dark,
+      ),
+    );
+
     return Scaffold(
       appBar: DefaultAppBar(
-          title: localization!.customers,
-          titleColor: colorScheme.primary,
-          leading: Icon(
-            Icons.person,
-            color: colorScheme.primary,
-            size: 24,
-          ),
+        title: localization!.customers,
+        titleColor: colorScheme.primary,
+        leading: Icon(
+          Icons.person,
+          color: colorScheme.primary,
+          size: 24,
+        ),
       ),
       body: SafeArea(
         child: Container(

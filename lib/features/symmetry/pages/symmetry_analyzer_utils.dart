@@ -18,9 +18,11 @@ import 'package:simettrica/core/pages/root.page.dart';
 import 'package:simettrica/core/tools/image.dart';
 import 'package:simettrica/data/model/customer.dart';
 import 'package:simettrica/data/model/customer_image.dart';
+import 'package:simettrica/data/model/symmetry_settings.dart';
 import 'package:simettrica/features/customer/pages/customers_list_page.dart';
 import 'package:simettrica/features/customer/providers/customer.provider.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:simettrica/features/symmetry/pages/symmetry_settings_modal.dart';
 import 'package:simettrica/features/user/providers/screen_index.provider.dart';
 import 'package:simettrica/features/user/providers/user.provider.dart';
 
@@ -34,10 +36,8 @@ abstract class SymmetryAnalyzerBase<T extends StatefulWidget> extends State<T> {
 
   PhotoViewController? photoController;
 
+  SymmetrySettings settings = SymmetrySettings();
   double rotationAngle = 0.0;
-  bool freezeImage = false;
-  bool toggleLinesDirection = true;
-  double lineThickness = 2;
   Orientation? lastOrientation;
 
   Customer? customer;
@@ -104,101 +104,22 @@ abstract class SymmetryAnalyzerBase<T extends StatefulWidget> extends State<T> {
   }
 
   void toggleFreezeImage() {
-    setState(() => freezeImage = !freezeImage);
+    setState(
+      () => settings = settings.copyWith(freezeImage: !settings.freezeImage),
+    );
   }
 
   void showSettingsMenu(BuildContext context) {
-    final AppLocalizations? localization = AppLocalizations.of(context);
-    final TextTheme textTheme = Theme.of(context).textTheme;
-    final ColorScheme colorScheme = Theme.of(context).colorScheme;
-
     showModalBottomSheet(
       context: context,
-      backgroundColor: colorScheme.surface,
+      backgroundColor: Colors.transparent,
       isScrollControlled: true,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(20),
-        ),
+      builder: (context) => SymmetrySettingsModal(
+        settings: settings,
+        onApply: (newSettings) {
+          setState(() => settings = newSettings);
+        },
       ),
-      builder: (BuildContext context) {
-        return StatefulBuilder(builder: (context, innerSetState) {
-          return Wrap(
-            children: [
-              Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      localization!.settings,
-                      style: textTheme.titleLarge!.copyWith(
-                        color: colorScheme.onSurface,
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    ListTile(
-                      leading: Icon(
-                        toggleLinesDirection
-                            ? FontAwesomeIcons.gripLinesVertical
-                            : FontAwesomeIcons.gripLines,
-                        color: colorScheme.onSurface,
-                      ),
-                      title: Text(
-                        localization.reverseLines,
-                        style: textTheme.bodyMedium!.copyWith(
-                          color: colorScheme.onSurface,
-                        ),
-                      ),
-                      onTap: () {
-                        setState(() {
-                          toggleLinesDirection = !toggleLinesDirection;
-                        });
-                        Navigator.pop(context);
-                      },
-                    ),
-                    const SizedBox(height: 16),
-                    Padding(
-                      padding: EdgeInsets.only(left: 20),
-                      child: Text(
-                        localization.linesSize +
-                            lineThickness.toStringAsFixed(1),
-                        style: textTheme.bodyMedium!.copyWith(
-                          color: colorScheme.onSurface,
-                        ),
-                      ),
-                    ),
-                    Slider(
-                      value: lineThickness,
-                      activeColor: colorScheme.primary,
-                      overlayColor:
-                          WidgetStatePropertyAll(colorScheme.onSurface),
-                      secondaryActiveColor: colorScheme.onSurface,
-                      inactiveColor:
-                          colorScheme.onSurface.withValues(alpha: 0.5),
-                      min: 1.0,
-                      max: 3.0,
-                      divisions: 4,
-                      label: lineThickness.toStringAsFixed(1),
-                      onChanged: (newValue) {
-                        innerSetState(() {
-                          lineThickness = newValue;
-                        });
-
-                        setState(() {
-                          lineThickness = newValue;
-                        });
-                      },
-                    ),
-                    const SizedBox(height: 16),
-                  ],
-                ),
-              ),
-            ],
-          );
-        });
-      },
     );
   }
 

@@ -144,5 +144,19 @@
   "ambassadorWithSameEmailError": "An ambassador with same email already exists.",
   "ambassadorHasAccount": "Ambassador has account",
   "ambassadorDoesntHaveAccount": "Ambassador doesn't have account",
-  "referredUsers": "Referred users: {count}"
+  "referredUsers": "Referred users: {count}",
+  "lineOrientation": "Line Orientation",
+  "vertical": "Vertical",
+  "horizontal": "Horizontal",
+  "visibility": "Visibility",
+  "showLines": "Show Lines",
+  "visibleLines": "Visible Lines",
+  "hiddenLines": "Hidden Lines",
+  "lineThickness": "Line Thickness",
+  "thickness": "Thickness",
+  "thin": "Thin",
+  "average": "Average",
+  "thick": "Thick",
+  "applySettings": "Apply Settings",
+  "link": "Link"
 }

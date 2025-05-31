@@ -1,0 +1,1 @@
+enum LineDirection { vertical, horizontal }

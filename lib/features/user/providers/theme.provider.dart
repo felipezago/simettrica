@@ -8,7 +8,7 @@ class ThemeProvider with ChangeNotifier {
   final UserService _userService = UserService();
   ThemeMode _themeMode = ThemeMode.light;
 
-  get currentTheme => _themeMode;
+  ThemeMode get currentTheme => _themeMode;
 
   Future<void> setThemeMode(ThemeMode themeMode, {String? userId}) async {
     _themeMode = themeMode;
