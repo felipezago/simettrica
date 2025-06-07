@@ -155,28 +155,15 @@ class _HomePageState extends State<HomePage> {
 
     user = userProvider.user;
 
-    if (Platform.isAndroid) {
-      SystemChrome.setSystemUIOverlayStyle(
-        SystemUiOverlayStyle(
-          statusBarColor: colorScheme.primary,
-          statusBarIconBrightness: colorScheme.brightness == Brightness.dark
-              ? Brightness.light
-              : Brightness.dark,
-        ),
-      );
-    }
+    SystemChrome.setSystemUIOverlayStyle(
+      SystemUiOverlayStyle(
+        statusBarColor: Platform.isAndroid ? colorScheme.primary : null,
+        statusBarIconBrightness: Brightness.light,
+        statusBarBrightness: Brightness.dark,
+      ),
+    );
 
     return Scaffold(
-      appBar: AppBar(
-        backgroundColor: colorScheme.primary,
-        elevation: 0,
-        toolbarHeight: 0,
-        systemOverlayStyle: SystemUiOverlayStyle(
-          statusBarColor: Platform.isAndroid ? colorScheme.primary : null,
-          statusBarIconBrightness: Brightness.light,
-          statusBarBrightness: Brightness.dark,
-        ),
-      ),
       body: Column(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
@@ -187,85 +174,94 @@ class _HomePageState extends State<HomePage> {
                 Expanded(
                   child: ListView(
                     shrinkWrap: true,
+                    padding: EdgeInsets.zero,
                     children: <Widget>[
                       Container(
-                        height: 180,
+                        height: 180 + MediaQuery.of(context).padding.top,
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.vertical(
                             bottom: Radius.circular(35),
                           ),
                           color: colorScheme.primary,
                         ),
-                        child: Row(
-                          children: <Widget>[
-                            Expanded(
-                              flex: 10,
-                              child: Container(
-                                padding:
-                                    const EdgeInsets.symmetric(horizontal: 32),
-                                alignment: Alignment.centerLeft,
-                                child: Column(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: <Widget>[
-                                    Text(
-                                      "${localization!.welcome},",
-                                      style: textTheme.bodyMedium!.copyWith(
-                                        color: colorScheme.onPrimary,
+                        child: Padding(
+                          padding: EdgeInsets.only(
+                            top: MediaQuery.of(context).padding.top,
+                          ),
+                          child: Row(
+                            children: <Widget>[
+                              Expanded(
+                                flex: 10,
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 32),
+                                  alignment: Alignment.centerLeft,
+                                  child: Column(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: <Widget>[
+                                      Text(
+                                        "${localization!.welcome},",
+                                        style: textTheme.bodyMedium!.copyWith(
+                                          color: colorScheme.onPrimary,
+                                        ),
                                       ),
-                                    ),
-                                    Container(
-                                      margin: const EdgeInsets.only(bottom: 5),
-                                      child: user != null
-                                          ? Row(
-                                              mainAxisAlignment:
-                                                  MainAxisAlignment
-                                                      .spaceBetween,
-                                              children: <Widget>[
-                                                Flexible(
-                                                  child: Text(
-                                                    user!.name ??
-                                                        localization.unknown,
-                                                    style: textTheme
-                                                        .headlineMedium!
-                                                        .copyWith(
-                                                      color:
-                                                          colorScheme.onPrimary,
+                                      Container(
+                                        margin:
+                                            const EdgeInsets.only(bottom: 5),
+                                        child: user != null
+                                            ? Row(
+                                                mainAxisAlignment:
+                                                    MainAxisAlignment
+                                                        .spaceBetween,
+                                                children: <Widget>[
+                                                  Flexible(
+                                                    child: Text(
+                                                      user!.name ??
+                                                          localization.unknown,
+                                                      style: textTheme
+                                                          .headlineMedium!
+                                                          .copyWith(
+                                                        color: colorScheme
+                                                            .onPrimary,
+                                                      ),
                                                     ),
                                                   ),
+                                                ],
+                                              )
+                                            : SkeletonAnimation(
+                                                shimmerColor: Colors.grey,
+                                                borderRadius:
+                                                    BorderRadius.circular(20),
+                                                shimmerDuration: 1000,
+                                                child: Container(
+                                                  height: 35,
+                                                  width: 250,
+                                                  decoration: BoxDecoration(
+                                                    color: Colors.grey[300],
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            20),
+                                                  ),
+                                                  margin: const EdgeInsets.only(
+                                                      top: 20),
                                                 ),
-                                              ],
-                                            )
-                                          : SkeletonAnimation(
-                                              shimmerColor: Colors.grey,
-                                              borderRadius:
-                                                  BorderRadius.circular(20),
-                                              shimmerDuration: 1000,
-                                              child: Container(
-                                                height: 35,
-                                                width: 250,
-                                                decoration: BoxDecoration(
-                                                  color: Colors.grey[300],
-                                                  borderRadius:
-                                                      BorderRadius.circular(20),
-                                                ),
-                                                margin: const EdgeInsets.only(
-                                                    top: 20),
                                               ),
-                                            ),
-                                    ),
-                                  ],
+                                      ),
+                                    ],
+                                  ),
                                 ),
                               ),
-                            ),
-                            Padding(
-                              padding: const EdgeInsets.only(right: 20),
-                              child: CircleAvatar(
-                                backgroundImage: getProfilePicture(),
-                                radius: 40,
+                              Padding(
+                                padding: const EdgeInsets.only(right: 20),
+                                child: CircleAvatar(
+                                  backgroundImage: getProfilePicture(),
+                                  radius: 40,
+                                ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
                       SingleChildScrollView(

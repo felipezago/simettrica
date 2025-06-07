@@ -60,6 +60,7 @@ class _SignupPageState extends State<SignupPage> {
       indicationCode: indicationCode,
     );
     if (response != null) {
+      loaderOverlay.hide();
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(getErrorSnackBar(response));
     } else {

@@ -46,13 +46,11 @@
 		<key>UIApplicationSupportsIndirectInputEvents</key>
 		<true/>
 		<key>NSCameraUsageDescription</key>
-		<string>Allow access to camera</string>
-		<key>NSMicrophoneUsageDescription</key>
-		<string>Allow access to microphone for video recording</string>
+		<string>Usamos a câmera para tirar fotos do rosto dos clientes e aplicar linhas de simetria para fins estéticos.</string>
 		<key>NSPhotoLibraryUsageDescription</key>
-		<string>Allow access to photo library</string>
+		<string>Permite que você selecione fotos existentes da galeria para aplicar as linhas de simetria facial no app.</string>
 		<key>NSPhotoLibraryAddUsageDescription</key>
-		<string>Allow access to photo library usage</string>
+		<string>Usamos isso para salvar imagens editadas com linhas de simetria na sua galeria.</string>
 		<key>GADApplicationIdentifier</key>
 		<string>ca-app-pub-2500071389881877~3506675407</string>
 		<key>LSApplicationQueriesSchemes</key>
@@ -82,7 +80,7 @@
 		<key>com.apple.developer.team-identifier</key>
 		<string>7DJ665JNLA</string>
 		<key>NSUserTrackingUsageDescription</key>
-		<string>Esse app usa dados para personalizar sua experiência.</string>
+		<string>Permitimos o rastreamento para exibir anúncios personalizados com base na sua atividade e uso do app.</string>
 
 		<key>CFBundleURLTypes</key>
 		<array>

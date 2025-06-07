@@ -32,7 +32,7 @@ class AmbassadorProvider extends BaseProvider {
   }
 
   Future<Ambassador?> getByEmail(String email) async {
-        setLoadingState(LoadingState.loading);
+    setLoadingState(LoadingState.loading);
 
     Ambassador? amb;
     try {
@@ -100,7 +100,10 @@ class AmbassadorProvider extends BaseProvider {
 
     await _userService.currentUser!.reload();
     final UserProfile user = await _userService.getUserDetails();
-    _userService.updateUser(user.copyWith(permission: Permission.ambassador));
+
+    if (user.permission != Permission.admin) {
+      _userService.updateUser(user.copyWith(permission: Permission.ambassador));
+    }
   }
 
   Future<void> countUsersWithIndicationCode(String email) async {
