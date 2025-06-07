@@ -68,6 +68,7 @@ class _SettingsPageState extends State<SettingsPage> {
         statusBarIconBrightness: colorScheme.brightness == Brightness.dark
             ? Brightness.light
             : Brightness.dark,
+        statusBarBrightness: colorScheme.brightness,
       ),
     );
 

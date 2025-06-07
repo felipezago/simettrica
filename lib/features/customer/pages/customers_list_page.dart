@@ -74,6 +74,7 @@ class _CustomersListState extends State<CustomersList> {
         statusBarIconBrightness: colorScheme.brightness == Brightness.dark
             ? Brightness.light
             : Brightness.dark,
+        statusBarBrightness: colorScheme.brightness,
       ),
     );
 

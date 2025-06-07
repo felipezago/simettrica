@@ -10,6 +10,7 @@ import 'package:loader_overlay/loader_overlay.dart';
 import 'package:provider/provider.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
 import 'package:purchases_ui_flutter/purchases_ui_flutter.dart';
+import 'package:simettrica/core/components/default_app_bar.dart';
 import 'package:simettrica/core/components/shortcut_card.dart';
 import 'package:simettrica/core/components/slide_route.dart';
 import 'package:simettrica/core/tools/ads.dart';
@@ -155,322 +156,297 @@ class _HomePageState extends State<HomePage> {
 
     user = userProvider.user;
 
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle(
+    SystemChrome.setSystemUIOverlayStyle(
+      SystemUiOverlayStyle(
         statusBarColor:
-            Platform.isAndroid ? colorScheme.primary : Colors.transparent,
-        statusBarIconBrightness: Brightness.light,
-        statusBarBrightness: Brightness.dark,
+            Platform.isAndroid ? colorScheme.primary.withAlpha(200) : null,
+        statusBarIconBrightness: Brightness.light, // Android
+        statusBarBrightness: Brightness.dark, // iOS
       ),
-      child: Material(
-        color: colorScheme.primary, // Força a cor primária em toda a tela
-        child: SafeArea(
-          top: false, // Permite que o conteúdo se estenda até a status bar
-          child: Column(
-            children: [
-              // Header que se estende até a status bar
-              Container(
-                height: 180 + MediaQuery.of(context).padding.top,
-                width: double.infinity,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.vertical(
-                    bottom: Radius.circular(35),
-                  ),
-                  color: colorScheme.primary,
-                ),
-                child: Padding(
-                  padding: EdgeInsets.only(
-                    top: MediaQuery.of(context).padding.top,
-                  ),
-                  child: Row(
-                    children: <Widget>[
-                      Expanded(
-                        flex: 10,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 32),
-                          alignment: Alignment.centerLeft,
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: <Widget>[
-                              Text(
-                                "${localization!.welcome},",
-                                style: textTheme.bodyMedium!.copyWith(
-                                  color: colorScheme.onPrimary,
-                                ),
-                              ),
-                              Container(
-                                margin: const EdgeInsets.only(bottom: 5),
-                                child: user != null
-                                    ? Row(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.spaceBetween,
-                                        children: <Widget>[
-                                          Flexible(
-                                            child: Text(
-                                              user!.name ??
-                                                  localization.unknown,
-                                              style: textTheme.headlineMedium!
-                                                  .copyWith(
-                                                color: colorScheme.onPrimary,
-                                              ),
-                                            ),
-                                          ),
-                                        ],
-                                      )
-                                    : SkeletonAnimation(
-                                        shimmerColor: Colors.grey,
-                                        borderRadius: BorderRadius.circular(20),
-                                        shimmerDuration: 1000,
-                                        child: Container(
-                                          height: 35,
-                                          width: 250,
-                                          decoration: BoxDecoration(
-                                            color: Colors.grey[300],
-                                            borderRadius:
-                                                BorderRadius.circular(20),
-                                          ),
-                                          margin:
-                                              const EdgeInsets.only(top: 20),
-                                        ),
-                                      ),
-                              ),
-                            ],
+    );
+
+    return Scaffold(
+      appBar: DefaultAppBar(
+        title: "Home",
+        backgroundColor: colorScheme.primary,
+        automaticallyImplyLeading: false,
+      ),
+      body: Column(
+        children: [
+          // Header que se estende até a status bar
+          Container(
+            height: 180,
+            width: double.infinity,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.vertical(
+                bottom: Radius.circular(35),
+              ),
+              color: colorScheme.primary,
+            ),
+            child: Row(
+              children: <Widget>[
+                Expanded(
+                  flex: 10,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 32),
+                    alignment: Alignment.centerLeft,
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Text(
+                          "${localization!.welcome},",
+                          style: textTheme.bodyMedium!.copyWith(
+                            color: colorScheme.onPrimary,
                           ),
                         ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.only(right: 20),
-                        child: CircleAvatar(
-                          backgroundImage: getProfilePicture(),
-                          radius: 40,
+                        Container(
+                          margin: const EdgeInsets.only(bottom: 5),
+                          child: user != null
+                              ? Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  children: <Widget>[
+                                    Flexible(
+                                      child: Text(
+                                        user!.name ?? localization.unknown,
+                                        style:
+                                            textTheme.headlineMedium!.copyWith(
+                                          color: colorScheme.onPrimary,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                )
+                              : SkeletonAnimation(
+                                  shimmerColor: Colors.grey,
+                                  borderRadius: BorderRadius.circular(20),
+                                  shimmerDuration: 1000,
+                                  child: Container(
+                                    height: 35,
+                                    width: 250,
+                                    decoration: BoxDecoration(
+                                      color: Colors.grey[300],
+                                      borderRadius: BorderRadius.circular(20),
+                                    ),
+                                    margin: const EdgeInsets.only(top: 20),
+                                  ),
+                                ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
-              ),
-              // Resto do conteúdo
-              Expanded(
-                child: Container(
-                  color: Theme.of(context).scaffoldBackgroundColor,
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Expanded(
-                        child: SingleChildScrollView(
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 20),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: <Widget>[
-                                Visibility(
-                                  visible: !userProvider.isPremium,
-                                  child: Container(
-                                    margin: const EdgeInsets.only(top: 20),
-                                    child: Row(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.center,
-                                      children: [
-                                        Expanded(
-                                          flex: 3,
-                                          child: Row(
-                                            mainAxisAlignment:
-                                                MainAxisAlignment.end,
-                                            children: [
-                                              Text(
-                                                userProvider
-                                                            .remainingAttempts <=
-                                                        0
-                                                    ? localization
-                                                        .noRemainingUses
-                                                    : localization
-                                                        .remainingUses,
-                                                style: textTheme.titleMedium!
-                                                    .copyWith(
-                                                  color: colorScheme.onSurface,
-                                                ),
-                                              ),
-                                              if (userProvider
-                                                      .remainingAttempts <=
-                                                  0)
-                                                GestureDetector(
-                                                  onTap: () async {
-                                                    final bool isRewarded =
-                                                        await userProvider
-                                                            .isRewarded();
-                                                    if (!context.mounted)
-                                                      return;
-                                                    await showLimitExceededDialog(
-                                                      context,
-                                                      isRewarded: isRewarded,
-                                                      onRewarded: () {
-                                                        userProvider
-                                                            .setRewarded();
-                                                        userProvider
-                                                            .updateQty(-1);
-                                                        Navigator.of(context)
-                                                            .pop();
-                                                      },
-                                                    );
+                Padding(
+                  padding: const EdgeInsets.only(right: 20),
+                  child: CircleAvatar(
+                    backgroundImage: getProfilePicture(),
+                    radius: 40,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          // Resto do conteúdo
+          Expanded(
+            child: Container(
+              color: Theme.of(context).scaffoldBackgroundColor,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Expanded(
+                    child: SingleChildScrollView(
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 20),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Visibility(
+                              visible: !userProvider.isPremium,
+                              child: Container(
+                                margin: const EdgeInsets.only(top: 20),
+                                child: Row(
+                                  crossAxisAlignment: CrossAxisAlignment.center,
+                                  children: [
+                                    Expanded(
+                                      flex: 3,
+                                      child: Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.end,
+                                        children: [
+                                          Text(
+                                            userProvider.remainingAttempts <= 0
+                                                ? localization.noRemainingUses
+                                                : localization.remainingUses,
+                                            style:
+                                                textTheme.titleMedium!.copyWith(
+                                              color: colorScheme.onSurface,
+                                            ),
+                                          ),
+                                          if (userProvider.remainingAttempts <=
+                                              0)
+                                            GestureDetector(
+                                              onTap: () async {
+                                                final bool isRewarded =
+                                                    await userProvider
+                                                        .isRewarded();
+                                                if (!context.mounted) return;
+                                                await showLimitExceededDialog(
+                                                  context,
+                                                  isRewarded: isRewarded,
+                                                  onRewarded: () {
+                                                    userProvider.setRewarded();
+                                                    userProvider.updateQty(-1);
+                                                    Navigator.of(context).pop();
                                                   },
-                                                  child: Padding(
-                                                    padding: EdgeInsets.only(
-                                                        left: 5),
-                                                    child: TextButton(
-                                                      style:
-                                                          TextButton.styleFrom(
-                                                        padding:
-                                                            EdgeInsets.zero,
-                                                        minimumSize: Size(0, 0),
-                                                        tapTargetSize:
-                                                            MaterialTapTargetSize
-                                                                .shrinkWrap,
-                                                      ),
-                                                      onPressed: () async {
-                                                        final PaywallResult
-                                                            result =
-                                                            await RevenueCatUI
-                                                                .presentPaywallIfNeeded(
-                                                          "premium",
-                                                          displayCloseButton:
-                                                              true,
-                                                        );
+                                                );
+                                              },
+                                              child: Padding(
+                                                padding:
+                                                    EdgeInsets.only(left: 5),
+                                                child: TextButton(
+                                                  style: TextButton.styleFrom(
+                                                    padding: EdgeInsets.zero,
+                                                    minimumSize: Size(0, 0),
+                                                    tapTargetSize:
+                                                        MaterialTapTargetSize
+                                                            .shrinkWrap,
+                                                  ),
+                                                  onPressed: () async {
+                                                    final PaywallResult result =
+                                                        await RevenueCatUI
+                                                            .presentPaywallIfNeeded(
+                                                      "premium",
+                                                      displayCloseButton: true,
+                                                    );
 
-                                                        if (result ==
-                                                                PaywallResult
-                                                                    .purchased ||
-                                                            result ==
-                                                                PaywallResult
-                                                                    .restored) {
-                                                          await userProvider
-                                                              .checkUserPermission();
-                                                        }
-                                                      },
-                                                      child: Text(
-                                                        localization
-                                                            .findOutMore,
-                                                        style: textTheme
-                                                            .titleMedium!
-                                                            .copyWith(
-                                                          color:
-                                                              Colors.blueAccent,
-                                                        ),
-                                                      ),
+                                                    if (result ==
+                                                            PaywallResult
+                                                                .purchased ||
+                                                        result ==
+                                                            PaywallResult
+                                                                .restored) {
+                                                      await userProvider
+                                                          .checkUserPermission();
+                                                    }
+                                                  },
+                                                  child: Text(
+                                                    localization.findOutMore,
+                                                    style: textTheme
+                                                        .titleMedium!
+                                                        .copyWith(
+                                                      color: Colors.blueAccent,
                                                     ),
                                                   ),
                                                 ),
-                                              const SizedBox(width: 10),
-                                              if (userProvider
-                                                      .remainingAttempts >
-                                                  0)
-                                                ...List.generate(
-                                                  userProvider.maxUsage,
-                                                  (index) => Icon(
-                                                    index <
-                                                            userProvider
-                                                                .remainingAttempts
-                                                        ? Icons.favorite
-                                                        : Icons.favorite_border,
-                                                    color: index <
-                                                            userProvider
-                                                                .remainingAttempts
-                                                        ? Theme.of(context)
-                                                            .colorScheme
-                                                            .primary
-                                                        : Colors.grey,
-                                                    size: 25,
-                                                  ),
-                                                ),
-                                            ],
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                                Container(
-                                  margin:
-                                      const EdgeInsets.only(top: 10, bottom: 5),
-                                  child: Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Text(
-                                        localization.shortcuts,
-                                        style: textTheme.titleMedium!.copyWith(
-                                          color: colorScheme.onSurface,
-                                        ),
+                                              ),
+                                            ),
+                                          const SizedBox(width: 10),
+                                          if (userProvider.remainingAttempts >
+                                              0)
+                                            ...List.generate(
+                                              userProvider.maxUsage,
+                                              (index) => Icon(
+                                                index <
+                                                        userProvider
+                                                            .remainingAttempts
+                                                    ? Icons.favorite
+                                                    : Icons.favorite_border,
+                                                color: index <
+                                                        userProvider
+                                                            .remainingAttempts
+                                                    ? Theme.of(context)
+                                                        .colorScheme
+                                                        .primary
+                                                    : Colors.grey,
+                                                size: 25,
+                                              ),
+                                            ),
+                                        ],
                                       ),
-                                    ],
-                                  ),
+                                    ),
+                                  ],
                                 ),
-                                ShortcutCard(
-                                  onTap: startSymmetry,
-                                  title: localization.symmetry,
-                                  description: localization.startSymmetry,
-                                  leadingIcon: Iconsax.camera,
-                                ),
-                                const SizedBox(height: 10),
-                                ShortcutCard(
-                                  onTap: () => Navigator.of(context).push(
-                                    SlideRightRoute(
-                                      page: const PreferencesPage(),
+                              ),
+                            ),
+                            Container(
+                              margin: const EdgeInsets.only(top: 10, bottom: 5),
+                              child: Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text(
+                                    localization.shortcuts,
+                                    style: textTheme.titleMedium!.copyWith(
+                                      color: colorScheme.onSurface,
                                     ),
                                   ),
-                                  title: localization.preferences,
-                                  description:
-                                      localization.customizeAppDescription,
-                                  leadingIcon: Iconsax.setting_5,
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                      if (_isAdLoaded && !userProvider.isPremium)
-                        Column(
-                          children: [
-                            Center(
-                              child: GestureDetector(
-                                onTap: () async {
-                                  PaywallResult result =
-                                      await RevenueCatUI.presentPaywall(
-                                          displayCloseButton: true);
-
-                                  if (result == PaywallResult.purchased ||
-                                      result == PaywallResult.restored) {
-                                    await userProvider.checkUserPermission();
-                                  }
-                                },
-                                child: Text(
-                                  localization.removeAds,
-                                  style: textTheme.bodySmall!.copyWith(
-                                    color: colorScheme.onSurface,
-                                  ),
-                                ),
+                                ],
                               ),
                             ),
-                            const SizedBox(height: 5),
-                            Align(
-                              alignment: Alignment.bottomCenter,
-                              child: SafeArea(
-                                child: SizedBox(
-                                  width: _bannerAd.size.width.toDouble(),
-                                  height: _bannerAd.size.height.toDouble(),
-                                  child: AdWidget(ad: _bannerAd),
+                            ShortcutCard(
+                              onTap: startSymmetry,
+                              title: localization.symmetry,
+                              description: localization.startSymmetry,
+                              leadingIcon: Iconsax.camera,
+                            ),
+                            const SizedBox(height: 10),
+                            ShortcutCard(
+                              onTap: () => Navigator.of(context).push(
+                                SlideRightRoute(
+                                  page: const PreferencesPage(),
                                 ),
                               ),
+                              title: localization.preferences,
+                              description: localization.customizeAppDescription,
+                              leadingIcon: Iconsax.setting_5,
                             ),
                           ],
                         ),
-                    ],
+                      ),
+                    ),
                   ),
-                ),
+                  if (_isAdLoaded && !userProvider.isPremium)
+                    Column(
+                      children: [
+                        Center(
+                          child: GestureDetector(
+                            onTap: () async {
+                              PaywallResult result =
+                                  await RevenueCatUI.presentPaywall(
+                                      displayCloseButton: true);
+
+                              if (result == PaywallResult.purchased ||
+                                  result == PaywallResult.restored) {
+                                await userProvider.checkUserPermission();
+                              }
+                            },
+                            child: Text(
+                              localization.removeAds,
+                              style: textTheme.bodySmall!.copyWith(
+                                color: colorScheme.onSurface,
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 5),
+                        Align(
+                          alignment: Alignment.bottomCenter,
+                          child: SafeArea(
+                            child: SizedBox(
+                              width: _bannerAd.size.width.toDouble(),
+                              height: _bannerAd.size.height.toDouble(),
+                              child: AdWidget(ad: _bannerAd),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                ],
               ),
-            ],
+            ),
           ),
-        ),
+        ],
       ),
     );
   }
