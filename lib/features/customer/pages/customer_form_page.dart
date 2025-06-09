@@ -273,6 +273,16 @@ class _CustomerFormPageState extends State<CustomerFormPage> {
         Provider.of<CustomerProvider>(context, listen: false);
     final ColorScheme colorScheme = Theme.of(context).colorScheme;
 
+    SystemChrome.setSystemUIOverlayStyle(
+      SystemUiOverlayStyle(
+        statusBarColor: colorScheme.surface,
+        statusBarIconBrightness: colorScheme.brightness == Brightness.dark
+            ? Brightness.light
+            : Brightness.dark,
+        statusBarBrightness: colorScheme.brightness,
+      ),
+    );
+
     return Scaffold(
       backgroundColor: colorScheme.surface,
       appBar: DefaultAppBar(

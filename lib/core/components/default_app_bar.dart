@@ -41,12 +41,12 @@ class DefaultAppBar extends StatelessWidget implements PreferredSizeWidget {
       foregroundColor: colorScheme.primary,
       actions: actions,
       automaticallyImplyLeading: automaticallyImplyLeading,
-      /*systemOverlayStyle: SystemUiOverlayStyle(
+      systemOverlayStyle: SystemUiOverlayStyle(
         statusBarColor: backgroundColor,
         statusBarIconBrightness:
             brightness == Brightness.dark ? Brightness.light : Brightness.dark,
         statusBarBrightness: brightness,
-      ),*/
+      ),
       bottom: PreferredSize(
         preferredSize: Size.fromHeight(4.0),
         child: Container(color: colorScheme.primary, height: 1),

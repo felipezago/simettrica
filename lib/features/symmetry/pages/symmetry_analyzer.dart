@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:simettrica/data/model/customer.dart';
 import 'symmetry_analyzer_utils.dart';
 import 'symmetry_analyzer_ui.dart';
@@ -28,6 +29,18 @@ class _SymmetryAnalyzerState extends SymmetryAnalyzerBase<SymmetryAnalyzer>
 
   @override
   Widget build(BuildContext context) {
+    final ColorScheme colorScheme = Theme.of(context).colorScheme;
+
+    SystemChrome.setSystemUIOverlayStyle(
+      SystemUiOverlayStyle(
+        statusBarColor: colorScheme.surface,
+        statusBarIconBrightness: colorScheme.brightness == Brightness.dark
+            ? Brightness.light
+            : Brightness.dark,
+        statusBarBrightness: colorScheme.brightness,
+      ),
+    );
+
     return Scaffold(
       appBar: buildAppBar(context, customer, chooseCustomer),
       body: buildBody(context),

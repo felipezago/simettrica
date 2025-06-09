@@ -78,6 +78,8 @@ void main() async {
   );
 }
 
+final RouteObserver<PageRoute> routeObserver = RouteObserver<PageRoute>();
+
 class Simettrica extends StatefulWidget {
   static final GlobalKey<NavigatorState> navigatorKey =
       GlobalKey<NavigatorState>();
@@ -95,6 +97,7 @@ class _SimettricaState extends State<Simettrica> {
         Provider.of<LanguageProvider>(context);
 
     return MaterialApp(
+      navigatorObservers: [routeObserver],
       title: "Simettrica",
       debugShowCheckedModeBanner: false,
       navigatorKey: Simettrica.navigatorKey,

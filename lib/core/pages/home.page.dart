@@ -10,7 +10,6 @@ import 'package:loader_overlay/loader_overlay.dart';
 import 'package:provider/provider.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
 import 'package:purchases_ui_flutter/purchases_ui_flutter.dart';
-import 'package:simettrica/core/components/default_app_bar.dart';
 import 'package:simettrica/core/components/shortcut_card.dart';
 import 'package:simettrica/core/components/slide_route.dart';
 import 'package:simettrica/core/tools/ads.dart';
@@ -19,6 +18,7 @@ import 'package:simettrica/data/model/user.dart';
 import 'package:simettrica/features/symmetry/pages/symmetry_analyzer.dart';
 import 'package:simettrica/features/user/pages/preferences_page.dart';
 import 'package:simettrica/features/user/providers/user.provider.dart';
+import 'package:simettrica/main.dart';
 import 'package:skeleton_text/skeleton_text.dart';
 
 class HomePage extends StatefulWidget {
@@ -28,7 +28,7 @@ class HomePage extends StatefulWidget {
   State<HomePage> createState() => _HomePageState();
 }
 
-class _HomePageState extends State<HomePage> {
+class _HomePageState extends State<HomePage> with RouteAware {
   late BannerAd _bannerAd;
   bool _isAdLoaded = false;
 
@@ -42,6 +42,39 @@ class _HomePageState extends State<HomePage> {
     loadAds();
 
     WidgetsBinding.instance.addPostFrameCallback((_) => fetchUserData());
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+
+    routeObserver.subscribe(this, ModalRoute.of(context)! as PageRoute);
+  }
+
+  @override
+  void didPopNext() {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      await Future.delayed(Duration(milliseconds: 200));
+      if (mounted) {
+        setState(setStatusBarColor);
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    routeObserver.unsubscribe(this);
+    super.dispose();
+  }
+
+  void setStatusBarColor() {
+    SystemChrome.setSystemUIOverlayStyle(
+      SystemUiOverlayStyle(
+        statusBarColor: Theme.of(context).colorScheme.primary,
+        statusBarIconBrightness: Brightness.light,
+        statusBarBrightness: Brightness.dark,
+      ),
+    );
   }
 
   Future<void> fetchUserData() async {
@@ -156,10 +189,10 @@ class _HomePageState extends State<HomePage> {
 
     user = userProvider.user;
 
+    setStatusBarColor();
+
     return Scaffold(
-      // Define a cor de fundo do Scaffold para primary no iOS
       backgroundColor: colorScheme.primary,
-      appBar: AppBar(),
       body: Column(
         children: [
           Container(

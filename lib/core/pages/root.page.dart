@@ -60,6 +60,8 @@ class _RootPageState extends State<RootPage> {
   Widget build(BuildContext context) {
     final ScreenIndexProvider screenIndexProvider =
         Provider.of<ScreenIndexProvider>(context);
+    final colorScheme = Theme.of(context).colorScheme;
+
     selectedIndex = screenIndexProvider.currentIndex;
 
     return NavigatorPopHandler(
@@ -69,7 +71,9 @@ class _RootPageState extends State<RootPage> {
         navigator.pop();
       },
       child: Scaffold(
-        backgroundColor: Theme.of(context).colorScheme.primary,
+        backgroundColor: selectedIndex == ScreenIndex.home
+            ? colorScheme.primary
+            : colorScheme.surface,
         extendBody: true,
         extendBodyBehindAppBar: true,
         body: SafeArea(
