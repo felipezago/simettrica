@@ -195,15 +195,9 @@ class _HomePageState extends State<HomePage> with RouteAware {
       backgroundColor: colorScheme.primary,
       body: Column(
         children: [
-          Container(
+          SizedBox(
             height: 180,
             width: double.infinity,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.vertical(
-                bottom: Radius.circular(35),
-              ),
-              color: colorScheme.primary, // Mantém a cor para o arredondamento
-            ),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 32),
               child: Row(
@@ -267,10 +261,20 @@ class _HomePageState extends State<HomePage> with RouteAware {
               ),
             ),
           ),
-          // Resto do conteúdo
           Expanded(
             child: Container(
-              color: colorScheme.surface, // Cor surface
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.vertical(top: Radius.circular(35)),
+                color: colorScheme.surface,
+                boxShadow: [
+                  BoxShadow(
+                    color: colorScheme.surface.withValues(alpha: 0.3),
+                    blurRadius: 12.0,
+                    spreadRadius: 4.0,
+                    offset: const Offset(0, -4),
+                  ),
+                ],
+              ),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -391,6 +395,7 @@ class _HomePageState extends State<HomePage> with RouteAware {
                             ),
                             Container(
                               margin: const EdgeInsets.only(top: 20, bottom: 5),
+                              padding: EdgeInsets.all(10),
                               child: Row(
                                 mainAxisAlignment:
                                     MainAxisAlignment.spaceBetween,
