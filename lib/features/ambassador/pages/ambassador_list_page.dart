@@ -53,6 +53,7 @@ class _AmbassadorListPageState extends State<AmbassadorListPage> {
 
     return Scaffold(
       appBar: DefaultAppBar(
+        backgroundColor: colorScheme.surface,
         title: localization!.ambassors,
         automaticallyImplyLeading: true,
       ),

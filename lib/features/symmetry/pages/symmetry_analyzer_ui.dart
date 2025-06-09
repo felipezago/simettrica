@@ -28,6 +28,7 @@ mixin SymmetryAnalyzerUI on SymmetryAnalyzerBase<SymmetryAnalyzer> {
   ) {
     final ColorScheme colorScheme = Theme.of(context).colorScheme;
     return DefaultAppBar(
+      backgroundColor: colorScheme.surface,
       actions: [
         Visibility(
           visible: img != null,

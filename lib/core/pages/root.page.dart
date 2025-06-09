@@ -69,6 +69,9 @@ class _RootPageState extends State<RootPage> {
         navigator.pop();
       },
       child: Scaffold(
+        backgroundColor: Theme.of(context).colorScheme.primary,
+        extendBody: true,
+        extendBodyBehindAppBar: true,
         body: SafeArea(
           child: allPages[selectedIndex.value],
         ),

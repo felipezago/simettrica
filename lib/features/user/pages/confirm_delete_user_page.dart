@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:simettrica/core/components/default_app_bar.dart';
 import 'package:simettrica/features/user/pages/login_page.dart';
@@ -61,7 +62,9 @@ class _ConfirmDeleteUserPageState extends State<ConfirmDeleteUserPage> {
     final ColorScheme colorScheme = Theme.of(context).colorScheme;
 
     return Scaffold(
-      appBar: DefaultAppBar(),
+      appBar: DefaultAppBar(
+        backgroundColor: colorScheme.surface,
+      ),
       body: SafeArea(
         child: SingleChildScrollView(
           child: Container(

@@ -62,18 +62,9 @@ class _SettingsPageState extends State<SettingsPage> {
     final TextTheme textTheme = Theme.of(context).textTheme;
     final ColorScheme colorScheme = Theme.of(context).colorScheme;
 
-    SystemChrome.setSystemUIOverlayStyle(
-      SystemUiOverlayStyle(
-        statusBarColor: colorScheme.surface,
-        statusBarIconBrightness: colorScheme.brightness == Brightness.dark
-            ? Brightness.light
-            : Brightness.dark,
-        statusBarBrightness: colorScheme.brightness,
-      ),
-    );
-
     return Scaffold(
       appBar: DefaultAppBar(
+        backgroundColor: colorScheme.surface,
         title: localization!.settings,
         titleColor: colorScheme.primary,
         leading: Icon(

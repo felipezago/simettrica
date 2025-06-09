@@ -156,24 +156,12 @@ class _HomePageState extends State<HomePage> {
 
     user = userProvider.user;
 
-    SystemChrome.setSystemUIOverlayStyle(
-      SystemUiOverlayStyle(
-        statusBarColor:
-            Platform.isAndroid ? colorScheme.primary.withAlpha(200) : null,
-        statusBarIconBrightness: Brightness.light, // Android
-        statusBarBrightness: Brightness.dark, // iOS
-      ),
-    );
-
     return Scaffold(
-      appBar: DefaultAppBar(
-        title: "Home",
-        backgroundColor: colorScheme.primary,
-        automaticallyImplyLeading: false,
-      ),
+      // Define a cor de fundo do Scaffold para primary no iOS
+      backgroundColor: colorScheme.primary,
+      appBar: AppBar(),
       body: Column(
         children: [
-          // Header que se estende até a status bar
           Container(
             height: 180,
             width: double.infinity,
@@ -181,76 +169,75 @@ class _HomePageState extends State<HomePage> {
               borderRadius: BorderRadius.vertical(
                 bottom: Radius.circular(35),
               ),
-              color: colorScheme.primary,
+              color: colorScheme.primary, // Mantém a cor para o arredondamento
             ),
-            child: Row(
-              children: <Widget>[
-                Expanded(
-                  flex: 10,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 32),
-                    alignment: Alignment.centerLeft,
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        Text(
-                          "${localization!.welcome},",
-                          style: textTheme.bodyMedium!.copyWith(
-                            color: colorScheme.onPrimary,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 32),
+              child: Row(
+                children: <Widget>[
+                  Expanded(
+                    flex: 10,
+                    child: Container(
+                      alignment: Alignment.centerLeft,
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Text(
+                            "${localization!.welcome},",
+                            style: textTheme.bodyMedium!.copyWith(
+                              color: colorScheme.onPrimary,
+                            ),
                           ),
-                        ),
-                        Container(
-                          margin: const EdgeInsets.only(bottom: 5),
-                          child: user != null
-                              ? Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
-                                  children: <Widget>[
-                                    Flexible(
-                                      child: Text(
-                                        user!.name ?? localization.unknown,
-                                        style:
-                                            textTheme.headlineMedium!.copyWith(
-                                          color: colorScheme.onPrimary,
+                          Container(
+                            margin: const EdgeInsets.only(bottom: 5),
+                            child: user != null
+                                ? Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                    children: <Widget>[
+                                      Flexible(
+                                        child: Text(
+                                          user!.name ?? localization.unknown,
+                                          style: textTheme.headlineMedium!
+                                              .copyWith(
+                                            color: colorScheme.onPrimary,
+                                          ),
                                         ),
                                       ),
+                                    ],
+                                  )
+                                : SkeletonAnimation(
+                                    shimmerColor: Colors.grey,
+                                    borderRadius: BorderRadius.circular(20),
+                                    shimmerDuration: 1000,
+                                    child: Container(
+                                      height: 35,
+                                      width: 250,
+                                      decoration: BoxDecoration(
+                                        color: Colors.grey[300],
+                                        borderRadius: BorderRadius.circular(20),
+                                      ),
+                                      margin: const EdgeInsets.only(top: 20),
                                     ),
-                                  ],
-                                )
-                              : SkeletonAnimation(
-                                  shimmerColor: Colors.grey,
-                                  borderRadius: BorderRadius.circular(20),
-                                  shimmerDuration: 1000,
-                                  child: Container(
-                                    height: 35,
-                                    width: 250,
-                                    decoration: BoxDecoration(
-                                      color: Colors.grey[300],
-                                      borderRadius: BorderRadius.circular(20),
-                                    ),
-                                    margin: const EdgeInsets.only(top: 20),
                                   ),
-                                ),
-                        ),
-                      ],
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.only(right: 20),
-                  child: CircleAvatar(
+                  CircleAvatar(
                     backgroundImage: getProfilePicture(),
                     radius: 40,
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
           // Resto do conteúdo
           Expanded(
             child: Container(
-              color: Theme.of(context).scaffoldBackgroundColor,
+              color: colorScheme.surface, // Cor surface
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -370,7 +357,7 @@ class _HomePageState extends State<HomePage> {
                               ),
                             ),
                             Container(
-                              margin: const EdgeInsets.only(top: 10, bottom: 5),
+                              margin: const EdgeInsets.only(top: 20, bottom: 5),
                               child: Row(
                                 mainAxisAlignment:
                                     MainAxisAlignment.spaceBetween,

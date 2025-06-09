@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:extended_masked_text/extended_masked_text.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
@@ -273,7 +274,9 @@ class _CustomerFormPageState extends State<CustomerFormPage> {
     final ColorScheme colorScheme = Theme.of(context).colorScheme;
 
     return Scaffold(
+      backgroundColor: colorScheme.surface,
       appBar: DefaultAppBar(
+        backgroundColor: colorScheme.surface,
         title:
             "${isCreate ? localization!.newStr("") : ""} ${localization!.customer}",
       ),

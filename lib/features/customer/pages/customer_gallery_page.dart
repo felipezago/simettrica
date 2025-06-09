@@ -1,5 +1,7 @@
 import 'dart:convert';
+
 import 'package:flutter/material.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
 import 'package:simettrica/core/components/default_app_bar.dart';
 import 'package:simettrica/core/enums/loading_state.dart';
@@ -7,7 +9,6 @@ import 'package:simettrica/data/model/customer.dart';
 import 'package:simettrica/data/model/customer_image.dart';
 import 'package:simettrica/features/customer/providers/customer_image.provider.dart';
 import 'package:simettrica/features/customer/widgets/gallery_filter_bar.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class CustomerGalleryPage extends StatefulWidget {
   final Customer customer;
@@ -55,7 +56,10 @@ class _CustomerGalleryPageState extends State<CustomerGalleryPage> {
     final ColorScheme colorScheme = Theme.of(context).colorScheme;
 
     return Scaffold(
-      appBar: DefaultAppBar(title: localization!.gallery),
+      appBar: DefaultAppBar(
+        backgroundColor: colorScheme.surface,
+        title: localization!.gallery,
+      ),
       body: Consumer<CustomerImageProvider>(
         builder: (context, imageProvider, child) {
           if (imageProvider.state == LoadingState.loading) {

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:simettrica/core/components/default_app_bar.dart';
 import 'package:simettrica/core/components/text_input_field.dart';
@@ -59,7 +60,10 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
     final ColorScheme colorScheme = Theme.of(context).colorScheme;
 
     return Scaffold(
-      appBar: DefaultAppBar(title: localization!.forgotMyPassword),
+      appBar: DefaultAppBar(
+        title: localization!.forgotMyPassword,
+        backgroundColor: colorScheme.surface,
+      ),
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(

@@ -191,6 +191,7 @@ class _AmbassadorFormPageState extends State<AmbassadorFormPage> {
 
     return Scaffold(
       appBar: DefaultAppBar(
+        backgroundColor: colorScheme.surface,
         title:
             "${isCreate ? localization!.newStr("") : ""} ${localization!.ambassor}",
       ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:simettrica/core/components/default_app_bar.dart';
 import 'package:simettrica/features/user/providers/language.provider.dart';
@@ -85,6 +86,7 @@ class _PreferencesPageState extends State<PreferencesPage> {
 
     return Scaffold(
       appBar: DefaultAppBar(
+        backgroundColor: colorScheme.surface,
         title: localization!.preferences,
         actions: [
           Visibility(

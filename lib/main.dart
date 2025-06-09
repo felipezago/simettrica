@@ -4,6 +4,7 @@ import 'package:app_tracking_transparency/app_tracking_transparency.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:provider/provider.dart';
@@ -129,6 +130,16 @@ class _SimettricaState extends State<Simettrica> {
       theme: ThemeData(
         colorScheme: getDefaultColorScheme(),
         textTheme: getDefaultTextTheme(context),
+        appBarTheme: AppBarTheme(
+          backgroundColor: Color(0xFF958B52),
+          surfaceTintColor: Color(0xFF958B52),
+          foregroundColor: Colors.white,
+          systemOverlayStyle: SystemUiOverlayStyle(
+            statusBarColor: Color(0xFF958B52),
+            statusBarIconBrightness: Brightness.light,
+            statusBarBrightness: Brightness.dark,
+          ),
+        ),
         useMaterial3: true,
       ),
       darkTheme: ThemeData(
@@ -142,6 +153,16 @@ class _SimettricaState extends State<Simettrica> {
         ),
         textTheme: getDefaultTextTheme(context),
         useMaterial3: true,
+        appBarTheme: AppBarTheme(
+          backgroundColor: Color(0xFF958B52),
+          surfaceTintColor: Color(0xFF958B52),
+          foregroundColor: Colors.white,
+          systemOverlayStyle: SystemUiOverlayStyle(
+            statusBarColor: Color(0xFF958B52),
+            statusBarIconBrightness: Brightness.light,
+            statusBarBrightness: Brightness.dark,
+          ),
+        ),
       ),
     );
   }

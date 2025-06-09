@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
@@ -111,7 +112,10 @@ class _ProfilePageState extends State<ProfilePage> {
     final ColorScheme colorScheme = Theme.of(context).colorScheme;
 
     return Scaffold(
-      appBar: DefaultAppBar(title: localization!.profile),
+      appBar: DefaultAppBar(
+        title: localization!.profile,
+        backgroundColor: colorScheme.surface,
+      ),
       body: Consumer<UserProvider>(builder: (context, provider, _) {
         switch (provider.state) {
           case LoadingState.loading:
