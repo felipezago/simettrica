@@ -58,41 +58,53 @@ class _LoginPageState extends State<LoginPage> {
   }
 
   void loginUser() async {
-    if (formKey.currentState == null) return null;
-    if (!formKey.currentState!.validate()) return null;
-
-    final UserProvider userProvider =
-        Provider.of<UserProvider>(context, listen: false);
-    final ThemeProvider themeProvider =
-        Provider.of<ThemeProvider>(context, listen: false);
-    final LanguageProvider langProvider =
-        Provider.of<LanguageProvider>(context, listen: false);
-    final AmbassadorProvider ambProvider =
-        Provider.of<AmbassadorProvider>(context, listen: false);
-    context.read<ScreenIndexProvider>().reset();
+    if (formKey.currentState == null || !formKey.currentState!.validate()) {
+      return;
+    }
 
     final loaderOverlay = context.loaderOverlay;
-
     loaderOverlay.show();
-    String? response = await userProvider.login(
-      email: _emailController.text,
-      password: _passwordController.text,
-    );
-    loaderOverlay.hide();
 
-    if (mounted && response != null) {
-      ScaffoldMessenger.of(context).showSnackBar(getErrorSnackBar(response));
-    } else {
+    try {
+      final userProvider = context.read<UserProvider>();
+      final themeProvider = context.read<ThemeProvider>();
+      final langProvider = context.read<LanguageProvider>();
+      final ambProvider = context.read<AmbassadorProvider>();
+
+      context.read<ScreenIndexProvider>().reset();
+
+      String? response = await userProvider.login(
+        email: _emailController.text,
+        password: _passwordController.text,
+      );
+
+      if (!mounted) return;
+
+      if (response != null) {
+        loaderOverlay.hide();
+        ScaffoldMessenger.of(context).showSnackBar(getErrorSnackBar(response));
+        return;
+      }
+
       await themeProvider.load();
       await langProvider.load();
 
-      final prefs = await SharedPreferences.getInstance();
-      // Since the login has been made, remove the indication code
-      if (prefs.getString('indicationCode') != null) {
-        await prefs.remove('indicationCode');
-      }
+      final prefs =
+          await SharedPreferences.getInstance().timeout(Duration(seconds: 3));
+      await prefs.remove('indicationCode');
 
       await ambProvider.setupAmbassador(_emailController.text);
+
+      loaderOverlay.hide();
+    } catch (e, stack) {
+      loaderOverlay.hide();
+      LoggerService.error("Erro durante login: $e\n$stack");
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          getErrorSnackBar("Erro inesperado ao fazer login."),
+        );
+      }
     }
   }
 

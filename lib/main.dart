@@ -29,10 +29,6 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   await MobileAds.instance.initialize();
-  await MobileAds.instance.updateRequestConfiguration(
-    RequestConfiguration(
-        testDeviceIds: ['0DA8D504-4097-41E9-AE1B-F305D793AE86']),
-  );
 
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 

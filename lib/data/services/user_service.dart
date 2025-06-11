@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:ui';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -8,6 +9,7 @@ import 'package:simettrica/core/exceptions/firebase_error_handler.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:simettrica/core/tools/locale.dart';
 import 'package:simettrica/data/model/user_device.dart';
+import 'package:connectivity_plus/connectivity_plus.dart';
 
 class UserService {
   final FirebaseAuth _auth = FirebaseAuth.instance;
@@ -20,18 +22,27 @@ class UserService {
   CollectionReference<Map<String, dynamic>> get userCollection =>
       _fireStore.collection("users");
 
-  Future<String?> registerUser(
-      {required String email,
-      required String name,
-      required String password,
-      required Locale preferredLang,
-      String? indicationCode}) async {
+  Future<String?> registerUser({
+    required String email,
+    required String name,
+    required String password,
+    required Locale preferredLang,
+    String? indicationCode,
+  }) async {
+    final connectivityResult = await Connectivity().checkConnectivity();
+    if (connectivityResult.contains(ConnectivityResult.none)) {
+      return "Sem conexão com a internet.";
+    }
+
     String? response;
     try {
-      UserCredential cred = await _auth.createUserWithEmailAndPassword(
-        email: email,
-        password: password,
-      );
+      UserCredential cred = await _auth
+          .createUserWithEmailAndPassword(
+            email: email,
+            password: password,
+          )
+          .timeout(const Duration(seconds: 10));
+
       User? user = cred.user;
       if (user != null) {
         UserProfile userData = UserProfile(
@@ -45,7 +56,11 @@ class UserService {
           userCollection.doc(user.uid).set(userData.toJson()),
           user.updateDisplayName(name),
         ]);
+      } else {
+        response = "Erro ao registrar usuário.";
       }
+    } on TimeoutException {
+      response = "Tempo de conexão esgotado ao tentar registrar.";
     } on FirebaseException catch (err) {
       response = await FirebaseErrorHandler().getErrorMessage(err);
     } catch (err) {
@@ -62,10 +77,23 @@ class UserService {
     String? response;
 
     try {
-      await _auth.signInWithEmailAndPassword(
-        email: email,
-        password: password,
-      );
+      final connectivityResult = await Connectivity().checkConnectivity();
+      if (connectivityResult.contains(ConnectivityResult.none)) {
+        return "Sem conexão com a internet.";
+      }
+
+      await _auth
+          .signInWithEmailAndPassword(
+            email: email,
+            password: password,
+          )
+          .timeout(const Duration(seconds: 10));
+
+      if (currentUser == null) {
+        return "Falha ao carregar dados do usuário autenticado.";
+      }
+    } on TimeoutException {
+      response = "Tempo de conexão esgotado ao tentar fazer login.";
     } on FirebaseException catch (err) {
       response = await FirebaseErrorHandler().getErrorMessage(err);
     } catch (err) {
@@ -76,6 +104,7 @@ class UserService {
   }
 
   Future<void> reauthenticate({required String password}) async {
+    if (currentUser == null) return;
     await currentUser!.reauthenticateWithCredential(
       EmailAuthProvider.credential(
         email: currentUser!.email!,
@@ -85,8 +114,15 @@ class UserService {
   }
 
   Future<String?> updateUser(UserProfile profile) async {
+    final connectivityResult = await Connectivity().checkConnectivity();
+    if (connectivityResult.contains(ConnectivityResult.none)) {
+      return "Sem conexão com a internet.";
+    }
+
     String? error = await validateData(profile);
     if (error != null) return error;
+
+    if (currentUser == null) return "Usuário não autenticado.";
 
     await userCollection.doc(profile.uid).set(profile.toJson());
     if (currentUser!.displayName != profile.name) {
@@ -101,8 +137,12 @@ class UserService {
     required String email,
     required String password,
   }) async {
-    AppLocalizations t = await loadLocalization();
+    final connectivityResult = await Connectivity().checkConnectivity();
+    if (connectivityResult.contains(ConnectivityResult.none)) {
+      return "Sem conexão com a internet.";
+    }
 
+    AppLocalizations t = await loadLocalization();
     String? response;
 
     if (email == currentUser?.email) {
@@ -122,11 +162,15 @@ class UserService {
   }
 
   Future<String?> deleteCurrentUser({required String password}) async {
+    final connectivityResult = await Connectivity().checkConnectivity();
+    if (connectivityResult.contains(ConnectivityResult.none)) {
+      return "Sem conexão com a internet.";
+    }
+
     String? response;
 
     try {
       await reauthenticate(password: password);
-
       String userUid = currentUser!.uid;
       await currentUser!.delete();
       userCollection.doc(userUid).delete();
@@ -165,19 +209,19 @@ class UserService {
   Future<void> signOut() async {
     try {
       await _auth.signOut();
-      // Aguarda um pouco para garantir que o Firebase processou
       await Future.delayed(const Duration(milliseconds: 100));
     } catch (e) {
-      // Se der erro, tenta novamente
       await _auth.signOut();
     }
   }
 
   Future<UserProfile> getUserDetails() async {
-    final DocumentSnapshot<Map<String, dynamic>> snapshot =
-        await userCollection.doc(currentUser!.uid).get();
-    final UserProfile userProfile = UserProfile.fromJson(snapshot);
+    if (currentUser == null) {
+      throw Exception("Usuário não autenticado.");
+    }
 
+    final snapshot = await userCollection.doc(currentUser!.uid).get();
+    final userProfile = UserProfile.fromJson(snapshot);
     return userProfile.copyWith(name: currentUser!.displayName);
   }
 
@@ -187,15 +231,13 @@ class UserService {
         .collection("devices")
         .withConverter(
           fromFirestore: UserDevice.fromFirestore,
-          toFirestore: (UserDevice customerImg, options) =>
-              customerImg.toFirestore(),
+          toFirestore: (UserDevice device, options) => device.toFirestore(),
         );
   }
 
   Future<List<UserDevice>> getAvailableDevices() async {
-    final QuerySnapshot<UserDevice> devicesSnapshot =
-        await getUserDeviceCollection().get();
-    return devicesSnapshot.docs.map((device) => device.data()).toList();
+    final snapshot = await getUserDeviceCollection().get();
+    return snapshot.docs.map((device) => device.data()).toList();
   }
 
   Future<void> saveDevice() async {
@@ -204,15 +246,14 @@ class UserService {
     if (deviceId == null || deviceName == null) return;
 
     List<UserDevice> devices = await getAvailableDevices();
-    if (devices.map((device) => device.uid).contains(deviceId)) return;
+    if (devices.map((d) => d.uid).contains(deviceId)) return;
 
-    final UserDevice userDevice = UserDevice(uid: deviceId, name: deviceName);
-    await getUserDeviceCollection().add(userDevice);
+    final newDevice = UserDevice(uid: deviceId, name: deviceName);
+    await getUserDeviceCollection().add(newDevice);
   }
 
   Future<bool> accountExists(String email) async {
-    final QuerySnapshot<Map<String, dynamic>> userAccount =
-        await userCollection.where('email', isEqualTo: email).get();
-    return userAccount.docs.isNotEmpty;
+    final result = await userCollection.where('email', isEqualTo: email).get();
+    return result.docs.isNotEmpty;
   }
 }

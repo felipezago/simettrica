@@ -7,7 +7,7 @@
         android:requestLegacyExternalStorage="true">
         <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"
-            android:value="ca-app-pub-2500071389881877~2323054854"/>
+            android:value="ca-app-pub-5298923194668537~9016966770"/>
         <activity
             android:name=".MainActivity"
             android:exported="true"

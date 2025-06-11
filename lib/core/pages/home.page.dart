@@ -111,8 +111,8 @@ class _HomePageState extends State<HomePage> with RouteAware {
 
   void loadAds() async {
     final bannerAdUnitId = Platform.isAndroid
-        ? 'ca-app-pub-2500071389881877/7684997405'
-        : 'ca-app-pub-2500071389881877/2380699836';
+        ? 'ca-app-pub-5298923194668537/5157612816'
+        : 'ca-app-pub-5298923194668537/1681966883';
 
     _bannerAd = BannerAd(
       adUnitId: bannerAdUnitId,
@@ -120,9 +120,7 @@ class _HomePageState extends State<HomePage> with RouteAware {
       size: AdSize.banner,
       listener: BannerAdListener(
         onAdLoaded: (_) {
-          setState(() {
-            _isAdLoaded = true;
-          });
+          setState(() => _isAdLoaded = true);
         },
         onAdFailedToLoad: (ad, err) {
           debugPrint('BannerAd failed to load: $err');

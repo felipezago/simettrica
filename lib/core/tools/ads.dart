@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:loader_overlay/loader_overlay.dart';
+import 'package:simettrica/core/tools/misc.dart';
 
 /// Shows an interstitial ad.
 Future<void> showIntersitialAd(
@@ -12,8 +13,8 @@ Future<void> showIntersitialAd(
   final loaderOverlay = context.loaderOverlay;
 
   final adUnitId = Platform.isAndroid
-      ? 'ca-app-pub-2500071389881877/3161855509'
-      : 'ca-app-pub-2500071389881877/5094734339';
+      ? 'ca-app-pub-5298923194668537/2995048554'
+      : 'ca-app-pub-5298923194668537/3685297785';
 
   loaderOverlay.show();
   await InterstitialAd.load(
@@ -39,7 +40,10 @@ Future<void> showIntersitialAd(
         ad.show();
       },
       onAdFailedToLoad: (LoadAdError error) {
-        debugPrint('InterstitialAd failed to load: $error');
+        loaderOverlay.hide();
+        ScaffoldMessenger.of(context).showSnackBar(
+          getErrorSnackBar("Erro carregando anúncio"),
+        );
       },
     ),
   );
@@ -53,8 +57,8 @@ Future<void> loadAndShowRewardedAd(
   loaderOverlay.show();
 
   final adUnitId = Platform.isAndroid
-      ? 'ca-app-pub-2500071389881877/8043798475'
-      : 'ca-app-pub-2500071389881877/1458801725';
+      ? 'ca-app-pub-5298923194668537/5101772497'
+      : 'ca-app-pub-5298923194668537/2372216114';
 
   await RewardedAd.load(
     adUnitId: adUnitId,
@@ -80,7 +84,9 @@ Future<void> loadAndShowRewardedAd(
       },
       onAdFailedToLoad: (LoadAdError error) {
         loaderOverlay.hide();
-        debugPrint('RewardedAd failed to load: $error');
+        ScaffoldMessenger.of(context).showSnackBar(
+          getErrorSnackBar("Erro carregando anúncio"),
+        );
       },
     ),
   );
