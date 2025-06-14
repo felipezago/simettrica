@@ -104,6 +104,7 @@ class _SimettricaState extends State<Simettrica> {
         body: StreamBuilder<User?>(
           stream: FirebaseAuth.instance.authStateChanges(),
           builder: (ctx, snapshot) {
+            // TODO: verificiar se é possível utilizar o sistema sem login
             if (snapshot.connectionState == ConnectionState.active) {
               if (snapshot.hasData) {
                 if (!snapshot.data!.emailVerified) {

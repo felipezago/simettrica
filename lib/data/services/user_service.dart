@@ -1,8 +1,9 @@
 import 'dart:async';
-import 'dart:ui';
+import 'dart:io';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/material.dart';
 import 'package:simettrica/core/tools/misc.dart';
 import 'package:simettrica/data/model/user.dart';
 import 'package:simettrica/core/exceptions/firebase_error_handler.dart';
@@ -29,22 +30,33 @@ class UserService {
     required Locale preferredLang,
     String? indicationCode,
   }) async {
-    final connectivityResult = await Connectivity().checkConnectivity();
-    if (connectivityResult.contains(ConnectivityResult.none)) {
-      return "Sem conexão com a internet.";
-    }
-
     String? response;
+    UserCredential? cred;
+
     try {
-      UserCredential cred = await _auth
+      final bool isConnected = await _hasInternetConnection();
+      final connectivityResult = await Connectivity().checkConnectivity();
+      if (connectivityResult.contains(ConnectivityResult.none) ||
+          !isConnected) {
+        return "Sem conexão com a internet.";
+      }
+
+      cred = await _auth
           .createUserWithEmailAndPassword(
             email: email,
             password: password,
           )
-          .timeout(const Duration(seconds: 10));
+          .timeout(const Duration(seconds: 30));
 
       User? user = cred.user;
-      if (user != null) {
+      if (user == null) {
+        return "Erro ao criar usuário no Firebase Auth.";
+      }
+
+      try {
+        await user.updateDisplayName(name);
+        await user.reload();
+
         UserProfile userData = UserProfile(
           uid: user.uid,
           name: name,
@@ -52,19 +64,23 @@ class UserService {
           preferredLang: preferredLang,
           indicationCode: indicationCode,
         );
-        await Future.wait([
-          userCollection.doc(user.uid).set(userData.toJson()),
-          user.updateDisplayName(name),
-        ]);
-      } else {
-        response = "Erro ao registrar usuário.";
+
+        await userCollection.doc(user.uid).set(userData.toJson());
+
+        final doc = await userCollection.doc(user.uid).get();
+        if (!doc.exists) {
+          throw Exception("Falha ao salvar dados do usuário no Firestore");
+        }
+      } catch (e) {
+        await user.delete();
+        rethrow;
       }
     } on TimeoutException {
-      response = "Tempo de conexão esgotado ao tentar registrar.";
+      response = "Tempo de conexão esgotado. Tente novamente.";
     } on FirebaseException catch (err) {
       response = await FirebaseErrorHandler().getErrorMessage(err);
     } catch (err) {
-      response = err.toString();
+      response = "Erro inesperado durante o registro: ${err.toString()}";
     }
 
     return response;
@@ -77,8 +93,10 @@ class UserService {
     String? response;
 
     try {
+      final bool isConnected = await _hasInternetConnection();
       final connectivityResult = await Connectivity().checkConnectivity();
-      if (connectivityResult.contains(ConnectivityResult.none)) {
+      if (connectivityResult.contains(ConnectivityResult.none) ||
+          !isConnected) {
         return "Sem conexão com a internet.";
       }
 
@@ -168,12 +186,53 @@ class UserService {
     }
 
     String? response;
+    String? userUid;
 
     try {
+      if (currentUser == null) {
+        return "Usuário não autenticado.";
+      }
+
+      userUid = currentUser!.uid;
+
+      // 1. Primeiro reautenticar
       await reauthenticate(password: password);
-      String userUid = currentUser!.uid;
+
+      // 2. Deletar dados do Firestore ANTES de deletar a conta
+      await userCollection.doc(userUid).delete();
+
+      // 3. Deletar subcoleções se existirem (devices, etc.)
+      // TODO: SEPARAR POR SERVIÇOS
+      try {
+        final devicesCollection =
+            userCollection.doc(userUid).collection("devices");
+        final devicesSnapshot = await devicesCollection.get();
+
+        for (var doc in devicesSnapshot.docs) {
+          await doc.reference.delete();
+        }
+
+        final customersCollection =
+            userCollection.doc(userUid).collection("customers");
+        final customersSnapshot = await customersCollection.get();
+
+        for (var doc in customersSnapshot.docs) {
+          await doc.reference.delete();
+        }
+
+        final usageLimits =
+            await _fireStore.collection("usageLimits").doc(userUid).get();
+        await usageLimits.reference.delete();
+
+        final ambassador =
+            await _fireStore.collection("ambassadors").doc(userUid).get();
+        await ambassador.reference.delete();
+      } catch (e) {
+        debugPrint("Erro ao deletar subcoleções: $e");
+      }
+
+      // 4. Por último, deletar a conta do Firebase Auth
       await currentUser!.delete();
-      userCollection.doc(userUid).delete();
     } on FirebaseException catch (err) {
       response = await FirebaseErrorHandler().getErrorMessage(err);
     } catch (err) {
@@ -220,9 +279,22 @@ class UserService {
       throw Exception("Usuário não autenticado.");
     }
 
-    final snapshot = await userCollection.doc(currentUser!.uid).get();
-    final userProfile = UserProfile.fromJson(snapshot);
-    return userProfile.copyWith(name: currentUser!.displayName);
+    try {
+      final snapshot = await userCollection
+          .doc(currentUser!.uid)
+          .get()
+          .timeout(Duration(seconds: 5));
+
+      if (!snapshot.exists) {
+        throw Exception("Dados do usuário não encontrados no Firestore.");
+      }
+
+      final userProfile = UserProfile.fromJson(snapshot);
+      return userProfile.copyWith(name: currentUser!.displayName);
+    } catch (e) {
+      debugPrint("Erro ao buscar dados do usuário: $e");
+      rethrow;
+    }
   }
 
   CollectionReference<UserDevice> getUserDeviceCollection() {
@@ -255,5 +327,15 @@ class UserService {
   Future<bool> accountExists(String email) async {
     final result = await userCollection.where('email', isEqualTo: email).get();
     return result.docs.isNotEmpty;
+  }
+
+  Future<bool> _hasInternetConnection() async {
+    try {
+      final result = await InternetAddress.lookup('google.com')
+          .timeout(Duration(seconds: 5));
+      return result.isNotEmpty && result[0].rawAddress.isNotEmpty;
+    } catch (e) {
+      return false;
+    }
   }
 }

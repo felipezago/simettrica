@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:loader_overlay/loader_overlay.dart';
@@ -5,9 +6,11 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:simettrica/core/components/slide_route.dart';
 import 'package:simettrica/core/components/text_input_field.dart';
+import 'package:simettrica/core/pages/root.page.dart';
 import 'package:simettrica/core/tools/logger_service.dart';
 import 'package:simettrica/core/tools/misc.dart';
 import 'package:simettrica/features/ambassador/providers/ambassador.provider.dart';
+import 'package:simettrica/features/user/pages/email_verification_page.dart';
 import 'package:simettrica/features/user/pages/reset_password_page.dart';
 import 'package:simettrica/features/user/pages/signup_page.dart';
 import 'package:simettrica/features/user/providers/language.provider.dart';
@@ -32,8 +35,12 @@ class _LoginPageState extends State<LoginPage> {
   @override
   void initState() {
     super.initState();
-
     _listenIndicationCodeLink();
+
+    // Verificar se já está logado
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _checkAuthState();
+    });
   }
 
   @override
@@ -55,6 +62,45 @@ class _LoginPageState extends State<LoginPage> {
     }, onError: (error) {
       LoggerService.error('Branch error: ${error.toString()}', tag: 'ERROR');
     });
+  }
+
+  void _checkAuthState() async {
+    final userProvider = context.read<UserProvider>();
+
+    // Verificar se há usuário autenticado
+    if (FirebaseAuth.instance.currentUser != null) {
+      try {
+        await userProvider.refreshUser();
+
+        if (userProvider.user != null && mounted) {
+          // Se o email não está verificado, ir para verificação
+          if (!FirebaseAuth.instance.currentUser!.emailVerified) {
+            Navigator.pushReplacement(
+              context,
+              MaterialPageRoute(builder: (context) => EmailVerificationPage()),
+            );
+            return;
+          }
+
+          final themeProvider = context.read<ThemeProvider>();
+          final langProvider = context.read<LanguageProvider>();
+
+          await themeProvider.load();
+          await langProvider.load();
+
+          if (mounted) {
+            Navigator.pushReplacement(
+              context,
+              MaterialPageRoute(builder: (context) => RootPage()),
+            );
+          }
+        }
+      } catch (e) {
+        debugPrint("Erro ao verificar estado de autenticação: $e");
+        // Se der erro, fazer logout para limpar estado inconsistente
+        await userProvider.signOut();
+      }
+    }
   }
 
   void loginUser() async {
@@ -86,6 +132,16 @@ class _LoginPageState extends State<LoginPage> {
         return;
       }
 
+      // Verificar se o email foi verificado
+      if (!FirebaseAuth.instance.currentUser!.emailVerified) {
+        loaderOverlay.hide();
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (context) => EmailVerificationPage()),
+        );
+        return;
+      }
+
       await themeProvider.load();
       await langProvider.load();
 
@@ -96,6 +152,14 @@ class _LoginPageState extends State<LoginPage> {
       await ambProvider.setupAmbassador(_emailController.text);
 
       loaderOverlay.hide();
+
+      // Navegar para a tela principal
+      if (mounted) {
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (context) => RootPage()),
+        );
+      }
     } catch (e, stack) {
       loaderOverlay.hide();
       LoggerService.error("Erro durante login: $e\n$stack");

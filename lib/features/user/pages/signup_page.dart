@@ -4,9 +4,11 @@ import 'package:loader_overlay/loader_overlay.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:simettrica/core/components/lang_select_dropdown.dart';
+import 'package:simettrica/core/components/slide_route.dart';
 import 'package:simettrica/core/components/text_input_field.dart';
 import 'package:simettrica/core/tools/misc.dart';
 import 'package:simettrica/features/ambassador/providers/ambassador.provider.dart';
+import 'package:simettrica/features/user/pages/email_verification_page.dart';
 import 'package:simettrica/features/user/providers/theme.provider.dart';
 import 'package:simettrica/features/user/providers/user.provider.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
@@ -41,37 +43,68 @@ class _SignupPageState extends State<SignupPage> {
   }
 
   void registerUser() async {
-    if (formKey.currentState == null) return null;
-    if (!formKey.currentState!.validate()) return null;
+    if (formKey.currentState == null || !formKey.currentState!.validate()) {
+      return;
+    }
 
-    final UserProvider userProvider =
-        Provider.of<UserProvider>(context, listen: false);
-    final AmbassadorProvider ambasssadorProvider =
-        Provider.of<AmbassadorProvider>(context, listen: false);
+    final UserProvider userProvider = context.read<UserProvider>();
+    final AmbassadorProvider ambassadorProvider =
+        context.read<AmbassadorProvider>();
     final loaderOverlay = context.loaderOverlay;
-    final SharedPreferences prefs = await SharedPreferences.getInstance();
-    final String? indicationCode = prefs.getString('indicationCode');
 
     loaderOverlay.show();
-    String? response = await userProvider.register(
-      email: _emailController.text,
-      name: _nameController.text,
-      password: _passwordController.text,
-      preferredLang: preferredLang,
-      indicationCode: indicationCode,
-    );
-    if (response != null) {
-      loaderOverlay.hide();
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(getErrorSnackBar(response));
-    } else {
-      await ambasssadorProvider.setupAmbassador(_emailController.text);
-      await userProvider.refreshUser();
-      prefs.remove('indicationCode');
-      loaderOverlay.hide();
-      if (!mounted) return;
 
-      Navigator.of(context).pop();
+    try {
+      final SharedPreferences prefs = await SharedPreferences.getInstance();
+      final String? indicationCode = prefs.getString('indicationCode');
+
+      String? response = await userProvider.register(
+        email: _emailController.text,
+        name: _nameController.text,
+        password: _passwordController.text,
+        preferredLang: preferredLang,
+        indicationCode: indicationCode,
+      );
+
+      if (response != null) {
+        if (mounted) {
+          ScaffoldMessenger.of(context)
+              .showSnackBar(getErrorSnackBar(response));
+        }
+        return;
+      }
+
+      // Verificar se o usuário foi realmente criado
+      await userProvider.refreshUser();
+      if (userProvider.user == null) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(getErrorSnackBar(
+              "Falha ao carregar dados do usuário após registro."));
+        }
+        return;
+      }
+
+      // Setup do ambassador com tratamento de erro
+      try {
+        await ambassadorProvider.setupAmbassador(_emailController.text);
+      } catch (e) {
+        // Log do erro mas não falha o registro
+        debugPrint("Erro ao configurar ambassador: $e");
+      }
+
+      await prefs.remove('indicationCode');
+
+      if (mounted) {
+        Navigator.of(context)
+            .pushReplacement(SlideRightRoute(page: EmailVerificationPage()));
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+            getErrorSnackBar("Erro inesperado durante o registro."));
+      }
+    } finally {
+      loaderOverlay.hide();
     }
   }
 

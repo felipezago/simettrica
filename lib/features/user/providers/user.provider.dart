@@ -25,12 +25,65 @@ class UserProvider extends BaseProvider {
   bool get isPremium => _isPremium;
 
   Future<void> refreshUser() async {
+    // Evitar múltiplas chamadas simultâneas
+    if (state == LoadingState.loading) {
+      return;
+    }
+
     setLoadingState(LoadingState.loading);
 
-    await _userService.currentUser?.reload();
-    _user = await _userService.getUserDetails();
+    try {
+      // Verificar se há usuário autenticado
+      if (_userService.currentUser == null) {
+        _user = null;
+        setLoadingState(LoadingState.loaded);
+        return;
+      }
 
-    setLoadingState(LoadingState.loaded);
+      await _userService.currentUser?.reload();
+
+      // Tentar buscar dados do usuário com retry limitado
+      int retryCount = 0;
+      const maxRetries = 2; // Reduzir tentativas
+
+      while (retryCount < maxRetries) {
+        try {
+          _user = await _userService.getUserDetails();
+          break; // Sucesso, sair do loop
+        } catch (e) {
+          retryCount++;
+          if (retryCount >= maxRetries) {
+            debugPrint(
+                "Falha ao buscar dados do usuário após $maxRetries tentativas: $e");
+            // Se não conseguir buscar os dados, pelo menos manter o usuário básico
+            _user = UserProfile(
+              uid: _userService.currentUser!.uid,
+              name: _userService.currentUser!.displayName ?? "Usuário",
+              email: _userService.currentUser!.email ?? "",
+              preferredLang: Locale('pt', 'BR'),
+            );
+            break;
+          } else {
+            await Future.delayed(Duration(milliseconds: 500)); // Reduzir delay
+          }
+        }
+      }
+    } catch (e) {
+      debugPrint("Erro geral ao atualizar usuário: $e");
+      // Em caso de erro, verificar se ainda há usuário autenticado
+      if (_userService.currentUser != null) {
+        _user = UserProfile(
+          uid: _userService.currentUser!.uid,
+          name: _userService.currentUser!.displayName ?? "Usuário",
+          email: _userService.currentUser!.email ?? "",
+          preferredLang: Locale('pt', 'BR'),
+        );
+      } else {
+        _user = null;
+      }
+    } finally {
+      setLoadingState(LoadingState.loaded);
+    }
   }
 
   Future<String?> register({

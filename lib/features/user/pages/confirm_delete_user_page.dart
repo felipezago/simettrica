@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:provider/provider.dart';
-import 'package:simettrica/core/components/default_app_bar.dart';
-import 'package:simettrica/features/user/pages/login_page.dart';
-import 'package:simettrica/features/user/providers/user.provider.dart';
-import 'package:simettrica/core/components/slide_route.dart';
-import 'package:simettrica/core/tools/misc.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:loader_overlay/loader_overlay.dart';
+import 'package:provider/provider.dart';
+import 'package:simettrica/core/components/default_app_bar.dart';
+import 'package:simettrica/core/components/slide_route.dart';
+import 'package:simettrica/core/tools/misc.dart';
+import 'package:simettrica/features/user/pages/login_page.dart';
+import 'package:simettrica/features/user/providers/user.provider.dart';
 
 class ConfirmDeleteUserPage extends StatefulWidget {
   const ConfirmDeleteUserPage({super.key});
@@ -18,6 +18,7 @@ class ConfirmDeleteUserPage extends StatefulWidget {
 
 class _ConfirmDeleteUserPageState extends State<ConfirmDeleteUserPage> {
   final TextEditingController _passwordController = TextEditingController();
+  bool _isDeleting = false;
 
   @override
   void dispose() {
@@ -26,33 +27,50 @@ class _ConfirmDeleteUserPageState extends State<ConfirmDeleteUserPage> {
   }
 
   void deleteProfile() async {
-    if (!mounted) return;
+    if (!mounted || _isDeleting) return;
 
     final UserProvider userProvider =
         Provider.of<UserProvider>(context, listen: false);
     final AppLocalizations? localization = AppLocalizations.of(context);
-    final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
-    final NavigatorState navigator = Navigator.of(context);
     final String password = _passwordController.text;
-    final loaderOverlay = context.loaderOverlay;
 
     if (password.isEmpty) {
-      messenger
+      ScaffoldMessenger.of(context)
           .showSnackBar(getErrorSnackBar(localization!.informPasswordError));
       return;
     }
 
+    setState(() => _isDeleting = true);
+
+    final loaderOverlay = context.loaderOverlay;
     loaderOverlay.show();
-    String? error = await userProvider.deleteCurrentUser(password: password);
-    loaderOverlay.hide();
 
-    if (error != null) {
-      messenger.showSnackBar(getErrorSnackBar(error));
-      return;
+    try {
+      String? error = await userProvider.deleteCurrentUser(password: password);
+
+      if (!mounted) return;
+
+      loaderOverlay.hide();
+
+      if (error != null) {
+        ScaffoldMessenger.of(context).showSnackBar(getErrorSnackBar(error));
+        setState(() => _isDeleting = false);
+        return;
+      }
+
+      Navigator.of(context)
+          .pushReplacement(SlideRightRoute(page: const LoginPage()));
+
+      ScaffoldMessenger.of(context)
+          .showSnackBar(getSuccessSnackBar(localization!.accountDeleted));
+    } catch (e) {
+      if (mounted) {
+        loaderOverlay.hide();
+        ScaffoldMessenger.of(context).showSnackBar(
+            getErrorSnackBar("Erro inesperado ao deletar conta."));
+        setState(() => _isDeleting = false);
+      }
     }
-
-    navigator.pushReplacement(SlideRightRoute(page: LoginPage()));
-    messenger.showSnackBar(getSuccessSnackBar(localization!.accountDeleted));
   }
 
   @override
@@ -106,12 +124,16 @@ class _ConfirmDeleteUserPageState extends State<ConfirmDeleteUserPage> {
                 TextField(
                   controller: _passwordController,
                   obscureText: true,
+                  enabled: !_isDeleting,
+                  style: textTheme.bodyMedium!.copyWith(
+                    color: colorScheme.onSurface,
+                  ),
                 ),
                 const SizedBox(height: 20),
                 SizedBox(
                   width: double.infinity,
                   child: ElevatedButton(
-                    onPressed: deleteProfile,
+                    onPressed: _isDeleting ? null : deleteProfile,
                     style: ElevatedButton.styleFrom(
                       backgroundColor: colorScheme.error,
                       padding: const EdgeInsets.fromLTRB(20, 10, 20, 10),
@@ -119,12 +141,21 @@ class _ConfirmDeleteUserPageState extends State<ConfirmDeleteUserPage> {
                         borderRadius: BorderRadius.circular(10.0),
                       ),
                     ),
-                    child: Text(
-                      localization.delete,
-                      style: textTheme.titleSmall!.copyWith(
-                        color: colorScheme.onError,
-                      ),
-                    ),
+                    child: _isDeleting
+                        ? SizedBox(
+                            height: 20,
+                            width: 20,
+                            child: CircularProgressIndicator(
+                              color: colorScheme.onError,
+                              strokeWidth: 2,
+                            ),
+                          )
+                        : Text(
+                            localization.delete,
+                            style: textTheme.titleSmall!.copyWith(
+                              color: colorScheme.onError,
+                            ),
+                          ),
                   ),
                 ),
               ],
