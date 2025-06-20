@@ -64,8 +64,9 @@
         <!-- Branch init -->
 		<meta-data android:name="io.branch.sdk.BranchKey" android:value="key_live_kva99ZyOZWK7RmNchVUjVjjesFiTdzjq" />
 		<meta-data android:name="io.branch.sdk.BranchKey.test" android:value="key_test_kDcY32xUZ4H5PgJnoIGqhdcaxybHkEeO" />
-		<!-- Set to `true` to use `BranchKey.test` -->
-		<meta-data android:name="io.branch.sdk.TestMode" android:value="true" />
+        
+		<!-- Set to `true` to use `BranchKey.test` 
+		<meta-data android:name="io.branch.sdk.TestMode" android:value="true" /> -->
 
         <meta-data android:name="flutter_deeplinking_enabled" android:value="false" />
     </application>

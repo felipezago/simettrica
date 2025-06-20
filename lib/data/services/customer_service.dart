@@ -9,14 +9,13 @@ class CustomerService extends CrudService<Customer> {
   CustomerService() : super(collectionName: 'customers');
 
   @override
-  CollectionReference<Customer> get collection =>
-      userService.userCollection
-          .doc(currentUser.uid)
-          .collection(collectionName)
-          .withConverter(
-            fromFirestore: fromFirestore,
-            toFirestore: (Customer customer, options) => customer.toFirestore(),
-          );
+  CollectionReference<Customer> get collection => userService.userCollection
+      .doc(currentUser.uid)
+      .collection(collectionName)
+      .withConverter(
+        fromFirestore: fromFirestore,
+        toFirestore: (Customer customer, options) => customer.toFirestore(),
+      );
 
   @override
   Future<String?> validateData(Customer entity) async {

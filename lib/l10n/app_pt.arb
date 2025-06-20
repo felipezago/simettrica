@@ -158,5 +158,7 @@
   "average": "Media",
   "thick": "Grossa",
   "applySettings": "Aplicar Configurações",
-  "link": "Link"
+  "link": "Link",
+  "confirm": "Confirma",
+  "takeAgain": "Link"
 }

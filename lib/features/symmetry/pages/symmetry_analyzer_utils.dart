@@ -53,7 +53,10 @@ abstract class SymmetryAnalyzerBase<T extends StatefulWidget> extends State<T> {
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       final userProvider = context.read<UserProvider>();
-      await context.read<UserProvider>().checkUserPermission();
+      await userProvider.refreshUser();
+      await userProvider.checkUserPermission();
+
+      settings = userProvider.user?.symmetrySettings ?? SymmetrySettings();
 
       if (!userProvider.isPremium) {
         disableScreenshots();
@@ -118,6 +121,7 @@ abstract class SymmetryAnalyzerBase<T extends StatefulWidget> extends State<T> {
         settings: settings,
         onApply: (newSettings) {
           setState(() => settings = newSettings);
+          context.read<UserProvider>().saveSymmetrySettings(newSettings);
         },
       ),
     );

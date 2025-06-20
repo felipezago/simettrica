@@ -9,6 +9,7 @@ import 'package:simettrica/core/tools/misc.dart';
 import 'package:simettrica/data/services/user_service.dart';
 import 'package:simettrica/core/components/slide_route.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:simettrica/features/user/pages/login_page.dart';
 import 'package:simettrica/features/user/providers/screen_index.provider.dart';
 import 'package:simettrica/features/user/providers/theme.provider.dart';
 import 'package:lottie/lottie.dart';
@@ -49,31 +50,23 @@ class _EmailVerificationPageState extends State<EmailVerificationPage>
 
   Future<void> _initializeEmailVerification() async {
     try {
-      // Primeiro enviar o email de confirmação
-      await sendConfirmationEmail();
+      final userProvider = context.read<UserProvider>();
 
-      // Aguardar um pouco antes de tentar atualizar os dados do usuário
+      await sendConfirmationEmail();
       await Future.delayed(Duration(seconds: 2));
 
-      // Tentar atualizar os dados do usuário com tratamento de erro
       try {
-        final userProvider = context.read<UserProvider>();
-
-        // Verificar se o usuário ainda existe antes de tentar atualizar
         if (_currentUser != null) {
           await userProvider.refreshUser();
         }
       } catch (e) {
         debugPrint("Erro ao atualizar dados do usuário: $e");
-        // Não bloquear o fluxo se der erro aqui
       }
 
-      // Marcar inicialização como completa
       if (mounted) {
         setState(() => _isInitializing = false);
       }
 
-      // Após 30 segundos, começar a verificar periodicamente
       Future.delayed(Duration(seconds: 30), () {
         if (mounted && !_isEmailVerified) {
           timer = Timer.periodic(
@@ -177,19 +170,15 @@ class _EmailVerificationPageState extends State<EmailVerificationPage>
       await context.read<UserProvider>().signOut();
 
       if (mounted) {
-        Navigator.of(context).pushNamedAndRemoveUntil(
-          '/login',
-          (route) => false,
-        );
+        Navigator.of(context)
+            .pushReplacement(SlideRightRoute(page: const LoginPage()));
       }
     } catch (e) {
       debugPrint("Erro ao fazer logout: $e");
       // Forçar navegação para login mesmo com erro
       if (mounted) {
-        Navigator.of(context).pushNamedAndRemoveUntil(
-          '/login',
-          (route) => false,
-        );
+        Navigator.of(context)
+            .pushReplacement(SlideRightRoute(page: const LoginPage()));
       }
     }
   }

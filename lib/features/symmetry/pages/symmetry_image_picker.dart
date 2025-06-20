@@ -1,15 +1,28 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:simettrica/data/model/customer.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:simettrica/features/symmetry/components/camera_with_grid_screen.dart';
 
-class SymmetryImagePicker extends StatelessWidget {
+class SymmetryImagePicker extends StatefulWidget {
   final Customer? customer;
 
-  SymmetryImagePicker({super.key, this.customer});
+  const SymmetryImagePicker({super.key, this.customer});
 
-  final picker = ImagePicker();
+  @override
+  State<SymmetryImagePicker> createState() => _SymmetryImagePickerState();
+
+  static Future<dynamic> showSymmetryPicker(BuildContext context) {
+    return showCupertinoModalPopup(
+      context: context,
+      builder: (context) => SymmetryImagePicker(),
+    );
+  }
+}
+
+class _SymmetryImagePickerState extends State<SymmetryImagePicker> {
+  bool showGrid = true;
 
   @override
   Widget build(BuildContext context) {
@@ -26,6 +39,7 @@ class SymmetryImagePicker extends StatelessWidget {
           CupertinoActionSheetAction(
             child: Text(localization!.chooseFromGallery),
             onPressed: () async {
+              final picker = ImagePicker();
               XFile? image =
                   await picker.pickImage(source: ImageSource.gallery);
               if (context.mounted) {
@@ -35,11 +49,20 @@ class SymmetryImagePicker extends StatelessWidget {
           ),
           CupertinoActionSheetAction(
             child: Text(localization.takePicture),
-            onPressed: () async {
-              XFile? image = await picker.pickImage(source: ImageSource.camera);
-              if (context.mounted) {
-                Navigator.of(context).pop(image);
-              }
+            onPressed: () {
+              Navigator.of(context)
+                  .push(
+                MaterialPageRoute(
+                  builder: (context) => CameraWithGridScreen(
+                    customer: widget.customer,
+                  ),
+                ),
+              )
+                  .then((result) {
+                if (result != null && context.mounted) {
+                  Navigator.of(context).pop(result);
+                }
+              });
             },
           ),
         ],
@@ -50,13 +73,6 @@ class SymmetryImagePicker extends StatelessWidget {
           },
         ),
       ),
-    );
-  }
-
-  static Future<dynamic> showSymmetryPicker(BuildContext context) {
-    return showCupertinoModalPopup(
-      context: context,
-      builder: (context) => SymmetryImagePicker(),
     );
   }
 }

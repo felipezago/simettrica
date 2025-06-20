@@ -1,6 +1,8 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_branch_sdk/flutter_branch_sdk.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -9,16 +11,12 @@ import 'package:simettrica/core/components/text_input_field.dart';
 import 'package:simettrica/core/pages/root.page.dart';
 import 'package:simettrica/core/tools/logger_service.dart';
 import 'package:simettrica/core/tools/misc.dart';
-import 'package:simettrica/features/ambassador/providers/ambassador.provider.dart';
 import 'package:simettrica/features/user/pages/email_verification_page.dart';
 import 'package:simettrica/features/user/pages/reset_password_page.dart';
 import 'package:simettrica/features/user/pages/signup_page.dart';
-import 'package:simettrica/features/user/providers/language.provider.dart';
 import 'package:simettrica/features/user/providers/screen_index.provider.dart';
 import 'package:simettrica/features/user/providers/theme.provider.dart';
 import 'package:simettrica/features/user/providers/user.provider.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
-import 'package:flutter_branch_sdk/flutter_branch_sdk.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -72,21 +70,17 @@ class _LoginPageState extends State<LoginPage> {
       try {
         await userProvider.refreshUser();
 
+        final currentUser = FirebaseAuth.instance.currentUser;
+
         if (userProvider.user != null && mounted) {
           // Se o email não está verificado, ir para verificação
-          if (!FirebaseAuth.instance.currentUser!.emailVerified) {
+          if (!currentUser!.emailVerified) {
             Navigator.pushReplacement(
               context,
               MaterialPageRoute(builder: (context) => EmailVerificationPage()),
             );
             return;
           }
-
-          final themeProvider = context.read<ThemeProvider>();
-          final langProvider = context.read<LanguageProvider>();
-
-          await themeProvider.load();
-          await langProvider.load();
 
           if (mounted) {
             Navigator.pushReplacement(
@@ -113,9 +107,6 @@ class _LoginPageState extends State<LoginPage> {
 
     try {
       final userProvider = context.read<UserProvider>();
-      final themeProvider = context.read<ThemeProvider>();
-      final langProvider = context.read<LanguageProvider>();
-      final ambProvider = context.read<AmbassadorProvider>();
 
       context.read<ScreenIndexProvider>().reset();
 
@@ -141,15 +132,9 @@ class _LoginPageState extends State<LoginPage> {
         );
         return;
       }
-
-      await themeProvider.load();
-      await langProvider.load();
-
       final prefs =
           await SharedPreferences.getInstance().timeout(Duration(seconds: 3));
       await prefs.remove('indicationCode');
-
-      await ambProvider.setupAmbassador(_emailController.text);
 
       loaderOverlay.hide();
 

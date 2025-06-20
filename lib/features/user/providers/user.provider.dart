@@ -2,6 +2,8 @@ import 'package:flutter/cupertino.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
 import 'package:simettrica/core/enums/permission.dart';
 import 'package:simettrica/core/providers/base_provider.dart';
+import 'package:simettrica/core/tools/misc.dart';
+import 'package:simettrica/data/model/symmetry_settings.dart';
 import 'package:simettrica/data/model/user.dart';
 import 'package:simettrica/data/model/user_device.dart';
 import 'package:simettrica/data/services/daily_usage_service.dart';
@@ -25,64 +27,46 @@ class UserProvider extends BaseProvider {
   bool get isPremium => _isPremium;
 
   Future<void> refreshUser() async {
-    // Evitar múltiplas chamadas simultâneas
-    if (state == LoadingState.loading) {
-      return;
-    }
-
     setLoadingState(LoadingState.loading);
 
     try {
-      // Verificar se há usuário autenticado
       if (_userService.currentUser == null) {
         _user = null;
         setLoadingState(LoadingState.loaded);
         return;
       }
 
-      await _userService.currentUser?.reload();
-
-      // Tentar buscar dados do usuário com retry limitado
-      int retryCount = 0;
-      const maxRetries = 2; // Reduzir tentativas
-
-      while (retryCount < maxRetries) {
-        try {
-          _user = await _userService.getUserDetails();
-          break; // Sucesso, sair do loop
-        } catch (e) {
-          retryCount++;
-          if (retryCount >= maxRetries) {
-            debugPrint(
-                "Falha ao buscar dados do usuário após $maxRetries tentativas: $e");
-            // Se não conseguir buscar os dados, pelo menos manter o usuário básico
-            _user = UserProfile(
-              uid: _userService.currentUser!.uid,
-              name: _userService.currentUser!.displayName ?? "Usuário",
-              email: _userService.currentUser!.email ?? "",
-              preferredLang: Locale('pt', 'BR'),
-            );
-            break;
-          } else {
-            await Future.delayed(Duration(milliseconds: 500)); // Reduzir delay
-          }
-        }
-      }
+      _user = await _userService.getUserDetails();
     } catch (e) {
       debugPrint("Erro geral ao atualizar usuário: $e");
-      // Em caso de erro, verificar se ainda há usuário autenticado
+
       if (_userService.currentUser != null) {
         _user = UserProfile(
           uid: _userService.currentUser!.uid,
           name: _userService.currentUser!.displayName ?? "Usuário",
           email: _userService.currentUser!.email ?? "",
           preferredLang: Locale('pt', 'BR'),
+          symmetrySettings: SymmetrySettings(),
         );
       } else {
         _user = null;
       }
     } finally {
       setLoadingState(LoadingState.loaded);
+    }
+  }
+
+  Future<void> initalizeUserData() async {
+    reset();
+
+    await refreshUser();
+
+    if (user != null) {
+      await Future.wait([
+        checkUserPermission(),
+        getQtyUsed(),
+        fetchAvailableDevices(),
+      ]);
     }
   }
 
@@ -116,7 +100,6 @@ class UserProvider extends BaseProvider {
     );
 
     if (response == null) {
-      await refreshUser();
       if (user != null && user!.email != email) {
         update(user!.copyWith(email: email));
       }
@@ -129,6 +112,8 @@ class UserProvider extends BaseProvider {
   Future<String?> update(UserProfile profile) async {
     setLoadingState(LoadingState.loading);
     String? response = await _userService.updateUser(profile);
+
+    await _userService.currentUser!.reload();
 
     setLoadingState(LoadingState.loaded);
     return response;
@@ -172,16 +157,12 @@ class UserProvider extends BaseProvider {
     setLoadingState(LoadingState.loading);
 
     try {
-      // Primeiro limpa os dados locais
       reset();
 
-      // Executa o logout do Firebase
       await _userService.signOut();
 
-      // Aguarda um pouco para garantir que o Firebase processou o logout
       await Future.delayed(const Duration(milliseconds: 200));
     } catch (e) {
-      // Em caso de erro, ainda assim limpa os dados locais
       reset();
     } finally {
       setLoadingState(LoadingState.loaded);
@@ -229,6 +210,24 @@ class UserProvider extends BaseProvider {
     await Purchases.invalidateCustomerInfoCache();
     final CustomerInfo customerInfo = await Purchases.getCustomerInfo();
     _isPremium = !isRegularUser || customerInfo.entitlements.active.isNotEmpty;
+  }
+
+  Future<void> saveSymmetrySettings(SymmetrySettings settings) async {
+    setLoadingState(LoadingState.loading);
+    await _userService.saveSymmetrySettings(settings);
+    setLoadingState(LoadingState.loaded);
+  }
+
+  Future<void> configureDevice() async {
+    await fetchAvailableDevices();
+
+    final String? deviceId = await getDeviceId();
+    final bool isDeviceAllowed =
+        availableDevices.any((device) => device.uid == deviceId);
+    if (!isDeviceAllowed) {
+      // TODO: allow only one device?
+      await setCurrentDevice();
+    }
   }
 
   void reset() {

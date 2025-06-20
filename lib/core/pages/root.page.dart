@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:simettrica/core/enums/screen_index.dart';
@@ -11,18 +12,20 @@ import 'package:provider/provider.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class RootPage extends StatefulWidget {
-  const RootPage({super.key});
+  final User? user;
+
+  const RootPage({this.user, super.key});
 
   @override
   State<RootPage> createState() => _RootPageState();
 }
 
 class _RootPageState extends State<RootPage> {
-  static List<Widget> allPages = <Widget>[
-    const HomePage(),
-    const CustomersList(),
-    const SettingsPage(),
-  ];
+  List<Widget> get allPages => <Widget>[
+        HomePage(user: widget.user),
+        const CustomersList(),
+        const SettingsPage(),
+      ];
   late final List<GlobalKey<NavigatorState>> navigatorKeys;
 
   ScreenIndex selectedIndex = ScreenIndex.home;

@@ -81,6 +81,10 @@
 		<string>7DJ665JNLA</string>
 		<key>NSUserTrackingUsageDescription</key>
 		<string>Permitimos o rastreamento para exibir anúncios personalizados com base na sua atividade e uso do app.</string>
+		<key>NSMicrophoneUsageDescription</key>
+		<string>Usamos o microfone no processo de tirar fotos do rosto dos clientes para aplicar linhas de simetria.</string>
+		<key>NSLocationWhenInUseUsageDescription</key>
+		<string>O aplicativo solicita acesso à sua localização para anexar informações de localização às fotos e vídeos capturados, caso você permita.</string>
 
 		<key>CFBundleURLTypes</key>
 		<array>

@@ -2,15 +2,16 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:simettrica/core/tools/misc.dart';
-import 'package:simettrica/data/model/user.dart';
-import 'package:simettrica/core/exceptions/firebase_error_handler.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:simettrica/core/exceptions/firebase_error_handler.dart';
 import 'package:simettrica/core/tools/locale.dart';
+import 'package:simettrica/core/tools/misc.dart';
+import 'package:simettrica/data/model/symmetry_settings.dart';
+import 'package:simettrica/data/model/user.dart';
 import 'package:simettrica/data/model/user_device.dart';
-import 'package:connectivity_plus/connectivity_plus.dart';
 
 class UserService {
   final FirebaseAuth _auth = FirebaseAuth.instance;
@@ -63,6 +64,7 @@ class UserService {
           email: email,
           preferredLang: preferredLang,
           indicationCode: indicationCode,
+          symmetrySettings: SymmetrySettings.empty(),
         );
 
         await userCollection.doc(user.uid).set(userData.toJson());
@@ -100,12 +102,10 @@ class UserService {
         return "Sem conexão com a internet.";
       }
 
-      await _auth
-          .signInWithEmailAndPassword(
-            email: email,
-            password: password,
-          )
-          .timeout(const Duration(seconds: 10));
+      await _auth.signInWithEmailAndPassword(
+        email: email,
+        password: password,
+      );
 
       if (currentUser == null) {
         return "Falha ao carregar dados do usuário autenticado.";
@@ -202,15 +202,8 @@ class UserService {
       await userCollection.doc(userUid).delete();
 
       // 3. Deletar subcoleções se existirem (devices, etc.)
-      // TODO: SEPARAR POR SERVIÇOS
       try {
-        final devicesCollection =
-            userCollection.doc(userUid).collection("devices");
-        final devicesSnapshot = await devicesCollection.get();
-
-        for (var doc in devicesSnapshot.docs) {
-          await doc.reference.delete();
-        }
+        deleteDevices();
 
         final customersCollection =
             userCollection.doc(userUid).collection("customers");
@@ -280,10 +273,7 @@ class UserService {
     }
 
     try {
-      final snapshot = await userCollection
-          .doc(currentUser!.uid)
-          .get()
-          .timeout(Duration(seconds: 5));
+      final snapshot = await userCollection.doc(currentUser!.uid).get();
 
       if (!snapshot.exists) {
         throw Exception("Dados do usuário não encontrados no Firestore.");
@@ -336,6 +326,24 @@ class UserService {
       return result.isNotEmpty && result[0].rawAddress.isNotEmpty;
     } catch (e) {
       return false;
+    }
+  }
+
+  Future<void> saveSymmetrySettings(SymmetrySettings settings) async {
+    if (currentUser == null) return;
+
+    UserProfile userData = await getUserDetails();
+    await userCollection
+        .doc(currentUser!.uid)
+        .set(userData.copyWith(symmetrySettings: settings).toJson());
+  }
+
+  Future<void> deleteDevices() async {
+    final devicesCollection = getUserDeviceCollection();
+    final devicesSnapshot = await devicesCollection.get();
+
+    for (var doc in devicesSnapshot.docs) {
+      await doc.reference.delete();
     }
   }
 }

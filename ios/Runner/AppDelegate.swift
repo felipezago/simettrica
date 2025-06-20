@@ -10,7 +10,7 @@ import BranchSDK
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
   ) -> Bool {
 
-    Branch.setUseTestBranchKey(true)
+    // Branch.setUseTestBranchKey(true)
 
     if #available(iOS 15.0, *) {
       Branch.getInstance().checkPasteboardOnInstall()

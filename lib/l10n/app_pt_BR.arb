@@ -669,5 +669,13 @@
     "link": "Link",
     "@link":{
         "description": "Link"
+    },
+    "confirm": "Confirma",
+    "@confirm":{
+        "description": "Confirma"
+    },
+    "takeAgain": "Tirar novamente",
+    "@takeAgain":{
+        "description": "Tirar novamente"
     }
 }

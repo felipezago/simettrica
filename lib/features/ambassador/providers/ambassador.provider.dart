@@ -94,7 +94,9 @@ class AmbassadorProvider extends BaseProvider {
     }
   }
 
-  Future<void> setupAmbassador(String email) async {
+  Future<void> setupAmbassador(String? email) async {
+    if (email == null) return;
+
     Ambassador? amb = await _ambassadorService.findAmbassadorByEmail(email);
     if (amb == null || _userService.currentUser == null) return;
 

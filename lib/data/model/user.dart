@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:simettrica/core/enums/permission.dart';
 import 'package:simettrica/core/tools/locale.dart';
+import 'package:simettrica/data/model/symmetry_settings.dart';
 
 class UserProfile {
   final String uid;
@@ -13,9 +14,11 @@ class UserProfile {
   final DateTime? lastUsedDate;
   final Permission permission;
   final String? indicationCode;
+  final SymmetrySettings symmetrySettings;
 
   const UserProfile({
     required this.uid,
+    required this.symmetrySettings,
     this.preferredLang = const Locale('pt', 'BR'),
     this.preferredTheme = ThemeMode.light,
     this.permission = Permission.regular,
@@ -34,6 +37,7 @@ class UserProfile {
       "permission": permission.name,
       "email": email,
       "indicationCode": indicationCode,
+      "symmetrySettings": symmetrySettings.toJson(),
       if (profilePicture != null) "profile_pic": profilePicture,
     };
   }
@@ -57,6 +61,9 @@ class UserProfile {
       permission: Permission.values.byName(data?['permission'] ?? 'regular'),
       email: data?['email'],
       indicationCode: data?["indicationCode"],
+      symmetrySettings: data?['symmetrySettings'] != null
+          ? SymmetrySettings.fromJson(data?['symmetrySettings'])
+          : SymmetrySettings.empty(),
     );
   }
 
@@ -70,6 +77,7 @@ class UserProfile {
     ThemeMode? preferredTheme,
     Permission? permission,
     String? indicationCode,
+    SymmetrySettings? symmetrySettings,
   }) {
     return UserProfile(
       uid: uid ?? this.uid,
@@ -80,6 +88,7 @@ class UserProfile {
       preferredTheme: preferredTheme ?? this.preferredTheme,
       permission: permission ?? this.permission,
       indicationCode: indicationCode ?? this.indicationCode,
+      symmetrySettings: symmetrySettings ?? this.symmetrySettings,
     );
   }
 }

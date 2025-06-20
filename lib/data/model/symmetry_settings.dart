@@ -13,6 +13,8 @@ class SymmetrySettings {
     this.lineThickness = 2.0,
   });
 
+  SymmetrySettings.empty() : this();
+
   SymmetrySettings copyWith({
     LineDirection? lineDirection,
     bool? showLines,
@@ -25,5 +27,23 @@ class SymmetrySettings {
       freezeImage: freezeImage ?? this.freezeImage,
       lineThickness: lineThickness ?? this.lineThickness,
     );
+  }
+
+  factory SymmetrySettings.fromJson(Map<String, dynamic> json) {
+    return SymmetrySettings(
+      lineDirection: LineDirection.fromIndex(json['lineDirection']),
+      showLines: json['showLines'],
+      freezeImage: json['freezeImage'],
+      lineThickness: json['lineThickness'],
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'lineDirection': lineDirection.index,
+      'showLines': showLines,
+      'freezeImage': freezeImage,
+      'lineThickness': lineThickness,
+    };
   }
 }

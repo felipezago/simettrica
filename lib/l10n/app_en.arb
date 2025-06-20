@@ -158,5 +158,7 @@
   "average": "Average",
   "thick": "Thick",
   "applySettings": "Apply Settings",
-  "link": "Link"
+  "link": "Link",
+  "confirm": "Confirm",
+  "takeAgain": "Take again"
 }
