@@ -31,30 +31,36 @@ class _CameraWithGridScreenState extends State<CameraWithGridScreen> {
         ),
         enablePhysicalButton: true,
         theme: AwesomeTheme(
-          bottomActionsBackgroundColor: colorScheme.primary.withAlpha(50),
+          bottomActionsBackgroundColor: colorScheme.primary.withAlpha(125),
           buttonTheme: AwesomeButtonTheme(
-            backgroundColor: colorScheme.primary.withValues(alpha: 0.5),
+            backgroundColor: colorScheme.primary.withAlpha(125),
             foregroundColor: colorScheme.onPrimary,
           ),
         ),
         topActionsBuilder: (state) {
           return Container(
-            color: colorScheme.primary.withAlpha(50),
-            padding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+            color: colorScheme.primary.withAlpha(125),
+            padding: EdgeInsets.symmetric(horizontal: 15, vertical: 15),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                AwesomeFlashButton(state: state),
-                if (state is PhotoCameraState)
-                  AwesomeAspectRatioButton(state: state),
+                IconButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  icon: Icon(
+                    Icons.arrow_back,
+                    color: colorScheme.onPrimary,
+                    size: 28,
+                  ),
+                ),
                 IconButton(
                   onPressed: () => setState(() => showGrid = !showGrid),
                   icon: Icon(
                     showGrid ? Icons.grid_on : Icons.grid_off,
-                    color: Colors.white,
+                    color: colorScheme.onPrimary,
                     size: 28,
                   ),
                 ),
+                AwesomeFlashButton(state: state),
               ],
             ),
           );
@@ -92,7 +98,7 @@ class _CameraWithGridScreenState extends State<CameraWithGridScreen> {
           }
         },
         bottomActionsBuilder: (CameraState state) => Padding(
-          padding: const EdgeInsets.only(bottom: 10.0, top: 10),
+          padding: const EdgeInsets.only(bottom: 15, top: 15),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [

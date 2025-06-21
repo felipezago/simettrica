@@ -10,12 +10,14 @@ import 'package:gal/gal.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:photo_view/photo_view.dart';
 import 'package:provider/provider.dart';
+import 'package:purchases_flutter/purchases_flutter.dart';
 import 'package:purchases_ui_flutter/purchases_ui_flutter.dart';
 import 'package:simettrica/core/components/slide_route.dart';
 import 'package:simettrica/core/enums/image_quality.dart';
 import 'package:simettrica/core/enums/screen_index.dart';
 import 'package:simettrica/core/pages/root.page.dart';
 import 'package:simettrica/core/tools/image.dart';
+import 'package:simettrica/core/tools/payment.dart';
 import 'package:simettrica/data/model/customer.dart';
 import 'package:simettrica/data/model/customer_image.dart';
 import 'package:simettrica/data/model/symmetry_settings.dart';
@@ -414,9 +416,17 @@ abstract class SymmetryAnalyzerBase<T extends StatefulWidget> extends State<T> {
                                           MaterialTapTargetSize.shrinkWrap,
                                     ),
                                     onPressed: () async {
+                                      final Offering? offering =
+                                          await getOffering(
+                                        context: context,
+                                        indicationCode:
+                                            userProvider.user?.indicationCode,
+                                      );
+
                                       final PaywallResult result =
                                           await RevenueCatUI.presentPaywall(
                                         displayCloseButton: true,
+                                        offering: offering,
                                       );
 
                                       if (result == PaywallResult.purchased ||

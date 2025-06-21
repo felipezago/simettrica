@@ -53,6 +53,14 @@ class AmbassadorService extends CrudService<Ambassador> {
     return ambassador.docs.first.data();
   }
 
+  Future<Ambassador?> findByCode(String code) async {
+    final QuerySnapshot<Ambassador> ambassador =
+        await collection.where("indicationCode", isEqualTo: code).get();
+    if (ambassador.docs.isEmpty) return null;
+
+    return ambassador.docs.first.data();
+  }
+
   Future<String> generateUniqueCode() async {
     String generatedCode = "";
     bool isUnique = false;

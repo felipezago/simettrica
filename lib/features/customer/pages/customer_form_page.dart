@@ -6,8 +6,10 @@ import 'package:flutter/services.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
+import 'package:purchases_flutter/purchases_flutter.dart';
 import 'package:purchases_ui_flutter/purchases_ui_flutter.dart';
 import 'package:simettrica/core/components/default_app_bar.dart';
+import 'package:simettrica/core/tools/payment.dart';
 import 'package:simettrica/data/model/customer.dart';
 import 'package:simettrica/features/customer/pages/customer_gallery_page.dart';
 import 'package:simettrica/features/symmetry/pages/symmetry_analyzer.dart';
@@ -366,9 +368,18 @@ class _CustomerFormPageState extends State<CustomerFormPage> {
                       child: ElevatedButton.icon(
                         onPressed: () async {
                           if (!isPremium) {
+                            final Offering? offering = await getOffering(
+                              context: context,
+                              indicationCode: context
+                                  .read<UserProvider>()
+                                  .user
+                                  ?.indicationCode,
+                            );
+
                             PaywallResult result =
                                 await RevenueCatUI.presentPaywall(
                               displayCloseButton: true,
+                              offering: offering,
                             );
 
                             if (result == PaywallResult.purchased) {

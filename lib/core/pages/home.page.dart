@@ -15,6 +15,7 @@ import 'package:simettrica/core/components/shortcut_card.dart';
 import 'package:simettrica/core/components/slide_route.dart';
 import 'package:simettrica/core/tools/ads.dart';
 import 'package:simettrica/core/tools/misc.dart';
+import 'package:simettrica/core/tools/payment.dart';
 import 'package:simettrica/data/model/user.dart';
 import 'package:simettrica/features/ambassador/providers/ambassador.provider.dart';
 import 'package:simettrica/features/symmetry/pages/symmetry_analyzer.dart';
@@ -354,6 +355,14 @@ class _HomePageState extends State<HomePage> with RouteAware {
                                                               .shrinkWrap,
                                                     ),
                                                     onPressed: () async {
+                                                      final Offering? offering =
+                                                          await getOffering(
+                                                        context: context,
+                                                        indicationCode:
+                                                            userProvider.user
+                                                                ?.indicationCode,
+                                                      );
+
                                                       final PaywallResult
                                                           result =
                                                           await RevenueCatUI
@@ -361,6 +370,7 @@ class _HomePageState extends State<HomePage> with RouteAware {
                                                         "premium",
                                                         displayCloseButton:
                                                             true,
+                                                        offering: offering,
                                                       );
 
                                                       if (result ==
@@ -459,9 +469,17 @@ class _HomePageState extends State<HomePage> with RouteAware {
                           Center(
                             child: GestureDetector(
                               onTap: () async {
+                                final Offering? offering = await getOffering(
+                                  context: context,
+                                  indicationCode:
+                                      userProvider.user?.indicationCode,
+                                );
+
                                 PaywallResult result =
                                     await RevenueCatUI.presentPaywall(
-                                        displayCloseButton: true);
+                                  displayCloseButton: true,
+                                  offering: offering,
+                                );
 
                                 if (result == PaywallResult.purchased ||
                                     result == PaywallResult.restored) {

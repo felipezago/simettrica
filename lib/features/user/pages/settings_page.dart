@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:provider/provider.dart';
+import 'package:purchases_flutter/purchases_flutter.dart';
 import 'package:purchases_ui_flutter/purchases_ui_flutter.dart';
 import 'package:simettrica/core/components/default_app_bar.dart';
 import 'package:simettrica/core/enums/permission.dart';
+import 'package:simettrica/core/tools/payment.dart';
 import 'package:simettrica/data/model/ambassador.dart';
 import 'package:simettrica/data/model/user.dart';
 import 'package:simettrica/features/ambassador/pages/ambassador_form_page.dart';
@@ -113,9 +115,15 @@ class _SettingsPageState extends State<SettingsPage> {
                       SettingItem(
                         title: localization.manageSubscription,
                         onTap: () async {
+                          final Offering? offering = await getOffering(
+                            context: context,
+                            indicationCode: userProvider.user?.indicationCode,
+                          );
+
                           final PaywallResult result =
                               await RevenueCatUI.presentPaywall(
                             displayCloseButton: true,
+                            offering: offering,
                           );
 
                           if (result == PaywallResult.purchased ||

@@ -37,7 +37,20 @@ class AmbassadorProvider extends BaseProvider {
     Ambassador? amb;
     try {
       amb = await _ambassadorService.findAmbassadorByEmail(email);
-      _filteredAmbassadors = _ambassadors;
+      setLoadingState(LoadingState.loaded);
+    } catch (e) {
+      setLoadingState(LoadingState.error);
+    }
+
+    return amb;
+  }
+
+  Future<Ambassador?> getByIndicationCode(String code) async {
+    setLoadingState(LoadingState.loading);
+
+    Ambassador? amb;
+    try {
+      amb = await _ambassadorService.findByCode(code);
       setLoadingState(LoadingState.loaded);
     } catch (e) {
       setLoadingState(LoadingState.error);
@@ -108,11 +121,11 @@ class AmbassadorProvider extends BaseProvider {
     }
   }
 
-  Future<void> countUsersWithIndicationCode(String email) async {
+  Future<void> countUsersWithIndicationCode(String code) async {
     setLoadingState(LoadingState.loading);
 
     try {
-      _referredUsers = await _ambassadorService.getReferredUsersCount(email);
+      _referredUsers = await _ambassadorService.getReferredUsersCount(code);
       setLoadingState(LoadingState.loaded);
     } catch (e) {
       setLoadingState(LoadingState.error);
