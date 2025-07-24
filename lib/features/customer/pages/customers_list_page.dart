@@ -14,8 +14,9 @@ import 'package:simettrica/features/customer/providers/customer.provider.dart';
 
 class CustomersList extends StatefulWidget {
   final Function(BuildContext context, Customer customer)? onSelectCustomer;
+  final bool hasIcon;
 
-  const CustomersList({super.key, this.onSelectCustomer});
+  const CustomersList({super.key, this.onSelectCustomer, this.hasIcon = true});
 
   @override
   State<CustomersList> createState() => _CustomersListState();
@@ -83,11 +84,13 @@ class _CustomersListState extends State<CustomersList> {
         backgroundColor: colorScheme.surface,
         title: localization!.customers,
         titleColor: colorScheme.primary,
-        leading: Icon(
-          Icons.person,
-          color: colorScheme.primary,
-          size: 24,
-        ),
+        leading: widget.hasIcon
+            ? Icon(
+                Icons.person,
+                color: colorScheme.primary,
+                size: 24,
+              )
+            : null,
       ),
       body: SafeArea(
         child: Container(

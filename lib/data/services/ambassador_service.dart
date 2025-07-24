@@ -47,7 +47,7 @@ class AmbassadorService extends CrudService<Ambassador> {
 
   Future<Ambassador?> findAmbassadorByEmail(String email) async {
     final QuerySnapshot<Ambassador> ambassador =
-        await collection.where("email", isEqualTo: email).get();
+        await collection.where("email", isEqualTo: email.toLowerCase()).get();
     if (ambassador.docs.isEmpty) return null;
 
     return ambassador.docs.first.data();

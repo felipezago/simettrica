@@ -3,7 +3,6 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:loader_overlay/loader_overlay.dart';
-import 'package:simettrica/core/tools/misc.dart';
 
 /// Shows an interstitial ad.
 Future<void> showIntersitialAd(
@@ -41,9 +40,7 @@ Future<void> showIntersitialAd(
       },
       onAdFailedToLoad: (LoadAdError error) {
         loaderOverlay.hide();
-        ScaffoldMessenger.of(context).showSnackBar(
-          getErrorSnackBar("Erro carregando anúncio"),
-        );
+        onAdClosed();
       },
     ),
   );
@@ -84,9 +81,7 @@ Future<void> loadAndShowRewardedAd(
       },
       onAdFailedToLoad: (LoadAdError error) {
         loaderOverlay.hide();
-        ScaffoldMessenger.of(context).showSnackBar(
-          getErrorSnackBar("Erro carregando anúncio"),
-        );
+        onRewarded();
       },
     ),
   );

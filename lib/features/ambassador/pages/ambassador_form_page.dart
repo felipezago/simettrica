@@ -69,9 +69,11 @@ class _AmbassadorFormPageState extends State<AmbassadorFormPage> {
 
     Ambassador ambassador;
     if (isCreate) {
-      ambassador = Ambassador(email: _emailController.text);
+      ambassador = Ambassador(email: _emailController.text.toLowerCase());
     } else {
-      ambassador = widget.ambassador!.copyWith(email: _emailController.text);
+      ambassador = widget.ambassador!.copyWith(
+        email: _emailController.text.toLowerCase(),
+      );
     }
 
     loaderOverlay.show();

@@ -48,10 +48,7 @@ abstract class SymmetryAnalyzerBase<T extends StatefulWidget> extends State<T> {
   void initializeState(Customer? initialCustomer) {
     customer = initialCustomer;
 
-    photoController = PhotoViewController()
-      ..outputStateStream.listen((state) {
-        _limitPan(state);
-      });
+    photoController = PhotoViewController();
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       final userProvider = context.read<UserProvider>();
@@ -68,20 +65,6 @@ abstract class SymmetryAnalyzerBase<T extends StatefulWidget> extends State<T> {
 
   disposeState() {
     photoController?.dispose();
-  }
-
-  void _limitPan(PhotoViewControllerValue state) {
-    final offset = state.position;
-
-    const double maxPanX = 100;
-    const double maxPanY = 100;
-
-    double newX = offset.dx.clamp(-maxPanX, maxPanX);
-    double newY = offset.dy.clamp(-maxPanY, maxPanY);
-
-    if (newX != offset.dx || newY != offset.dy) {
-      photoController?.updateMultiple(position: Offset(newX, newY));
-    }
   }
 
   Future<void> setImage(XFile image) async {
@@ -159,6 +142,7 @@ abstract class SymmetryAnalyzerBase<T extends StatefulWidget> extends State<T> {
     final selectedCustomer = await Navigator.of(context).push(
       SlideRightRoute(
         page: CustomersList(
+          hasIcon: false,
           onSelectCustomer: (BuildContext ctx, Customer customer) =>
               Navigator.of(ctx).pop(customer),
         ),

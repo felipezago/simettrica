@@ -17,10 +17,11 @@ class Ambassador extends Entity {
   ) {
     final data = snapshot.data()!;
     return Ambassador(
-        uid: snapshot.id,
-        email: data['email'],
-        code: data['code'],
-        linkUrl: data['linkUrl']);
+      uid: snapshot.id,
+      email: data['email'],
+      code: data['code'],
+      linkUrl: data['linkUrl'],
+    );
   }
 
   @override
