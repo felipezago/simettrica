@@ -9,6 +9,7 @@ import 'package:simettrica/core/components/default_app_bar.dart';
 import 'package:simettrica/core/components/slide_route.dart';
 import 'package:simettrica/core/enums/loading_state.dart';
 import 'package:simettrica/data/model/customer.dart';
+import 'package:simettrica/data/services/analytics_service.dart';
 import 'package:simettrica/features/customer/pages/customer_form_page.dart';
 import 'package:simettrica/features/customer/providers/customer.provider.dart';
 
@@ -35,6 +36,8 @@ class _CustomersListState extends State<CustomersList> {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       await customerProvider.loadCustomers();
     });
+
+    AnalyticsService.logScreenView(screenName: 'customer_list_page');
   }
 
   CircleAvatar getProfilePicture(Customer customer) {

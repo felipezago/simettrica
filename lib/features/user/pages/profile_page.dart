@@ -7,6 +7,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 import 'package:simettrica/core/components/default_app_bar.dart';
 import 'package:simettrica/data/model/user.dart';
+import 'package:simettrica/data/services/analytics_service.dart';
 import 'package:simettrica/features/user/pages/confirm_delete_user_page.dart';
 import 'package:simettrica/features/user/pages/update_email_page.dart';
 import 'package:simettrica/features/user/providers/user.provider.dart';
@@ -38,6 +39,7 @@ class _ProfilePageState extends State<ProfilePage> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) => refreshUser());
+    AnalyticsService.logScreenView(screenName: 'profile_page');
   }
 
   Future<void> refreshUser() async {

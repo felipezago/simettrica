@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import 'package:simettrica/core/components/default_app_bar.dart';
 import 'package:simettrica/core/components/slide_route.dart';
 import 'package:simettrica/core/tools/misc.dart';
+import 'package:simettrica/data/services/analytics_service.dart';
 import 'package:simettrica/features/user/pages/login_page.dart';
 import 'package:simettrica/features/user/providers/user.provider.dart';
 
@@ -19,6 +20,12 @@ class ConfirmDeleteUserPage extends StatefulWidget {
 class _ConfirmDeleteUserPageState extends State<ConfirmDeleteUserPage> {
   final TextEditingController _passwordController = TextEditingController();
   bool _isDeleting = false;
+
+  @override
+  void initState() {
+    super.initState();
+    AnalyticsService.logScreenView(screenName: 'confirm_delete_user_page');
+  }
 
   @override
   void dispose() {

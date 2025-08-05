@@ -8,6 +8,7 @@ import 'package:simettrica/core/components/default_app_bar.dart';
 import 'package:simettrica/core/enums/loading_state.dart';
 import 'package:simettrica/data/model/customer.dart';
 import 'package:simettrica/data/model/customer_image.dart';
+import 'package:simettrica/data/services/analytics_service.dart';
 import 'package:simettrica/features/customer/providers/customer_image.provider.dart';
 import 'package:simettrica/features/customer/widgets/gallery_filter_bar.dart';
 
@@ -33,6 +34,8 @@ class _CustomerGalleryPageState extends State<CustomerGalleryPage> {
           Provider.of<CustomerImageProvider>(context, listen: false);
       imageProvider.loadCustomerImages(widget.customer.uid!);
     });
+
+    AnalyticsService.logScreenView(screenName: 'customer_gallery_page');
   }
 
   void showFullScreenImage(BuildContext context, String base64Image) {

@@ -11,6 +11,7 @@ import 'package:simettrica/core/components/text_input_field.dart';
 import 'package:simettrica/core/pages/root.page.dart';
 import 'package:simettrica/core/tools/logger_service.dart';
 import 'package:simettrica/core/tools/misc.dart';
+import 'package:simettrica/data/services/analytics_service.dart';
 import 'package:simettrica/features/user/pages/email_verification_page.dart';
 import 'package:simettrica/features/user/pages/reset_password_page.dart';
 import 'package:simettrica/features/user/pages/signup_page.dart';
@@ -39,6 +40,8 @@ class _LoginPageState extends State<LoginPage> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _checkAuthState();
     });
+
+    AnalyticsService.logScreenView(screenName: 'login_page');
   }
 
   @override

@@ -677,5 +677,13 @@
     "takeAgain": "Tirar novamente",
     "@takeAgain":{
         "description": "Tirar novamente"
+    },
+    "tutorial": "Tutoriais",
+    "@tutorial": {
+        "description": "Atalho de Tutoriais"
+    },
+    "tutorialDescription": "Aprenda a usar todas as funcionalidades do Simettrica",
+    "@tutorialDescription": {
+        "description": "Descrição do atalho de Tutoriais"
     }
 }

@@ -7,6 +7,7 @@ import 'package:simettrica/core/components/lang_select_dropdown.dart';
 import 'package:simettrica/core/components/slide_route.dart';
 import 'package:simettrica/core/components/text_input_field.dart';
 import 'package:simettrica/core/tools/misc.dart';
+import 'package:simettrica/data/services/analytics_service.dart';
 import 'package:simettrica/features/ambassador/providers/ambassador.provider.dart';
 import 'package:simettrica/features/user/pages/email_verification_page.dart';
 import 'package:simettrica/features/user/providers/theme.provider.dart';
@@ -32,6 +33,12 @@ class _SignupPageState extends State<SignupPage> {
       GlobalKey<ScaffoldMessengerState>();
 
   Locale preferredLang = Locale('pt', 'BR');
+
+  @override
+  void initState() {
+    super.initState();
+    AnalyticsService.logScreenView(screenName: 'signup_page');
+  }
 
   @override
   void dispose() {

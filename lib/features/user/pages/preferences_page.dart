@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:simettrica/core/components/default_app_bar.dart';
+import 'package:simettrica/data/services/analytics_service.dart';
 import 'package:simettrica/features/user/providers/language.provider.dart';
 import 'package:simettrica/features/user/providers/theme.provider.dart';
 import 'package:simettrica/features/user/providers/user.provider.dart';
@@ -24,6 +25,7 @@ class _PreferencesPageState extends State<PreferencesPage> {
     super.initState();
 
     loadUserMode();
+    AnalyticsService.logScreenView(screenName: 'preferences_page');
   }
 
   loadUserMode() {

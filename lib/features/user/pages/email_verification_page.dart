@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:simettrica/core/pages/root.page.dart';
 import 'package:simettrica/core/tools/misc.dart';
+import 'package:simettrica/data/services/analytics_service.dart';
 import 'package:simettrica/data/services/user_service.dart';
 import 'package:simettrica/core/components/slide_route.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
@@ -46,6 +47,8 @@ class _EmailVerificationPageState extends State<EmailVerificationPage>
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       await _initializeEmailVerification();
     });
+
+    AnalyticsService.logScreenView(screenName: 'email_verification_page');
   }
 
   Future<void> _initializeEmailVerification() async {

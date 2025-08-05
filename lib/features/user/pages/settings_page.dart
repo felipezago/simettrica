@@ -1,27 +1,28 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
 import 'package:purchases_ui_flutter/purchases_ui_flutter.dart';
 import 'package:simettrica/core/components/default_app_bar.dart';
+import 'package:simettrica/core/components/slide_route.dart';
 import 'package:simettrica/core/enums/permission.dart';
+import 'package:simettrica/core/tools/misc.dart';
 import 'package:simettrica/core/tools/payment.dart';
 import 'package:simettrica/data/model/ambassador.dart';
 import 'package:simettrica/data/model/user.dart';
+import 'package:simettrica/data/services/analytics_service.dart';
 import 'package:simettrica/features/ambassador/pages/ambassador_form_page.dart';
 import 'package:simettrica/features/ambassador/pages/ambassador_list_page.dart';
 import 'package:simettrica/features/ambassador/providers/ambassador.provider.dart';
+import 'package:simettrica/features/customer/providers/customer.provider.dart';
 import 'package:simettrica/features/user/components/setting_container.dart';
 import 'package:simettrica/features/user/components/setting_item.dart';
 import 'package:simettrica/features/user/pages/login_page.dart';
 import 'package:simettrica/features/user/pages/preferences_page.dart';
 import 'package:simettrica/features/user/pages/profile_page.dart';
-import 'package:simettrica/features/customer/providers/customer.provider.dart';
 import 'package:simettrica/features/user/providers/user.provider.dart';
-import 'package:simettrica/core/components/slide_route.dart';
-import 'package:simettrica/core/tools/misc.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key});
@@ -115,6 +116,11 @@ class _SettingsPageState extends State<SettingsPage> {
                       SettingItem(
                         title: localization.manageSubscription,
                         onTap: () async {
+                          AnalyticsService.logUserEngagement(
+                            action: 'settings',
+                            category: 'monetization',
+                          );
+
                           final Offering? offering = await getOffering(
                             context: context,
                             indicationCode: userProvider.user?.indicationCode,
@@ -128,6 +134,9 @@ class _SettingsPageState extends State<SettingsPage> {
 
                           if (result == PaywallResult.purchased ||
                               result == PaywallResult.restored) {
+                            await AnalyticsService.logPremiumUpgrade(
+                              source: 'settings',
+                            );
                             await userProvider.checkUserPermission();
                           }
                         },

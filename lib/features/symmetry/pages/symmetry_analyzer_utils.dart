@@ -21,6 +21,7 @@ import 'package:simettrica/core/tools/payment.dart';
 import 'package:simettrica/data/model/customer.dart';
 import 'package:simettrica/data/model/customer_image.dart';
 import 'package:simettrica/data/model/symmetry_settings.dart';
+import 'package:simettrica/data/services/analytics_service.dart';
 import 'package:simettrica/features/customer/pages/customers_list_page.dart';
 import 'package:simettrica/features/customer/providers/customer.provider.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
@@ -400,6 +401,11 @@ abstract class SymmetryAnalyzerBase<T extends StatefulWidget> extends State<T> {
                                           MaterialTapTargetSize.shrinkWrap,
                                     ),
                                     onPressed: () async {
+                                      AnalyticsService.logUserEngagement(
+                                        action: 'symmetry_analyzer',
+                                        category: 'monetization',
+                                      );
+
                                       final Offering? offering =
                                           await getOffering(
                                         context: context,
@@ -415,6 +421,10 @@ abstract class SymmetryAnalyzerBase<T extends StatefulWidget> extends State<T> {
 
                                       if (result == PaywallResult.purchased ||
                                           result == PaywallResult.restored) {
+                                        await AnalyticsService
+                                            .logPremiumUpgrade(
+                                          source: 'symmetry_analyzer',
+                                        );
                                         await userProvider
                                             .checkUserPermission();
                                         isPremiumUser = userProvider.isPremium;
@@ -462,6 +472,9 @@ abstract class SymmetryAnalyzerBase<T extends StatefulWidget> extends State<T> {
                             if (!isPremiumUser) {
                               await enableScreenshots();
                             }
+
+                            await AnalyticsService
+                                .logSymmetryAnalysisCompleted();
 
                             if (context.mounted) {
                               Navigator.of(context).pop(true);

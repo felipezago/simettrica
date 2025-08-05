@@ -17,6 +17,7 @@ import 'package:simettrica/core/tools/ads.dart';
 import 'package:simettrica/core/tools/misc.dart';
 import 'package:simettrica/core/tools/payment.dart';
 import 'package:simettrica/data/model/user.dart';
+import 'package:simettrica/data/services/analytics_service.dart';
 import 'package:simettrica/features/ambassador/providers/ambassador.provider.dart';
 import 'package:simettrica/features/symmetry/pages/symmetry_analyzer.dart';
 import 'package:simettrica/features/user/pages/preferences_page.dart';
@@ -48,6 +49,8 @@ class _HomePageState extends State<HomePage> with RouteAware {
     loadAds();
 
     WidgetsBinding.instance.addPostFrameCallback((_) => fetchUserData());
+
+    AnalyticsService.logScreenView(screenName: 'home_screen');
   }
 
   @override
@@ -98,6 +101,15 @@ class _HomePageState extends State<HomePage> with RouteAware {
 
     await userProvider.initalizeUserData();
 
+    if (userProvider.user != null) {
+      await AnalyticsService.setUserProperties(
+        userId: userProvider.user!.uid,
+        userType: userProvider.user!.permission.toString(),
+        isPremium: userProvider.isPremium,
+        indicationCode: userProvider.user!.indicationCode,
+      );
+    }
+
     await configurePurchases(userProvider.user);
     await themeProvider.load();
     await langProvider.load();
@@ -135,6 +147,11 @@ class _HomePageState extends State<HomePage> with RouteAware {
       listener: BannerAdListener(
         onAdLoaded: (_) {
           setState(() => _isAdLoaded = true);
+
+          AnalyticsService.logAdViewed(
+            adType: 'banner',
+            placement: 'home_screen',
+          );
         },
         onAdFailedToLoad: (ad, err) {
           debugPrint('BannerAd failed to load: $err');
@@ -155,6 +172,11 @@ class _HomePageState extends State<HomePage> with RouteAware {
   }
 
   Future<void> startSymmetry() async {
+    AnalyticsService.logUserEngagement(
+      action: 'symmetry_opened',
+      category: 'navigation',
+    );
+
     final UserProvider userProvider = context.read<UserProvider>();
     await userProvider.checkUserPermission();
 
@@ -164,6 +186,11 @@ class _HomePageState extends State<HomePage> with RouteAware {
 
     if (!mounted) return;
     if (!canUse) {
+      AnalyticsService.logUserEngagement(
+        action: 'limit_reached',
+        category: 'symmetry_analysis',
+      );
+
       return await showLimitExceededDialog(
         context,
         isRewarded: isRewarded,
@@ -179,6 +206,11 @@ class _HomePageState extends State<HomePage> with RouteAware {
     }
 
     if (!isPremium) {
+      AnalyticsService.logAdViewed(
+        adType: 'interstitial',
+        placement: 'before_analysis_home',
+      );
+
       return await showIntersitialAd(
         context,
         onAdClosed: () {
@@ -189,6 +221,32 @@ class _HomePageState extends State<HomePage> with RouteAware {
       );
     }
     navigateToSymmetry(context);
+  }
+
+  Future<void> showPaywall(UserProvider userProvider) async {
+    AnalyticsService.logUserEngagement(
+      action: 'premium_paywall_opened',
+      category: 'monetization',
+      label: 'usage_limit',
+    );
+
+    final Offering? offering = await getOffering(
+      context: context,
+      indicationCode: userProvider.user?.indicationCode,
+    );
+
+    final PaywallResult result = await RevenueCatUI.presentPaywallIfNeeded(
+      "premium",
+      displayCloseButton: true,
+      offering: offering,
+    );
+
+    if (result == PaywallResult.purchased || result == PaywallResult.restored) {
+      await AnalyticsService.logPremiumUpgrade(
+        source: 'usage_limit',
+      );
+      await userProvider.checkUserPermission();
+    }
   }
 
   @override
@@ -354,35 +412,9 @@ class _HomePageState extends State<HomePage> with RouteAware {
                                                           MaterialTapTargetSize
                                                               .shrinkWrap,
                                                     ),
-                                                    onPressed: () async {
-                                                      final Offering? offering =
-                                                          await getOffering(
-                                                        context: context,
-                                                        indicationCode:
-                                                            userProvider.user
-                                                                ?.indicationCode,
-                                                      );
-
-                                                      final PaywallResult
-                                                          result =
-                                                          await RevenueCatUI
-                                                              .presentPaywallIfNeeded(
-                                                        "premium",
-                                                        displayCloseButton:
-                                                            true,
-                                                        offering: offering,
-                                                      );
-
-                                                      if (result ==
-                                                              PaywallResult
-                                                                  .purchased ||
-                                                          result ==
-                                                              PaywallResult
-                                                                  .restored) {
-                                                        await userProvider
-                                                            .checkUserPermission();
-                                                      }
-                                                    },
+                                                    onPressed: () =>
+                                                        showPaywall(
+                                                            userProvider),
                                                     child: Text(
                                                       localization.findOutMore,
                                                       style: textTheme
@@ -448,15 +480,41 @@ class _HomePageState extends State<HomePage> with RouteAware {
                               ),
                               const SizedBox(height: 10),
                               ShortcutCard(
-                                onTap: () => Navigator.of(context).push(
-                                  SlideRightRoute(
-                                    page: const PreferencesPage(),
-                                  ),
-                                ),
+                                onTap: () {
+                                  // Log da navegação para preferências
+                                  AnalyticsService.logUserEngagement(
+                                    action: 'preferences_opened',
+                                    category: 'navigation',
+                                  );
+                                  Navigator.of(context).push(
+                                    SlideRightRoute(
+                                      page: const PreferencesPage(),
+                                    ),
+                                  );
+                                },
                                 title: localization.preferences,
                                 description:
                                     localization.customizeAppDescription,
                                 leadingIcon: Iconsax.setting_5,
+                              ),
+                              const SizedBox(height: 10),
+                              ShortcutCard(
+                                onTap: () {
+                                  AnalyticsService.logUserEngagement(
+                                    action: 'tutorial_attempted',
+                                    category: 'navigation',
+                                    label: 'coming_soon',
+                                  );
+                                  Navigator.of(context).push(
+                                    SlideRightRoute(
+                                      page: const PreferencesPage(),
+                                    ),
+                                  );
+                                },
+                                title: localization.tutorial,
+                                description: localization.tutorialDescription,
+                                leadingIcon: Iconsax.teacher,
+                                isComingSoon: true,
                               ),
                             ],
                           ),
@@ -469,6 +527,11 @@ class _HomePageState extends State<HomePage> with RouteAware {
                           Center(
                             child: GestureDetector(
                               onTap: () async {
+                                AnalyticsService.logUserEngagement(
+                                  action: 'remove_ads_clicked',
+                                  category: 'monetization',
+                                );
+
                                 final Offering? offering = await getOffering(
                                   context: context,
                                   indicationCode:
@@ -483,6 +546,9 @@ class _HomePageState extends State<HomePage> with RouteAware {
 
                                 if (result == PaywallResult.purchased ||
                                     result == PaywallResult.restored) {
+                                  await AnalyticsService.logPremiumUpgrade(
+                                    source: 'remove_ads',
+                                  );
                                   await userProvider.checkUserPermission();
                                 }
                               },

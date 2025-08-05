@@ -160,5 +160,7 @@
   "applySettings": "Apply Settings",
   "link": "Link",
   "confirm": "Confirm",
-  "takeAgain": "Take again"
+  "takeAgain": "Take again",
+  "tutorial": "Tutorials",
+  "tutorialDescription": "Learn how to measure the symmetry of your customers' eyebrows"
 }

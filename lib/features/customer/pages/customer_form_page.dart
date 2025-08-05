@@ -11,6 +11,7 @@ import 'package:purchases_ui_flutter/purchases_ui_flutter.dart';
 import 'package:simettrica/core/components/default_app_bar.dart';
 import 'package:simettrica/core/tools/payment.dart';
 import 'package:simettrica/data/model/customer.dart';
+import 'package:simettrica/data/services/analytics_service.dart';
 import 'package:simettrica/features/customer/pages/customer_gallery_page.dart';
 import 'package:simettrica/features/symmetry/pages/symmetry_analyzer.dart';
 import 'package:simettrica/features/customer/providers/customer.provider.dart';
@@ -57,6 +58,8 @@ class _CustomerFormPageState extends State<CustomerFormPage> {
     }
 
     WidgetsBinding.instance.addPostFrameCallback((_) => checkUserPremium());
+
+    AnalyticsService.logScreenView(screenName: 'customer_form_page');
   }
 
   @override
@@ -238,6 +241,10 @@ class _CustomerFormPageState extends State<CustomerFormPage> {
     final bool isRewarded = await userProvider.isRewarded();
     if (!mounted) return;
     if (!canUse) {
+      AnalyticsService.logUserEngagement(
+        action: 'limit_reached',
+        category: 'customer_form',
+      );
       return await showLimitExceededDialog(
         context,
         isRewarded: isRewarded,
@@ -253,6 +260,11 @@ class _CustomerFormPageState extends State<CustomerFormPage> {
     }
 
     if (!isPremium) {
+      AnalyticsService.logAdViewed(
+        adType: 'interstitial',
+        placement: 'before_analysis_on_customer_form',
+      );
+
       return await showIntersitialAd(
         context,
         onAdClosed: () {
@@ -368,6 +380,11 @@ class _CustomerFormPageState extends State<CustomerFormPage> {
                       child: ElevatedButton.icon(
                         onPressed: () async {
                           if (!isPremium) {
+                            AnalyticsService.logUserEngagement(
+                              action: 'customer_gallery_clicked',
+                              category: 'monetization',
+                            );
+
                             final Offering? offering = await getOffering(
                               context: context,
                               indicationCode: context
@@ -383,6 +400,9 @@ class _CustomerFormPageState extends State<CustomerFormPage> {
                             );
 
                             if (result == PaywallResult.purchased) {
+                              await AnalyticsService.logPremiumUpgrade(
+                                source: 'customer_gallery',
+                              );
                               await checkUserPremium();
                             }
                           } else {

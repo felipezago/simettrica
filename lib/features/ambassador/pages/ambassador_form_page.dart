@@ -10,6 +10,7 @@ import 'package:simettrica/core/enums/loading_state.dart';
 import 'package:simettrica/core/enums/permission.dart';
 import 'package:simettrica/core/tools/misc.dart';
 import 'package:simettrica/data/model/ambassador.dart';
+import 'package:simettrica/data/services/analytics_service.dart';
 import 'package:simettrica/features/ambassador/providers/ambassador.provider.dart';
 import 'package:simettrica/features/user/providers/user.provider.dart';
 
@@ -49,6 +50,8 @@ class _AmbassadorFormPageState extends State<AmbassadorFormPage> {
         }
       });
     }
+
+    AnalyticsService.logScreenView(screenName: 'ambassador_page');
   }
 
   @override

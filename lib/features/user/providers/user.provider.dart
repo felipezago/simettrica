@@ -6,6 +6,7 @@ import 'package:simettrica/core/tools/misc.dart';
 import 'package:simettrica/data/model/symmetry_settings.dart';
 import 'package:simettrica/data/model/user.dart';
 import 'package:simettrica/data/model/user_device.dart';
+import 'package:simettrica/data/services/analytics_service.dart';
 import 'package:simettrica/data/services/daily_usage_service.dart';
 import 'package:simettrica/data/services/user_service.dart';
 import 'package:simettrica/core/enums/loading_state.dart';
@@ -210,6 +211,9 @@ class UserProvider extends BaseProvider {
     await Purchases.invalidateCustomerInfoCache();
     final CustomerInfo customerInfo = await Purchases.getCustomerInfo();
     _isPremium = !isRegularUser || customerInfo.entitlements.active.isNotEmpty;
+    await AnalyticsService.setUserProperties(
+      isPremium: _isPremium,
+    );
   }
 
   Future<void> saveSymmetrySettings(SymmetrySettings settings) async {

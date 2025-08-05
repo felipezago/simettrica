@@ -10,6 +10,7 @@ import 'package:simettrica/core/components/default_app_bar.dart';
 import 'package:simettrica/core/enums/line_direction.dart';
 import 'package:simettrica/core/tools/image.dart';
 import 'package:simettrica/data/model/customer.dart';
+import 'package:simettrica/data/services/analytics_service.dart';
 import 'package:simettrica/features/symmetry/pages/symmetry_analyzer.dart';
 import 'package:simettrica/features/symmetry/pages/symmetry_image_picker.dart';
 import 'package:simettrica/features/symmetry/widgets/connected_horizontal_lines.dart';
@@ -70,6 +71,9 @@ mixin SymmetryAnalyzerUI on SymmetryAnalyzerBase<SymmetryAnalyzer> {
         final bool shouldPop = await showBackDialog() ?? false;
         if (shouldPop) {
           await enableScreenshots();
+          if (img != null) {
+            await AnalyticsService.logSymmetryAnalysisCompleted();
+          }
           backToHome();
         }
       },
@@ -199,6 +203,7 @@ mixin SymmetryAnalyzerUI on SymmetryAnalyzerBase<SymmetryAnalyzer> {
             await SymmetryImagePicker.showSymmetryPicker(context);
 
         if (selectedImg != null) {
+          await AnalyticsService.logSymmetryAnalysisStarted();
           await setImage(selectedImg);
           await userProvider.updateQty(1);
         }
@@ -251,6 +256,9 @@ mixin SymmetryAnalyzerUI on SymmetryAnalyzerBase<SymmetryAnalyzer> {
         onPressed: () async {
           final bool shouldPop = await showSaveImagePreview() ?? false;
           if (shouldPop && context.mounted) {
+            if (img != null) {
+              await AnalyticsService.logSymmetryAnalysisCompleted();
+            }
             backToHome();
           }
         },

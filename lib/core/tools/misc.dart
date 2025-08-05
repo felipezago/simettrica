@@ -1,16 +1,16 @@
 import 'dart:io';
 
+import 'package:collection/collection.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_email_sender/flutter_email_sender.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:iconsax/iconsax.dart';
 import 'package:lottie/lottie.dart';
+import 'package:simettrica/core/components/slide_route.dart';
+import 'package:simettrica/core/tools/ads.dart';
 import 'package:simettrica/data/model/customer.dart';
 import 'package:simettrica/features/symmetry/pages/symmetry_analyzer.dart';
-import 'package:simettrica/core/components/slide_route.dart';
-import 'package:iconsax/iconsax.dart';
-import 'package:simettrica/core/tools/ads.dart';
-import 'package:collection/collection.dart';
 
 InputDecoration getFormFieldInputDecorationDefault({
   required BuildContext context,
