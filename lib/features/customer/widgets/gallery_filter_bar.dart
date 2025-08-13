@@ -1,12 +1,15 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:flutter/material.dart';
 
 class GalleryFilterBar extends StatefulWidget {
-  final Function(String? selectedYear, String? selectedMonth) onFilter;
+  final Function(String? year, String? month) onFilter;
   final List<String> availableYears;
 
-  const GalleryFilterBar(
-      {super.key, required this.onFilter, this.availableYears = const []});
+  const GalleryFilterBar({
+    required this.onFilter,
+    required this.availableYears,
+    super.key,
+  });
 
   @override
   State<GalleryFilterBar> createState() => _GalleryFilterBarState();
@@ -16,126 +19,115 @@ class _GalleryFilterBarState extends State<GalleryFilterBar> {
   String? selectedYear;
   String? selectedMonth;
 
+  static const List<String> months = [
+    "Janeiro",
+    "Fevereiro",
+    "Março",
+    "Abril",
+    "Maio",
+    "Junho",
+    "Julho",
+    "Agosto",
+    "Setembro",
+    "Outubro",
+    "Novembro",
+    "Dezembro",
+  ];
+
   @override
   Widget build(BuildContext context) {
-    final AppLocalizations? localization = AppLocalizations.of(context);
-    final TextTheme textTheme = Theme.of(context).textTheme;
-    final ColorScheme colorScheme = Theme.of(context).colorScheme;
+    final localization = AppLocalizations.of(context)!;
+    final colorScheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
 
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
+    return Wrap(
+      spacing: 12,
+      runSpacing: 8,
       children: [
-        Flexible(
-          child: InputDecorator(
+        SizedBox(
+          width: 150,
+          child: DropdownButtonFormField<String>(
             decoration: InputDecoration(
-              labelStyle: textTheme.bodyLarge!.copyWith(
-                color: colorScheme.onSurface,
-              ),
-              labelText: localization!.year,
+              prefixIcon:
+                  Icon(Icons.calendar_today, color: colorScheme.primary),
+              labelText: localization.year,
+              labelStyle:
+                  textTheme.bodyMedium?.copyWith(color: colorScheme.primary),
               border: OutlineInputBorder(
                 borderSide: BorderSide(color: colorScheme.primary),
               ),
               enabledBorder: OutlineInputBorder(
                 borderSide: BorderSide(color: colorScheme.primary),
               ),
-              focusedBorder: OutlineInputBorder(
-                borderSide: BorderSide(color: colorScheme.primary),
-              ),
             ),
-            child: DropdownButtonHideUnderline(
-              child: DropdownButton<String>(
-                style: textTheme.titleSmall!.copyWith(
-                  color: colorScheme.onSurface,
+            isExpanded: true,
+            value: selectedYear,
+            onChanged: (value) {
+              setState(() => selectedYear = value);
+              widget.onFilter(value, selectedMonth);
+            },
+            items: [
+              DropdownMenuItem(
+                value: null,
+                child: Text(
+                  localization.all,
+                  style: textTheme.bodyMedium
+                      ?.copyWith(color: colorScheme.onSurface),
                 ),
-                value: selectedYear,
-                onChanged: (String? newYear) {
-                  setState(() => selectedYear = newYear);
-                  widget.onFilter(selectedYear, selectedMonth);
-                },
-                items: [
-                  DropdownMenuItem<String>(
-                    value: null,
-                    child: Text(
-                      localization.all,
-                      style: textTheme.titleSmall!.copyWith(
-                        color: colorScheme.onSurface,
-                      ),
-                    ),
-                  ),
-                  ...widget.availableYears
-                      .map<DropdownMenuItem<String>>((String value) {
-                    return DropdownMenuItem<String>(
-                      value: value,
-                      child: Text(
-                        value,
-                        style: textTheme.titleSmall!.copyWith(
-                          color: colorScheme.onSurface,
-                        ),
-                      ),
-                    );
-                  }),
-                ],
               ),
-            ),
+              ...widget.availableYears.map((y) => DropdownMenuItem(
+                    value: y,
+                    child: Text(
+                      y,
+                      style: textTheme.bodyMedium
+                          ?.copyWith(color: colorScheme.onSurface),
+                    ),
+                  ))
+            ],
           ),
         ),
-        SizedBox(width: 16),
-        Flexible(
-          child: InputDecorator(
+        SizedBox(
+          width: 150,
+          child: DropdownButtonFormField<String>(
             decoration: InputDecoration(
-              labelStyle: textTheme.bodyLarge!.copyWith(
-                color: colorScheme.onSurface,
-              ),
+              prefixIcon: Icon(Icons.date_range, color: colorScheme.primary),
               labelText: localization.month,
+              labelStyle:
+                  textTheme.bodyMedium?.copyWith(color: colorScheme.primary),
               border: OutlineInputBorder(
                 borderSide: BorderSide(color: colorScheme.primary),
               ),
               enabledBorder: OutlineInputBorder(
                 borderSide: BorderSide(color: colorScheme.primary),
               ),
-              focusedBorder: OutlineInputBorder(
-                borderSide: BorderSide(color: colorScheme.primary),
-              ),
             ),
-            child: DropdownButtonHideUnderline(
-              child: DropdownButton<String>(
-                style: textTheme.titleSmall!.copyWith(
-                  color: colorScheme.onSurface,
+            isExpanded: true,
+            value: selectedMonth,
+            onChanged: (value) {
+              setState(() => selectedMonth = value);
+              widget.onFilter(selectedYear, value);
+            },
+            items: [
+              DropdownMenuItem(
+                value: null,
+                child: Text(
+                  localization.all,
+                  style: textTheme.bodyMedium
+                      ?.copyWith(color: colorScheme.onSurface),
                 ),
-                value: selectedMonth,
-                onChanged: (String? newMonth) {
-                  setState(() {
-                    selectedMonth = newMonth;
-                  });
-                  widget.onFilter(selectedYear, selectedMonth);
-                },
-                items: [
-                  DropdownMenuItem<String>(
-                    value: null,
-                    child: Text(
-                      localization.all,
-                      style: textTheme.titleSmall!.copyWith(
-                        color: colorScheme.onSurface,
-                      ),
-                    ),
-                  ),
-                  ...List<String>.generate(
-                    12,
-                    (int index) => (index + 1).toString().padLeft(2, '0'),
-                  ).map<DropdownMenuItem<String>>((String value) {
-                    return DropdownMenuItem<String>(
-                      value: value,
-                      child: Text(
-                        value,
-                        style: textTheme.titleSmall!.copyWith(
-                          color: colorScheme.onSurface,
-                        ),
-                      ),
-                    );
-                  }),
-                ],
               ),
-            ),
+              ...List.generate(
+                12,
+                (i) => DropdownMenuItem(
+                  value: (i + 1).toString().padLeft(2, '0'),
+                  child: Text(
+                    months[i],
+                    style: textTheme.bodyMedium
+                        ?.copyWith(color: colorScheme.onSurface),
+                  ),
+                ),
+              )
+            ],
           ),
         ),
       ],

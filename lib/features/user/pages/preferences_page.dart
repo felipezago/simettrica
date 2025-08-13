@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:loader_overlay/loader_overlay.dart';
 import 'package:provider/provider.dart';
 import 'package:simettrica/core/components/default_app_bar.dart';
 import 'package:simettrica/data/services/analytics_service.dart';
@@ -46,25 +47,31 @@ class _PreferencesPageState extends State<PreferencesPage> {
     return (mode != null && mode != userMode);
   }
 
-  updatePreferences() {
+  Future<void> updatePreferences() async {
+    final loaderOverlay = context.loaderOverlay;
+
     final UserProvider userProvider =
         Provider.of<UserProvider>(context, listen: false);
-
     final LanguageProvider langProvider =
         Provider.of<LanguageProvider>(context, listen: false);
-
     final ThemeProvider themeProvider =
         Provider.of<ThemeProvider>(context, listen: false);
 
+    loaderOverlay.show();
+
     if (userProvider.user != null && hasChangedLang()) {
-      langProvider.setLocale(newLocale!);
+      await langProvider.setLocale(newLocale!, userId: userProvider.user?.uid);
     }
 
     if (hasChangedMode()) {
-      themeProvider.setThemeMode(mode!, userId: userProvider.user?.uid);
+      await themeProvider.setThemeMode(mode!, userId: userProvider.user?.uid);
     }
 
-    Navigator.of(context).pop();
+    loaderOverlay.hide();
+
+    if (mounted) {
+      Navigator.of(context).pop();
+    }
   }
 
   Icon getThemeIcon(BuildContext context) {

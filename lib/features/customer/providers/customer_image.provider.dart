@@ -31,8 +31,8 @@ class CustomerImageProvider extends BaseProvider {
   void filterImages({String? year, String? month}) {
     _imagesInContext = allImages.where((image) {
       final date = image.datetime;
-      final matchesYear = year == null || date.year.toString() == year;
-      final matchesMonth = month == null || date.month.toString() == month;
+      final matchesYear = year == null || date.year == int.parse(year);
+      final matchesMonth = month == null || date.month == int.parse(month);
       return matchesYear && matchesMonth;
     }).toList();
 

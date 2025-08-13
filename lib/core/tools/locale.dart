@@ -18,6 +18,11 @@ final List<Map<String, dynamic>> availableLanguages = [
     "flag": countryCodeToEmoji("pt")
   },
   {
+    "locale": const Locale("es"),
+    "name": "Espanhol",
+    "flag": countryCodeToEmoji("es")
+  },
+  {
     "locale": const Locale.fromSubtags(languageCode: 'pt', countryCode: 'BR'),
     "name": "Português (BR)",
     "flag": countryCodeToEmoji("br")

@@ -3,9 +3,11 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:gal/gal.dart';
 import 'package:provider/provider.dart';
 import 'package:simettrica/core/components/default_app_bar.dart';
 import 'package:simettrica/core/enums/loading_state.dart';
+import 'package:simettrica/core/tools/misc.dart';
 import 'package:simettrica/data/model/customer.dart';
 import 'package:simettrica/data/model/customer_image.dart';
 import 'package:simettrica/data/services/analytics_service.dart';
@@ -22,32 +24,24 @@ class CustomerGalleryPage extends StatefulWidget {
 }
 
 class _CustomerGalleryPageState extends State<CustomerGalleryPage> {
-  String? selectedYear;
-  String? selectedMonth;
-  Map<String, List<CustomerImage>> groupedImages = {};
-
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final imageProvider =
-          Provider.of<CustomerImageProvider>(context, listen: false);
-      imageProvider.loadCustomerImages(widget.customer.uid!);
+      Provider.of<CustomerImageProvider>(context, listen: false)
+          .loadCustomerImages(widget.customer.uid!);
     });
 
     AnalyticsService.logScreenView(screenName: 'customer_gallery_page');
   }
 
-  void showFullScreenImage(BuildContext context, String base64Image) {
-    showDialog(
-      context: context,
-      builder: (context) => Dialog(
-        backgroundColor: Colors.transparent,
-        child: GestureDetector(
-          onTap: () => Navigator.of(context).pop(),
-          child: InteractiveViewer(
-            child: Image.memory(base64Decode(base64Image)),
-          ),
+  void openImageViewer(List<CustomerImage> images, int initialIndex) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => FullscreenImageViewer(
+          images: images,
+          initialIndex: initialIndex,
         ),
       ),
     );
@@ -55,9 +49,8 @@ class _CustomerGalleryPageState extends State<CustomerGalleryPage> {
 
   @override
   Widget build(BuildContext context) {
-    final AppLocalizations? localization = AppLocalizations.of(context);
-    final TextTheme textTheme = Theme.of(context).textTheme;
-    final ColorScheme colorScheme = Theme.of(context).colorScheme;
+    final localization = AppLocalizations.of(context)!;
+    final colorScheme = Theme.of(context).colorScheme;
 
     SystemChrome.setSystemUIOverlayStyle(
       SystemUiOverlayStyle(
@@ -65,119 +58,269 @@ class _CustomerGalleryPageState extends State<CustomerGalleryPage> {
         statusBarIconBrightness: colorScheme.brightness == Brightness.dark
             ? Brightness.light
             : Brightness.dark,
-        statusBarBrightness: colorScheme.brightness,
       ),
     );
 
     return Scaffold(
       appBar: DefaultAppBar(
         backgroundColor: colorScheme.surface,
-        title: localization!.gallery,
+        title: localization.gallery,
       ),
       body: Consumer<CustomerImageProvider>(
-        builder: (context, imageProvider, child) {
-          if (imageProvider.state == LoadingState.loading) {
-            return Center(child: CircularProgressIndicator());
-          }
+        builder: (context, imageProvider, _) {
+          return AnimatedSwitcher(
+            duration: Duration(milliseconds: 300),
+            child: () {
+              if (imageProvider.state == LoadingState.loading) {
+                return Center(child: CircularProgressIndicator());
+              }
 
-          if (imageProvider.state == LoadingState.error) {
-            return Center(
-              child: Text(
-                localization.noImgFound,
-                style:
-                    textTheme.titleMedium!.copyWith(color: colorScheme.error),
-              ),
-            );
-          }
+              if (imageProvider.state == LoadingState.error) {
+                return _buildEmptyState(localization.noImgFound, Icons.error);
+              }
 
-          final groupedImages = imageProvider.groupedImages;
+              final groupedImages = imageProvider.groupedImages;
 
-          return Container(
-            padding: EdgeInsets.all(20),
-            child: Column(
-              children: [
-                const SizedBox(height: 10),
-                GalleryFilterBar(
-                  onFilter: (year, month) {
-                    imageProvider.filterImages(year: year, month: month);
-                  },
-                  availableYears: CustomerImage.getAvailableYearsFromImages(
-                    imageProvider.allImages,
-                  ),
-                ),
-                const SizedBox(height: 20),
-                Expanded(
-                  child: groupedImages.isEmpty
-                      ? Center(
-                          child: Text(
-                            localization.noImgFound,
-                            style: textTheme.titleMedium!.copyWith(
-                              color: colorScheme.onSurface,
-                            ),
-                          ),
-                        )
-                      : ListView.builder(
-                          itemCount: groupedImages.keys.length,
-                          itemBuilder: (context, index) {
-                            final monthYear =
-                                groupedImages.keys.elementAt(index);
-                            final imagesForMonth = groupedImages[monthYear]!;
+              return Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: Column(
+                  children: [
+                    const SizedBox(height: 8),
+                    GalleryFilterBar(
+                      availableYears: CustomerImage.getAvailableYearsFromImages(
+                        imageProvider.allImages,
+                      ),
+                      onFilter: (year, month) {
+                        imageProvider.filterImages(year: year, month: month);
+                      },
+                    ),
+                    const SizedBox(height: 16),
+                    if (groupedImages.isEmpty) ...[
+                      Spacer(),
+                      _buildEmptyState(localization.noImgFound, Icons.image),
+                    ],
+                    Expanded(
+                      child: ListView.builder(
+                        itemCount: groupedImages.keys.length,
+                        itemBuilder: (context, index) {
+                          final monthYear = groupedImages.keys.elementAt(index);
+                          final imagesForMonth = groupedImages[monthYear]!;
 
-                            return Card(
+                          return Padding(
+                            padding: EdgeInsets.only(top: 10),
+                            child: Material(
                               color: colorScheme.surface,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(10.0),
-                                side: BorderSide(color: colorScheme.primary),
-                              ),
-                              child: Padding(
-                                padding: const EdgeInsets.all(20),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      monthYear,
-                                      style: textTheme.titleMedium!.copyWith(
-                                        color: colorScheme.onSurface,
+                              elevation: 6,
+                              shadowColor: colorScheme.shadow
+                                  .withAlpha((0.25 * 255).toInt()),
+                              borderRadius: BorderRadius.circular(16),
+                              clipBehavior: Clip.antiAlias,
+                              child: InkWell(
+                                splashColor: colorScheme.primary
+                                    .withAlpha((0.1 * 255).toInt()),
+                                highlightColor: colorScheme.primary
+                                    .withAlpha((0.05 * 255).toInt()),
+                                child: Container(
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(16),
+                                    color: Color.alphaBlend(
+                                      colorScheme.primaryContainer
+                                          .withAlpha((0.08 * 255).toInt()),
+                                      colorScheme.surface,
+                                    ),
+                                    border: Border.all(
+                                      color: colorScheme.primary
+                                          .withAlpha((0.25 * 255).toInt()),
+                                      width: 1.2,
+                                    ),
+                                  ),
+                                  padding: const EdgeInsets.all(16),
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        "$monthYear (${imagesForMonth.length})",
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .titleMedium!
+                                            .copyWith(
+                                              fontWeight: FontWeight.bold,
+                                              color: colorScheme.onSurface,
+                                            ),
                                       ),
-                                    ),
-                                    Divider(
-                                      color: colorScheme.primary,
-                                      height: 30,
-                                    ),
-                                    GridView.builder(
-                                      shrinkWrap: true,
-                                      physics: NeverScrollableScrollPhysics(),
-                                      gridDelegate:
-                                          SliverGridDelegateWithFixedCrossAxisCount(
-                                        crossAxisCount: 3,
-                                        crossAxisSpacing: 4.0,
-                                        mainAxisSpacing: 4.0,
+                                      Divider(
+                                        height: 20,
+                                        thickness: 1,
+                                        color: colorScheme.primary
+                                            .withAlpha((0.4 * 255).toInt()),
                                       ),
-                                      itemCount: imagesForMonth.length,
-                                      itemBuilder: (context, index) {
-                                        final image = imagesForMonth[index];
-                                        return GestureDetector(
-                                          onTap: () => showFullScreenImage(
-                                            context,
-                                            image.image,
-                                          ),
-                                          child: Image.memory(
-                                            base64Decode(image.image),
-                                          ),
-                                        );
-                                      },
-                                    ),
-                                  ],
+                                      GridView.builder(
+                                        shrinkWrap: true,
+                                        physics: NeverScrollableScrollPhysics(),
+                                        gridDelegate:
+                                            SliverGridDelegateWithFixedCrossAxisCount(
+                                          crossAxisCount: 3,
+                                          crossAxisSpacing: 6,
+                                          mainAxisSpacing: 6,
+                                        ),
+                                        itemCount: imagesForMonth.length,
+                                        itemBuilder: (context, imgIndex) {
+                                          final image =
+                                              imagesForMonth[imgIndex];
+                                          return GestureDetector(
+                                            onTap: () => openImageViewer(
+                                                imagesForMonth, imgIndex),
+                                            child: Hero(
+                                              tag: image.datetime
+                                                  .toIso8601String(),
+                                              child: ClipRRect(
+                                                borderRadius:
+                                                    BorderRadius.circular(8),
+                                                child: Image.memory(
+                                                  base64Decode(image.image),
+                                                  fit: BoxFit.cover,
+                                                ),
+                                              ),
+                                            ),
+                                          );
+                                        },
+                                      ),
+                                    ],
+                                  ),
                                 ),
                               ),
-                            );
-                          },
-                        ),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                  ],
                 ),
-              ],
-            ),
+              );
+            }(),
           );
         },
+      ),
+    );
+  }
+
+  Widget _buildEmptyState(String text, IconData icon) {
+    final colorScheme = Theme.of(context).colorScheme;
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 48, color: colorScheme.primary.withAlpha(150)),
+          SizedBox(height: 12),
+          Text(
+            text,
+            style: Theme.of(context)
+                .textTheme
+                .bodyLarge
+                ?.copyWith(color: colorScheme.onSurface),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class FullscreenImageViewer extends StatefulWidget {
+  final List<CustomerImage> images;
+  final int initialIndex;
+
+  const FullscreenImageViewer({
+    super.key,
+    required this.images,
+    required this.initialIndex,
+  });
+
+  @override
+  State<FullscreenImageViewer> createState() => _FullscreenImageViewerState();
+}
+
+class _FullscreenImageViewerState extends State<FullscreenImageViewer> {
+  late PageController _controller;
+  int _currentIndex = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _currentIndex = widget.initialIndex;
+    _controller = PageController(initialPage: widget.initialIndex);
+  }
+
+  Future<void> _saveCurrentImage() async {
+    try {
+      final img = widget.images[_currentIndex];
+      final bytes = base64Decode(img.image);
+
+      // Salva na galeria
+      await Gal.putImageBytes(bytes);
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(getSuccessSnackBar('Imagem salva com sucesso!'));
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(getErrorSnackBar('Erro ao salvar imagem'));
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.black,
+      body: SafeArea(
+        child: Stack(
+          children: [
+            PageView.builder(
+              controller: _controller,
+              onPageChanged: (index) => setState(() => _currentIndex = index),
+              itemCount: widget.images.length,
+              itemBuilder: (context, index) {
+                final img = widget.images[index];
+                return Hero(
+                  tag:
+                      "${img.datetime.toIso8601String()}-${widget.images.hashCode}",
+                  child: InteractiveViewer(
+                    child: Image.memory(
+                      base64Decode(img.image),
+                      fit: BoxFit.contain,
+                    ),
+                  ),
+                );
+              },
+            ),
+
+            // Botão fechar
+            Positioned(
+              top: 12,
+              right: 12,
+              child: IconButton(
+                icon: Icon(Icons.close, color: Colors.white, size: 28),
+                onPressed: () => Navigator.pop(context),
+              ),
+            ),
+
+            // Botão salvar
+            Positioned(
+              top: 12,
+              left: 12,
+              child: IconButton(
+                onPressed: _saveCurrentImage,
+                icon: Icon(
+                  Icons.download,
+                  color: Colors.white,
+                  size: 28,
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

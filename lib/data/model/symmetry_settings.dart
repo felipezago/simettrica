@@ -33,8 +33,8 @@ class SymmetrySettings {
     return SymmetrySettings(
       lineDirection: LineDirection.fromIndex(json['lineDirection']),
       showLines: json['showLines'],
-      freezeImage: json['freezeImage'],
       lineThickness: json['lineThickness'],
+      freezeImage: false,
     );
   }
 
@@ -42,7 +42,6 @@ class SymmetrySettings {
     return {
       'lineDirection': lineDirection.index,
       'showLines': showLines,
-      'freezeImage': freezeImage,
       'lineThickness': lineThickness,
     };
   }
