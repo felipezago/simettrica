@@ -7,6 +7,7 @@ import 'package:gal/gal.dart';
 import 'package:provider/provider.dart';
 import 'package:simettrica/core/components/default_app_bar.dart';
 import 'package:simettrica/core/enums/loading_state.dart';
+import 'package:simettrica/core/tools/ads.dart';
 import 'package:simettrica/core/tools/misc.dart';
 import 'package:simettrica/data/model/customer.dart';
 import 'package:simettrica/data/model/customer_image.dart';
@@ -174,13 +175,34 @@ class _CustomerGalleryPageState extends State<CustomerGalleryPage> {
                                             child: Hero(
                                               tag: image.datetime
                                                   .toIso8601String(),
-                                              child: ClipRRect(
-                                                borderRadius:
-                                                    BorderRadius.circular(8),
-                                                child: Image.memory(
-                                                  base64Decode(image.image),
-                                                  fit: BoxFit.cover,
-                                                ),
+                                              child: Stack(
+                                                children: [
+                                                  ClipRRect(
+                                                    borderRadius:
+                                                        BorderRadius.circular(8),
+                                                    child: Image.memory(
+                                                      base64Decode(image.image),
+                                                      fit: BoxFit.cover,
+                                                    ),
+                                                  ),
+                                                  // Fullscreen indicator
+                                                  Positioned(
+                                                    top: 6,
+                                                    right: 6,
+                                                    child: Container(
+                                                      padding: EdgeInsets.all(4),
+                                                      decoration: BoxDecoration(
+                                                        color: Colors.black.withOpacity(0.6),
+                                                        borderRadius: BorderRadius.circular(12),
+                                                      ),
+                                                      child: Icon(
+                                                        Icons.fullscreen,
+                                                        color: Colors.white,
+                                                        size: 16,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ],
                                               ),
                                             ),
                                           );
@@ -252,6 +274,61 @@ class _FullscreenImageViewerState extends State<FullscreenImageViewer> {
   }
 
   Future<void> _saveCurrentImage() async {
+    final localization = AppLocalizations.of(context)!;
+    
+    // Show dialog asking user to watch ad for high-quality download
+    final shouldProceed = await showDialog<bool>(
+      context: context,
+      builder: (context) {
+        final colorScheme = Theme.of(context).colorScheme;
+        final textTheme = Theme.of(context).textTheme;
+        
+        return AlertDialog(
+          title: Text(localization.downloadImage ?? 'Download da Imagem'),
+          backgroundColor: colorScheme.surface,
+          content: Text(
+            'Para fazer download da imagem em alta qualidade, assista a um anúncio recompensado.',
+            style: textTheme.bodyMedium!.copyWith(
+              color: colorScheme.onSurface,
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(false),
+              child: Text('Cancelar'),
+            ),
+            ElevatedButton.icon(
+              onPressed: () => Navigator.of(context).pop(true),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: colorScheme.primary,
+                foregroundColor: colorScheme.onPrimary,
+              ),
+              icon: Icon(Icons.play_arrow),
+              label: Text('Assistir Anúncio'),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (shouldProceed != true) return;
+
+    try {
+      // Show rewarded ad first
+      await loadAndShowRewardedAd(
+        context,
+        onRewarded: () async {
+          // Proceed with download after ad is watched
+          await _performImageDownload();
+        },
+      );
+    } catch (e) {
+      // If ad fails, still allow download
+      await _performImageDownload();
+    }
+  }
+
+  Future<void> _performImageDownload() async {
     try {
       final img = widget.images[_currentIndex];
       final bytes = base64Decode(img.image);
@@ -300,9 +377,15 @@ class _FullscreenImageViewerState extends State<FullscreenImageViewer> {
             Positioned(
               top: 12,
               right: 12,
-              child: IconButton(
-                icon: Icon(Icons.close, color: Colors.white, size: 28),
-                onPressed: () => Navigator.pop(context),
+              child: Container(
+                decoration: BoxDecoration(
+                  color: Colors.black.withOpacity(0.6),
+                  borderRadius: BorderRadius.circular(24),
+                ),
+                child: IconButton(
+                  icon: Icon(Icons.close, color: Colors.white, size: 28),
+                  onPressed: () => Navigator.pop(context),
+                ),
               ),
             ),
 
@@ -310,12 +393,42 @@ class _FullscreenImageViewerState extends State<FullscreenImageViewer> {
             Positioned(
               top: 12,
               left: 12,
-              child: IconButton(
-                onPressed: _saveCurrentImage,
-                icon: Icon(
-                  Icons.download,
-                  color: Colors.white,
-                  size: 28,
+              child: Container(
+                decoration: BoxDecoration(
+                  color: Colors.black.withOpacity(0.6),
+                  borderRadius: BorderRadius.circular(24),
+                ),
+                child: IconButton(
+                  onPressed: _saveCurrentImage,
+                  icon: Icon(
+                    Icons.download,
+                    color: Colors.white,
+                    size: 28,
+                  ),
+                ),
+              ),
+            ),
+
+            // Page indicator
+            Positioned(
+              bottom: 30,
+              left: 0,
+              right: 0,
+              child: Center(
+                child: Container(
+                  padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: Colors.black.withOpacity(0.6),
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Text(
+                    '${_currentIndex + 1} / ${widget.images.length}',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
                 ),
               ),
             ),
