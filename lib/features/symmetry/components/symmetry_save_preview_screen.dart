@@ -8,6 +8,7 @@ import 'package:purchases_flutter/purchases_flutter.dart';
 import 'package:purchases_ui_flutter/purchases_ui_flutter.dart';
 import 'package:simettrica/core/enums/image_quality.dart';
 import 'package:simettrica/core/tools/payment.dart';
+import 'package:simettrica/core/tools/ads.dart';
 import 'package:simettrica/data/model/customer.dart';
 import 'package:simettrica/data/services/analytics_service.dart';
 import 'package:simettrica/features/user/providers/user.provider.dart';
@@ -46,6 +47,7 @@ class _SymmetrySavePreviewScreenState extends State<SymmetrySavePreviewScreen>
   late bool saveInCloud;
   late ImageQuality quality;
   bool _showControls = true;
+  bool _hasWatchedAdForQuality = false;
   late AnimationController _fadeController;
   late Animation<double> _fadeAnimation;
 
@@ -102,6 +104,46 @@ class _SymmetrySavePreviewScreenState extends State<SymmetrySavePreviewScreen>
               ),
             ),
           ),
+
+          // Full screen hint indicator
+          if (_showControls)
+            Positioned(
+              top: 100,
+              right: 20,
+              child: AnimatedOpacity(
+                opacity: _showControls ? 1.0 : 0.0,
+                duration: const Duration(milliseconds: 200),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  decoration: BoxDecoration(
+                    color: Colors.black.withAlpha(160),
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(
+                      color: Colors.white.withAlpha(100),
+                      width: 1,
+                    ),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.fullscreen,
+                        color: Colors.white,
+                        size: 16,
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        localization!.tapToEnlarge,
+                        style: textTheme.bodySmall!.copyWith(
+                          color: Colors.white,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
 
           // Top controls overlay
           AnimatedOpacity(
@@ -180,10 +222,10 @@ class _SymmetrySavePreviewScreenState extends State<SymmetrySavePreviewScreen>
                             padding: const EdgeInsets.all(16),
                             margin: const EdgeInsets.only(bottom: 16),
                             decoration: BoxDecoration(
-                              color: Colors.white.withAlpha(25),
+                              color: Colors.black.withAlpha(160),
                               borderRadius: BorderRadius.circular(12),
                               border: Border.all(
-                                color: Colors.white.withAlpha(50),
+                                color: Colors.white.withAlpha(120),
                                 width: 1,
                               ),
                             ),
@@ -208,10 +250,10 @@ class _SymmetrySavePreviewScreenState extends State<SymmetrySavePreviewScreen>
                         Container(
                           padding: const EdgeInsets.all(20),
                           decoration: BoxDecoration(
-                            color: Colors.white.withAlpha(25),
+                            color: Colors.black.withAlpha(180),
                             borderRadius: BorderRadius.circular(16),
                             border: Border.all(
-                              color: Colors.white.withAlpha(50),
+                              color: Colors.white.withAlpha(120),
                               width: 1,
                             ),
                           ),
@@ -265,60 +307,102 @@ class _SymmetrySavePreviewScreenState extends State<SymmetrySavePreviewScreen>
                               const SizedBox(height: 16),
 
                               // Quality selector
-                              Row(
+                              Column(
                                 children: [
-                                  Icon(
-                                    FontAwesomeIcons.imagePortrait,
-                                    color: Colors.white,
-                                    size: 16,
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Text(
-                                    localization.imgQuality,
-                                    style: textTheme.bodyMedium!.copyWith(
-                                      color: Colors.white,
-                                      fontWeight: FontWeight.w500,
-                                    ),
-                                  ),
-                                  const Spacer(),
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                                    decoration: BoxDecoration(
-                                      color: widget.isPremiumUser 
-                                        ? Colors.white.withAlpha(25)
-                                        : Colors.grey.withAlpha(50),
-                                      borderRadius: BorderRadius.circular(8),
-                                      border: Border.all(
-                                        color: widget.isPremiumUser 
-                                          ? Colors.white.withAlpha(100)
-                                          : Colors.grey.withAlpha(100),
-                                      ),
-                                    ),
-                                    child: DropdownButton<ImageQuality>(
-                                      value: quality,
-                                      underline: const SizedBox(),
-                                      dropdownColor: Colors.black87,
-                                      style: textTheme.bodySmall!.copyWith(
+                                  Row(
+                                    children: [
+                                      Icon(
+                                        FontAwesomeIcons.imagePortrait,
                                         color: Colors.white,
+                                        size: 16,
                                       ),
-                                      items: ImageQuality.values.map((q) {
-                                        return DropdownMenuItem<ImageQuality>(
-                                          value: q,
-                                          child: Text(q.getName(context)),
-                                        );
-                                      }).toList(),
-                                      onChanged: widget.isPremiumUser
-                                        ? (value) => setState(() => quality = value ?? ImageQuality.low)
-                                        : null,
-                                    ),
+                                      const SizedBox(width: 8),
+                                      Text(
+                                        localization.imgQuality,
+                                        style: textTheme.bodyMedium!.copyWith(
+                                          color: Colors.white,
+                                          fontWeight: FontWeight.w500,
+                                        ),
+                                      ),
+                                      const Spacer(),
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                                        decoration: BoxDecoration(
+                                          color: (widget.isPremiumUser || _hasWatchedAdForQuality)
+                                            ? Colors.black.withAlpha(120)
+                                            : Colors.grey.withAlpha(100),
+                                          borderRadius: BorderRadius.circular(8),
+                                          border: Border.all(
+                                            color: (widget.isPremiumUser || _hasWatchedAdForQuality)
+                                              ? Colors.white.withAlpha(150)
+                                              : Colors.grey.withAlpha(150),
+                                          ),
+                                        ),
+                                        child: DropdownButton<ImageQuality>(
+                                          value: quality,
+                                          underline: const SizedBox(),
+                                          dropdownColor: Colors.black87,
+                                          style: textTheme.bodySmall!.copyWith(
+                                            color: Colors.white,
+                                          ),
+                                          items: ImageQuality.values.map((q) {
+                                            return DropdownMenuItem<ImageQuality>(
+                                              value: q,
+                                              child: Text(q.getName(context)),
+                                            );
+                                          }).toList(),
+                                          onChanged: (widget.isPremiumUser || _hasWatchedAdForQuality)
+                                            ? (value) => setState(() => quality = value ?? ImageQuality.low)
+                                            : null,
+                                        ),
+                                      ),
+                                      if (!widget.isPremiumUser && !_hasWatchedAdForQuality)
+                                        Padding(
+                                          padding: const EdgeInsets.only(left: 8),
+                                          child: Icon(
+                                            FontAwesomeIcons.lock,
+                                            size: 14,
+                                            color: Colors.redAccent,
+                                          ),
+                                        ),
+                                    ],
                                   ),
-                                  if (!widget.isPremiumUser)
+                                  
+                                  // Watch ad button for high quality
+                                  if (!widget.isPremiumUser && !_hasWatchedAdForQuality)
                                     Padding(
-                                      padding: const EdgeInsets.only(left: 8),
-                                      child: Icon(
-                                        FontAwesomeIcons.lock,
-                                        size: 14,
-                                        color: Colors.redAccent,
+                                      padding: const EdgeInsets.only(top: 12),
+                                      child: SizedBox(
+                                        width: double.infinity,
+                                        child: ElevatedButton.icon(
+                                          onPressed: () async {
+                                            await loadAndShowRewardedAd(
+                                              context,
+                                              onRewarded: () {
+                                                setState(() {
+                                                  _hasWatchedAdForQuality = true;
+                                                  quality = ImageQuality.high;
+                                                });
+                                              },
+                                            );
+                                          },
+                                          style: ElevatedButton.styleFrom(
+                                            backgroundColor: Colors.green.withAlpha(180),
+                                            foregroundColor: Colors.white,
+                                            padding: const EdgeInsets.symmetric(vertical: 10),
+                                            shape: RoundedRectangleBorder(
+                                              borderRadius: BorderRadius.circular(8),
+                                            ),
+                                          ),
+                                          icon: Icon(FontAwesomeIcons.play, size: 14),
+                                          label: Text(
+                                            localization.watchAdForHighQuality,
+                                            style: textTheme.bodySmall!.copyWith(
+                                              color: Colors.white,
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                          ),
+                                        ),
                                       ),
                                     ),
                                 ],
