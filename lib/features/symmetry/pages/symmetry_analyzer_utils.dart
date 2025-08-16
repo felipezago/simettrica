@@ -7,6 +7,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:gal/gal.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:photo_view/photo_view.dart';
 import 'package:provider/provider.dart';
@@ -25,6 +26,7 @@ import 'package:simettrica/data/services/analytics_service.dart';
 import 'package:simettrica/features/customer/pages/customers_list_page.dart';
 import 'package:simettrica/features/customer/providers/customer.provider.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:simettrica/features/symmetry/components/symmetry_save_preview_screen.dart';
 import 'package:simettrica/features/symmetry/pages/symmetry_settings_modal.dart';
 import 'package:simettrica/features/user/providers/screen_index.provider.dart';
 import 'package:simettrica/features/user/providers/user.provider.dart';
@@ -153,9 +155,6 @@ abstract class SymmetryAnalyzerBase<T extends StatefulWidget> extends State<T> {
   }
 
   Future<bool?> showSaveImagePreview() async {
-    final AppLocalizations? localization = AppLocalizations.of(context);
-    final TextTheme textTheme = Theme.of(context).textTheme;
-    final ColorScheme colorScheme = Theme.of(context).colorScheme;
     final UserProvider userProvider =
         Provider.of<UserProvider>(context, listen: false);
     await userProvider.checkUserPermission();
@@ -166,335 +165,65 @@ abstract class SymmetryAnalyzerBase<T extends StatefulWidget> extends State<T> {
     final image = await boundary?.toImage();
     final byteData = await image?.toByteData(format: ImageByteFormat.png);
     Uint8List? imageBytes = byteData?.buffer.asUint8List();
+    
     bool saveInGallery = true;
     bool saveInCloud = isPremiumUser;
     ImageQuality quality = isPremiumUser ? ImageQuality.high : ImageQuality.low;
 
     if (imageBytes != null && mounted) {
-      return await showDialog(
-        barrierColor: Colors.black.withValues(alpha: 0.9),
-        context: context,
-        builder: (context) {
-          return StatefulBuilder(builder: (context, setState) {
-            return AlertDialog(
-              title: Text(
-                localization!.preview,
-                style: textTheme.titleMedium!.copyWith(
-                  color: colorScheme.onSurface,
-                ),
-              ),
-              backgroundColor: colorScheme.surface,
-              content: SingleChildScrollView(
-                child: SizedBox(
-                  width: 750,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Center(
-                        child: Image.memory(
-                          imageBytes!,
-                          width: image!.width * 0.5,
-                          height: image.height * 0.5,
-                        ),
-                      ),
-                      const SizedBox(height: 24),
-                      if (customer != null)
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          mainAxisAlignment: MainAxisAlignment.start,
-                          children: [
-                            getProfilePicture(customer!, readOnly: true),
-                            const SizedBox(width: 10),
-                            Text(
-                              customer!.name,
-                              style: textTheme.bodyMedium!.copyWith(
-                                color: colorScheme.onSurface,
-                              ),
-                            ),
-                          ],
-                        ),
-                      if (customer != null) const SizedBox(height: 24),
-                      Text(
-                        localization.downloadPreferences,
-                        style: textTheme.titleMedium!.copyWith(
-                          color: colorScheme.onSurface,
-                        ),
-                      ),
-                      Row(
-                        children: [
-                          Checkbox(
-                            side: BorderSide(color: colorScheme.onSurface),
-                            materialTapTargetSize:
-                                MaterialTapTargetSize.shrinkWrap,
-                            value: saveInGallery,
-                            onChanged: (value) {
-                              if (value != null) {
-                                setState(() => saveInGallery = value);
-                              }
-                            },
-                          ),
-                          Text(
-                            localization.phoneGallery,
-                            style: textTheme.bodyMedium!.copyWith(
-                              color: colorScheme.onSurface,
-                            ),
-                          ),
-                        ],
-                      ),
-                      Visibility(
-                        visible: customer != null,
-                        child: Row(
-                          children: [
-                            Checkbox(
-                              side: BorderSide(
-                                color: isPremiumUser
-                                    ? colorScheme.onSurface
-                                    : Colors.grey,
-                              ),
-                              materialTapTargetSize:
-                                  MaterialTapTargetSize.shrinkWrap,
-                              value: saveInCloud,
-                              onChanged: isPremiumUser
-                                  ? (value) {
-                                      if (value != null) {
-                                        setState(() => saveInCloud = value);
-                                      }
-                                    }
-                                  : null,
-                            ),
-                            Row(
-                              children: [
-                                Text(
-                                  localization.customerGallery,
-                                  style: textTheme.bodyMedium!.copyWith(
-                                    color: colorScheme.onSurface,
-                                  ),
-                                ),
-                                if (!isPremiumUser)
-                                  Padding(
-                                    padding: const EdgeInsets.only(left: 8.0),
-                                    child: Icon(
-                                      FontAwesomeIcons.lock,
-                                      size: 16,
-                                      color: Colors.redAccent,
-                                    ),
-                                  ),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 15),
-                      Row(
-                        children: [
-                          DropdownMenu<ImageQuality>(
-                            label: Text(
-                              localization.imgQuality,
-                              style: textTheme.bodyMedium!.copyWith(
-                                color: colorScheme.onSurface,
-                              ),
-                            ),
-                            menuStyle: MenuStyle(
-                              backgroundColor:
-                                  WidgetStatePropertyAll(colorScheme.surface),
-                            ),
-                            inputDecorationTheme: InputDecorationTheme(
-                              border: OutlineInputBorder(
-                                borderSide: BorderSide(
-                                  color: colorScheme.primary,
-                                ),
-                              ),
-                              enabledBorder: OutlineInputBorder(
-                                borderSide: BorderSide(
-                                  color: colorScheme.primary,
-                                ),
-                              ),
-                            ),
-                            trailingIcon: Icon(
-                              Icons.arrow_drop_down,
-                              color: colorScheme.onSurface,
-                            ),
-                            enabled: isPremiumUser,
-                            textStyle: textTheme.bodyMedium!.copyWith(
-                              color: colorScheme.onSurface,
-                            ),
-                            initialSelection: quality,
-                            onSelected: (ImageQuality? value) {
-                              setState(() {
-                                quality = value ?? ImageQuality.low;
-                              });
-                            },
-                            dropdownMenuEntries: ImageQuality.values
-                                .map((ImageQuality imgQuality) {
-                              return DropdownMenuEntry<ImageQuality>(
-                                value: imgQuality,
-                                label: imgQuality.getName(context),
-                              );
-                            }).toList(),
-                          ),
-                          if (!isPremiumUser)
-                            Padding(
-                              padding: const EdgeInsets.only(left: 10),
-                              child: Icon(
-                                FontAwesomeIcons.lock,
-                                size: 16,
-                                color: Colors.redAccent,
-                              ),
-                            ),
-                        ],
-                      ),
-                      Visibility(
-                        visible: !isPremiumUser,
-                        child: const SizedBox(height: 30),
-                      ),
-                      Visibility(
-                        visible: !isPremiumUser,
-                        child: RichText(
-                          text: TextSpan(
-                            children: [
-                              WidgetSpan(
-                                alignment: PlaceholderAlignment.middle,
-                                child: Padding(
-                                  padding:
-                                      const EdgeInsets.symmetric(horizontal: 5),
-                                  child: Icon(
-                                    FontAwesomeIcons.circleInfo,
-                                    color: Colors.grey,
-                                    size: 14,
-                                  ),
-                                ),
-                              ),
-                              TextSpan(
-                                text: localization.previewInfo1,
-                                style: textTheme.bodySmall!.copyWith(
-                                  color: Colors.grey,
-                                ),
-                              ),
-                              WidgetSpan(
-                                alignment: PlaceholderAlignment.middle,
-                                child: Padding(
-                                  padding:
-                                      const EdgeInsets.symmetric(horizontal: 5),
-                                  child: Icon(
-                                    FontAwesomeIcons.lock,
-                                    size: 14,
-                                    color: Colors.redAccent,
-                                  ),
-                                ),
-                              ),
-                              TextSpan(
-                                text: localization.previewInfo2,
-                                style: textTheme.bodySmall!.copyWith(
-                                  color: Colors.grey,
-                                ),
-                              ),
-                              WidgetSpan(
-                                alignment: PlaceholderAlignment.middle,
-                                child: Padding(
-                                  padding: const EdgeInsets.only(left: 5),
-                                  child: TextButton(
-                                    style: TextButton.styleFrom(
-                                      padding: EdgeInsets.zero,
-                                      minimumSize: Size(0, 0),
-                                      tapTargetSize:
-                                          MaterialTapTargetSize.shrinkWrap,
-                                    ),
-                                    onPressed: () async {
-                                      AnalyticsService.logUserEngagement(
-                                        action: 'symmetry_analyzer',
-                                        category: 'monetization',
-                                      );
+      return await Navigator.of(context).push<bool>(
+        PageRouteBuilder(
+          pageBuilder: (context, animation, secondaryAnimation) => SymmetrySavePreviewScreen(
+            imageBytes: imageBytes,
+            customer: customer,
+            isPremiumUser: isPremiumUser,
+            initialSaveInGallery: saveInGallery,
+            initialSaveInCloud: saveInCloud,
+            initialQuality: quality,
+            getProfilePicture: getProfilePicture,
+            onCancel: () => Navigator.of(context).pop(false),
+            onSave: (saveInGallery, saveInCloud, quality) async {
+              Uint8List finalImageBytes = imageBytes;
+              
+              if (saveInGallery || saveInCloud) {
+                finalImageBytes = await compressImageFromUint8List(
+                  imageBytes,
+                  quality: quality.value,
+                );
+                await saveImage(
+                  finalImageBytes,
+                  saveInGallery: saveInGallery,
+                  saveInCloud: saveInCloud,
+                );
+              }
 
-                                      final Offering? offering =
-                                          await getOffering(
-                                        context: context,
-                                        indicationCode:
-                                            userProvider.user?.indicationCode,
-                                      );
+              if (!isPremiumUser) {
+                await enableScreenshots();
+              }
 
-                                      final PaywallResult result =
-                                          await RevenueCatUI.presentPaywall(
-                                        displayCloseButton: true,
-                                        offering: offering,
-                                      );
+              await AnalyticsService.logSymmetryAnalysisCompleted();
 
-                                      if (result == PaywallResult.purchased ||
-                                          result == PaywallResult.restored) {
-                                        await AnalyticsService
-                                            .logPremiumUpgrade(
-                                          source: 'symmetry_analyzer',
-                                        );
-                                        await userProvider
-                                            .checkUserPermission();
-                                        isPremiumUser = userProvider.isPremium;
-                                        setState(() {});
-                                      }
-                                    },
-                                    child: Text(
-                                      localization.findOutMore,
-                                      style: TextStyle(
-                                        color: Colors.blueAccent,
-                                        fontSize: 14,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 20),
-                      SizedBox(
-                        width: double.infinity,
-                        child: ElevatedButton(
-                          style: ElevatedButton.styleFrom(
-                            padding: const EdgeInsets.fromLTRB(20, 10, 20, 10),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(10.0),
-                            ),
-                            backgroundColor: colorScheme.primary,
-                          ),
-                          onPressed: () async {
-                            if (saveInGallery || saveInCloud) {
-                              imageBytes = await compressImageFromUint8List(
-                                imageBytes!,
-                                quality: quality.value,
-                              );
-                              await saveImage(
-                                imageBytes!,
-                                saveInGallery: saveInGallery,
-                                saveInCloud: saveInCloud,
-                              );
-                            }
+              if (context.mounted) {
+                Navigator.of(context).pop(true);
+              }
+            },
+          ),
+          transitionsBuilder: (context, animation, secondaryAnimation, child) {
+            const begin = Offset(0.0, 1.0);
+            const end = Offset.zero;
+            const curve = Curves.easeInOut;
 
-                            if (!isPremiumUser) {
-                              await enableScreenshots();
-                            }
-
-                            await AnalyticsService
-                                .logSymmetryAnalysisCompleted();
-
-                            if (context.mounted) {
-                              Navigator.of(context).pop(true);
-                            }
-                          },
-                          child: Text(
-                            localization.done,
-                            style: textTheme.titleSmall!.copyWith(
-                              color: colorScheme.onPrimary,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
+            var tween = Tween(begin: begin, end: end).chain(
+              CurveTween(curve: curve),
             );
-          });
-        },
+
+            return SlideTransition(
+              position: animation.drive(tween),
+              child: child,
+            );
+          },
+          transitionDuration: const Duration(milliseconds: 300),
+        ),
       );
     }
 
