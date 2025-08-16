@@ -177,8 +177,9 @@ abstract class SymmetryAnalyzerBase<T extends StatefulWidget> extends State<T> {
         context: context,
         builder: (context) {
           return StatefulBuilder(builder: (context, setState) {
-            return Dialog.fullscreen(
-              backgroundColor: colorScheme.surface,
+            return Dialog(
+              backgroundColor: Colors.transparent,
+              insetPadding: EdgeInsets.zero,
               child: Scaffold(
                 backgroundColor: colorScheme.surface,
                 appBar: AppBar(
