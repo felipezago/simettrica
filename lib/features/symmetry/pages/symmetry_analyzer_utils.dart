@@ -4,28 +4,24 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:flutter_image_compress/flutter_image_compress.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:gal/gal.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:photo_view/photo_view.dart';
 import 'package:provider/provider.dart';
-import 'package:purchases_flutter/purchases_flutter.dart';
-import 'package:purchases_ui_flutter/purchases_ui_flutter.dart';
 import 'package:simettrica/core/components/slide_route.dart';
 import 'package:simettrica/core/enums/image_quality.dart';
 import 'package:simettrica/core/enums/screen_index.dart';
 import 'package:simettrica/core/pages/root.page.dart';
 import 'package:simettrica/core/tools/image.dart';
-import 'package:simettrica/core/tools/payment.dart';
 import 'package:simettrica/data/model/customer.dart';
 import 'package:simettrica/data/model/customer_image.dart';
 import 'package:simettrica/data/model/symmetry_settings.dart';
 import 'package:simettrica/data/services/analytics_service.dart';
 import 'package:simettrica/features/customer/pages/customers_list_page.dart';
 import 'package:simettrica/features/customer/providers/customer.provider.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:simettrica/features/symmetry/components/symmetry_save_preview_screen.dart';
 import 'package:simettrica/features/symmetry/pages/symmetry_settings_modal.dart';
 import 'package:simettrica/features/user/providers/screen_index.provider.dart';
@@ -47,6 +43,8 @@ abstract class SymmetryAnalyzerBase<T extends StatefulWidget> extends State<T> {
 
   Customer? customer;
   XFile? img;
+
+  bool isRewarded = false;
 
   void initializeState(Customer? initialCustomer) {
     customer = initialCustomer;
@@ -165,66 +163,62 @@ abstract class SymmetryAnalyzerBase<T extends StatefulWidget> extends State<T> {
     final image = await boundary?.toImage();
     final byteData = await image?.toByteData(format: ImageByteFormat.png);
     Uint8List? imageBytes = byteData?.buffer.asUint8List();
-    
+
     bool saveInGallery = true;
     bool saveInCloud = isPremiumUser;
-    ImageQuality quality = isPremiumUser ? ImageQuality.high : ImageQuality.low;
+    ImageQuality quality =
+        isPremiumUser || isRewarded ? ImageQuality.high : ImageQuality.low;
 
     if (imageBytes != null && mounted) {
-      return await Navigator.of(context).push<bool>(
-        PageRouteBuilder(
-          pageBuilder: (context, animation, secondaryAnimation) => SymmetrySavePreviewScreen(
-            imageBytes: imageBytes,
-            customer: customer,
-            isPremiumUser: isPremiumUser,
-            initialSaveInGallery: saveInGallery,
-            initialSaveInCloud: saveInCloud,
-            initialQuality: quality,
-            getProfilePicture: getProfilePicture,
-            onCancel: () => Navigator.of(context).pop(false),
-            onSave: (saveInGallery, saveInCloud, quality) async {
-              Uint8List finalImageBytes = imageBytes;
-              
-              if (saveInGallery || saveInCloud) {
-                finalImageBytes = await compressImageFromUint8List(
-                  imageBytes,
-                  quality: quality.value,
-                );
-                await saveImage(
-                  finalImageBytes,
-                  saveInGallery: saveInGallery,
-                  saveInCloud: saveInCloud,
-                );
-              }
+      await showModalBottomSheet(
+          context: context,
+          backgroundColor: Colors.transparent,
+          isScrollControlled: true,
+          builder: (context) {
+            return SymmetrySavePreviewScreen(
+              imageBytes: imageBytes,
+              customer: customer,
+              isPremiumUser: isPremiumUser,
+              hasWatchedAdForQuality: isRewarded,
+              initialSaveInGallery: saveInGallery,
+              initialSaveInCloud: saveInCloud,
+              initialQuality: quality,
+              getProfilePicture: getProfilePicture,
+              onRewarded: () => isRewarded = true,
+              onSave: (saveInGallery, saveInCloud, quality) async {
+                Uint8List? finalImageBytes = imageBytes;
 
-              if (!isPremiumUser) {
-                await enableScreenshots();
-              }
+                final loaderOverlay = context.loaderOverlay;
+                loaderOverlay.show();
 
-              await AnalyticsService.logSymmetryAnalysisCompleted();
+                if (saveInGallery || saveInCloud) {
+                  finalImageBytes = await compressImageFromUint8List(
+                    imageBytes,
+                    quality: quality.value,
+                  );
+                  await saveImage(
+                    finalImageBytes!,
+                    saveInGallery: saveInGallery,
+                    saveInCloud: saveInCloud,
+                  );
+                }
 
-              if (context.mounted) {
-                Navigator.of(context).pop(true);
-              }
-            },
-          ),
-          transitionsBuilder: (context, animation, secondaryAnimation, child) {
-            const begin = Offset(0.0, 1.0);
-            const end = Offset.zero;
-            const curve = Curves.easeInOut;
+                if (!isPremiumUser) {
+                  await enableScreenshots();
+                }
 
-            var tween = Tween(begin: begin, end: end).chain(
-              CurveTween(curve: curve),
+                await AnalyticsService.logSymmetryAnalysisCompleted();
+
+                loaderOverlay.hide();
+
+                if (context.mounted) {
+                  Navigator.of(context)
+                    ..pop(true)
+                    ..pop(true);
+                }
+              },
             );
-
-            return SlideTransition(
-              position: animation.drive(tween),
-              child: child,
-            );
-          },
-          transitionDuration: const Duration(milliseconds: 300),
-        ),
-      );
+          });
     }
 
     return null;

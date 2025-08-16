@@ -690,8 +690,8 @@
     "@tapToEnlarge": {
         "description": "Indicação para tocar na imagem para ampliar"
     },
-    "watchAdForHighQuality": "Assistir anúncio para alta qualidade",
-    "@watchAdForHighQuality": {
+    "unlockHighQuality": "Assistir anúncio para alta qualidade",
+    "@unlockHighQuality": {
         "description": "Botão para assistir anúncio e desbloquear alta qualidade"
     }
 }
