@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -13,10 +12,10 @@ import 'package:purchases_flutter/purchases_flutter.dart';
 import 'package:purchases_ui_flutter/purchases_ui_flutter.dart';
 import 'package:simettrica/core/components/shortcut_card.dart';
 import 'package:simettrica/core/components/slide_route.dart';
-import 'package:simettrica/core/tools/ads.dart';
 import 'package:simettrica/core/tools/misc.dart';
 import 'package:simettrica/core/tools/payment.dart';
 import 'package:simettrica/data/model/user.dart';
+import 'package:simettrica/data/services/ad_service.dart';
 import 'package:simettrica/data/services/analytics_service.dart';
 import 'package:simettrica/features/ambassador/providers/ambassador.provider.dart';
 import 'package:simettrica/features/symmetry/pages/symmetry_analyzer.dart';
@@ -41,6 +40,8 @@ class _HomePageState extends State<HomePage> with RouteAware {
   bool _isAdLoaded = false;
 
   String? profilePicture;
+
+  final AdService _adService = AdService();
 
   @override
   void initState() {
@@ -136,31 +137,20 @@ class _HomePageState extends State<HomePage> with RouteAware {
   }
 
   Future<void> loadAds() async {
-    final bannerAdUnitId = Platform.isAndroid
-        ? 'ca-app-pub-5298923194668537/5157612816'
-        : 'ca-app-pub-5298923194668537/1681966883';
+    _bannerAd = _adService.getBannerAd(
+      onAdLoaded: () {
+        setState(() => _isAdLoaded = true);
 
-    _bannerAd = BannerAd(
-      adUnitId: bannerAdUnitId,
-      request: const AdRequest(),
-      size: AdSize.banner,
-      listener: BannerAdListener(
-        onAdLoaded: (_) {
-          setState(() => _isAdLoaded = true);
-
-          AnalyticsService.logAdViewed(
-            adType: 'banner',
-            placement: 'home_screen',
-          );
-        },
-        onAdFailedToLoad: (ad, err) {
-          debugPrint('BannerAd failed to load: $err');
-          ad.dispose();
-        },
-      ),
+        AnalyticsService.logAdViewed(
+          adType: 'banner',
+          placement: 'home_screen',
+        );
+      },
+      onAdFailedToLoad: (error) {
+        setState(() => _isAdLoaded = false);
+      },
     );
-
-    _bannerAd.load();
+    await _bannerAd.load();
   }
 
   ImageProvider? getProfilePicture(String? profilePictureEncoded) {
@@ -205,21 +195,40 @@ class _HomePageState extends State<HomePage> with RouteAware {
       );
     }
 
-    if (!isPremium) {
+    if (!isPremium && userProvider.qtyUsed >= 1) {
       AnalyticsService.logAdViewed(
         adType: 'interstitial',
         placement: 'before_analysis_home',
       );
 
-      return await showIntersitialAd(
-        context,
-        onAdClosed: () {
-          if (context.mounted) {
-            navigateToSymmetry(context);
-          }
-        },
-      );
+      final loaderOverlay = context.loaderOverlay;
+      loaderOverlay.show();
+
+      // Intercala entre rewarded e interstitial para não cansar o usuário
+      if (userProvider.qtyUsed % 2 == 0) {
+        await _adService.showRewardedAd(
+          context,
+          onRewarded: () {
+            loaderOverlay.hide();
+            if (context.mounted) {
+              navigateToSymmetry(context);
+            }
+          },
+        );
+      } else {
+        await _adService.showInterstitialAd(
+          context,
+          onAdClosed: () {
+            loaderOverlay.hide();
+            if (context.mounted) {
+              navigateToSymmetry(context);
+            }
+          },
+        );
+      }
+      return;
     }
+
     navigateToSymmetry(context);
   }
 

@@ -8,8 +8,8 @@ import 'package:purchases_flutter/purchases_flutter.dart';
 import 'package:purchases_ui_flutter/purchases_ui_flutter.dart';
 import 'package:simettrica/core/enums/image_quality.dart';
 import 'package:simettrica/core/tools/payment.dart';
-import 'package:simettrica/core/tools/ads.dart';
 import 'package:simettrica/data/model/customer.dart';
+import 'package:simettrica/data/services/ad_service.dart';
 import 'package:simettrica/data/services/analytics_service.dart';
 import 'package:simettrica/features/user/providers/user.provider.dart';
 
@@ -252,7 +252,11 @@ class _SymmetrySavePreviewScreenState extends State<SymmetrySavePreviewScreen> {
                                           : colorScheme.surface.withAlpha(150),
                                       borderRadius: BorderRadius.circular(8),
                                       border: Border.all(
-                                        color: colorScheme.primary,
+                                        color: (widget.isPremiumUser ||
+                                                _hasWatchedAdForQuality)
+                                            ? colorScheme.primary
+                                            : colorScheme.onSurface
+                                                .withAlpha(150),
                                       ),
                                     ),
                                     child: Padding(
@@ -312,7 +316,7 @@ class _SymmetrySavePreviewScreenState extends State<SymmetrySavePreviewScreen> {
                                     width: double.infinity,
                                     child: ElevatedButton.icon(
                                       onPressed: () async {
-                                        await loadAndShowRewardedAd(
+                                        await AdService().showRewardedAd(
                                           context,
                                           onRewarded: () {
                                             setState(() {

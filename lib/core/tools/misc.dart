@@ -8,8 +8,8 @@ import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:lottie/lottie.dart';
 import 'package:simettrica/core/components/slide_route.dart';
-import 'package:simettrica/core/tools/ads.dart';
 import 'package:simettrica/data/model/customer.dart';
+import 'package:simettrica/data/services/ad_service.dart';
 import 'package:simettrica/features/symmetry/pages/symmetry_analyzer.dart';
 
 InputDecoration getFormFieldInputDecorationDefault({
@@ -122,7 +122,7 @@ Future<void> showLimitExceededDialog(
           if (!isRewarded)
             ElevatedButton.icon(
               onPressed: () async {
-                await loadAndShowRewardedAd(
+                await AdService().showRewardedAd(
                   context,
                   onRewarded: onRewarded,
                 );

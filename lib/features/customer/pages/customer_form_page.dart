@@ -11,6 +11,7 @@ import 'package:purchases_ui_flutter/purchases_ui_flutter.dart';
 import 'package:simettrica/core/components/default_app_bar.dart';
 import 'package:simettrica/core/tools/payment.dart';
 import 'package:simettrica/data/model/customer.dart';
+import 'package:simettrica/data/services/ad_service.dart';
 import 'package:simettrica/data/services/analytics_service.dart';
 import 'package:simettrica/features/customer/pages/customer_gallery_page.dart';
 import 'package:simettrica/features/symmetry/pages/symmetry_analyzer.dart';
@@ -18,7 +19,6 @@ import 'package:simettrica/features/customer/providers/customer.provider.dart';
 import 'package:simettrica/core/components/slide_route.dart';
 import 'package:simettrica/core/components/text_input_field.dart';
 import 'package:simettrica/features/user/providers/user.provider.dart';
-import 'package:simettrica/core/tools/ads.dart';
 import 'package:simettrica/core/tools/misc.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:loader_overlay/loader_overlay.dart';
@@ -259,24 +259,41 @@ class _CustomerFormPageState extends State<CustomerFormPage> {
       );
     }
 
-    if (!isPremium) {
+    if (!isPremium && userProvider.qtyUsed >= 1) {
       AnalyticsService.logAdViewed(
         adType: 'interstitial',
         placement: 'before_analysis_on_customer_form',
       );
 
-      return await showIntersitialAd(
-        context,
-        onAdClosed: () {
-          if (context.mounted) {
-            navigateToSymmetry(
-              context,
-              customer: widget.customer,
-            );
-          }
-        },
-      );
+      final AdService adService = AdService();
+      final loaderOverlay = context.loaderOverlay;
+      loaderOverlay.show();
+
+      // Intercala entre rewarded e interstitial para não cansar o usuário
+      if (userProvider.qtyUsed % 2 == 0) {
+        await adService.showRewardedAd(
+          context,
+          onRewarded: () {
+            loaderOverlay.hide();
+            if (context.mounted) {
+              navigateToSymmetry(context);
+            }
+          },
+        );
+      } else {
+        await adService.showInterstitialAd(
+          context,
+          onAdClosed: () {
+            loaderOverlay.hide();
+            if (context.mounted) {
+              navigateToSymmetry(context);
+            }
+          },
+        );
+      }
+      return;
     }
+
     navigateToSymmetry(context, customer: widget.customer);
   }
 
