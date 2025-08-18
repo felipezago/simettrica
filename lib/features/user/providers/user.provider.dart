@@ -10,6 +10,10 @@ import 'package:simettrica/data/services/analytics_service.dart';
 import 'package:simettrica/data/services/daily_usage_service.dart';
 import 'package:simettrica/data/services/user_service.dart';
 import 'package:simettrica/core/enums/loading_state.dart';
+// Clean Architecture imports for gradual migration
+import 'package:simettrica/core/di/dependency_injection.dart';
+import 'package:simettrica/domain/usecases/get_current_user.dart';
+import 'package:simettrica/data/mappers/user_mapper.dart';
 
 class UserProvider extends BaseProvider {
   UserProfile? _user;
@@ -18,6 +22,9 @@ class UserProvider extends BaseProvider {
   List<UserDevice> _availableDevices = [];
   final UserService _userService = UserService();
   final DailyUsageService _usageService = DailyUsageService();
+  
+  // Clean Architecture: Add use case for gradual migration
+  final GetCurrentUser _getCurrentUser = di.getCurrentUser;
 
   UserProfile? get user => _user;
   bool get isRegularUser => user?.permission == Permission.regular;
@@ -31,9 +38,37 @@ class UserProvider extends BaseProvider {
     setLoadingState(LoadingState.loading);
 
     try {
+      // Clean Architecture: Try to use use case first
+      final result = await _getCurrentUser();
+      
+      result.fold(
+        (failure) {
+          // Fallback to legacy service on failure
+          debugPrint("Clean architecture failed, falling back to legacy: ${failure.message}");
+          _refreshUserLegacy();
+        },
+        (userEntity) {
+          if (userEntity != null) {
+            // Convert domain entity to data model for backward compatibility
+            _user = UserMapper.toModel(userEntity);
+          } else {
+            _user = null;
+          }
+        },
+      );
+    } catch (e) {
+      debugPrint("Error in clean architecture, using legacy: $e");
+      await _refreshUserLegacy();
+    } finally {
+      setLoadingState(LoadingState.loaded);
+    }
+  }
+
+  /// Legacy refresh method as fallback
+  Future<void> _refreshUserLegacy() async {
+    try {
       if (_userService.currentUser == null) {
         _user = null;
-        setLoadingState(LoadingState.loaded);
         return;
       }
 
@@ -52,8 +87,6 @@ class UserProvider extends BaseProvider {
       } else {
         _user = null;
       }
-    } finally {
-      setLoadingState(LoadingState.loaded);
     }
   }
 
