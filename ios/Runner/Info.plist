@@ -99,6 +99,16 @@
 		<key>UIViewControllerBasedStatusBarAppearance</key>
 		<false/>
 
+		<key>CFBundleDevelopmentRegion</key>
+		<string>pt-BR</string>
+
+		<key>CFBundleLocalizations</key>
+		<array>
+			<string>pt</string>
+			<string>es</string>
+			<string>en</string>
+		</array>
+
 		<key>SKAdNetworkItems</key>
 		<array>
 		<dict>
