@@ -164,5 +164,21 @@
   "tutorial": "Tutorials",
   "tutorialDescription": "Learn how to measure the symmetry of your customers' eyebrows",
   "tapToEnlarge": "Tap to enlarge",
-  "unlockHighQuality": "Watch ad for high quality"
+  "unlockHighQuality": "Watch ad for high quality",
+  "tutorialWelcomeTitle": "Welcome to Simettrica!",
+  "tutorialWelcomeDescription": "Learn how to use our eyebrow symmetry analysis tool in a few simple steps.",
+  "tutorialStep1Title": "Client Positioning",
+  "tutorialStep1Description": "Position the client facing the camera, ensuring good lighting and that the eyebrows are clearly visible.",
+  "tutorialStep2Title": "Image Capture",
+  "tutorialStep2Description": "Take a photo or select an image from the gallery. Make sure the face is centered and in focus.",
+  "tutorialStep3Title": "Symmetry Analysis",
+  "tutorialStep3Description": "Our technology will automatically analyze the eyebrow symmetry and generate a detailed report.",
+  "tutorialStep4Title": "Results and Report",
+  "tutorialStep4Description": "View the analysis results and share the report with your client professionally.",
+  "tutorialStartButton": "Start Tutorial",
+  "tutorialSkipButton": "Skip Tutorial",
+  "tutorialNextButton": "Next",
+  "tutorialPreviousButton": "Previous",
+  "tutorialFinishButton": "Finish",
+  "tutorialStepIndicator": "Step {current} of {total}"
 }

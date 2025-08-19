@@ -273,20 +273,20 @@ class _CustomerFormPageState extends State<CustomerFormPage> {
       if (userProvider.qtyUsed % 2 == 0) {
         await adService.showRewardedAd(
           context,
-          onRewarded: () {
+          onRewarded: () async {
             loaderOverlay.hide();
             if (context.mounted) {
-              navigateToSymmetry(context);
+              await navigateToSymmetry(context);
             }
           },
         );
       } else {
         await adService.showInterstitialAd(
           context,
-          onAdClosed: () {
+          onAdClosed: () async {
             loaderOverlay.hide();
             if (context.mounted) {
-              navigateToSymmetry(context);
+              await navigateToSymmetry(context);
             }
           },
         );
@@ -294,7 +294,7 @@ class _CustomerFormPageState extends State<CustomerFormPage> {
       return;
     }
 
-    navigateToSymmetry(context, customer: widget.customer);
+    await navigateToSymmetry(context, customer: widget.customer);
   }
 
   @override

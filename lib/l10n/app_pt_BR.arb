@@ -693,5 +693,77 @@
     "unlockHighQuality": "Assistir anúncio para alta qualidade",
     "@unlockHighQuality": {
         "description": "Botão para assistir anúncio e desbloquear alta qualidade"
+    },
+    "tutorialWelcomeTitle": "Bem-vindo ao Simettrica!",
+    "@tutorialWelcomeTitle": {
+        "description": "Título de boas-vindas do tutorial"
+    },
+    "tutorialWelcomeDescription": "Aprenda a usar nossa ferramenta de análise de simetria das sobrancelhas em alguns passos simples.",
+    "@tutorialWelcomeDescription": {
+        "description": "Descrição de boas-vindas do tutorial"
+    },
+    "tutorialStep1Title": "Posicionamento da Cliente",
+    "@tutorialStep1Title": {
+        "description": "Título do primeiro passo do tutorial"
+    },
+    "tutorialStep1Description": "Posicione a cliente de frente para a câmera, garantindo boa iluminação e que as sobrancelhas estejam bem visíveis.",
+    "@tutorialStep1Description": {
+        "description": "Descrição do primeiro passo do tutorial"
+    },
+    "tutorialStep2Title": "Captura da Imagem",
+    "@tutorialStep2Title": {
+        "description": "Título do segundo passo do tutorial"
+    },
+    "tutorialStep2Description": "Tire uma foto ou selecione uma imagem da galeria. Certifique-se de que o rosto está centralizado e nítido.",
+    "@tutorialStep2Description": {
+        "description": "Descrição do segundo passo do tutorial"
+    },
+    "tutorialStep3Title": "Análise de Simetria",
+    "@tutorialStep3Title": {
+        "description": "Título do terceiro passo do tutorial"
+    },
+    "tutorialStep3Description": "Nossa tecnologia irá analisar automaticamente a simetria das sobrancelhas e gerar um relatório detalhado.",
+    "@tutorialStep3Description": {
+        "description": "Descrição do terceiro passo do tutorial"
+    },
+    "tutorialStep4Title": "Resultados e Relatório",
+    "@tutorialStep4Title": {
+        "description": "Título do quarto passo do tutorial"
+    },
+    "tutorialStep4Description": "Visualize os resultados da análise e compartilhe o relatório com a sua cliente de forma profissional.",
+    "@tutorialStep4Description": {
+        "description": "Descrição do quarto passo do tutorial"
+    },
+    "tutorialStartButton": "Começar Tutorial",
+    "@tutorialStartButton": {
+        "description": "Botão para iniciar o tutorial"
+    },
+    "tutorialSkipButton": "Pular Tutorial",
+    "@tutorialSkipButton": {
+        "description": "Botão para pular o tutorial"
+    },
+    "tutorialNextButton": "Próximo",
+    "@tutorialNextButton": {
+        "description": "Botão para ir ao próximo passo do tutorial"
+    },
+    "tutorialPreviousButton": "Anterior",
+    "@tutorialPreviousButton": {
+        "description": "Botão para voltar ao passo anterior do tutorial"
+    },
+    "tutorialFinishButton": "Finalizar",
+    "@tutorialFinishButton": {
+        "description": "Botão para finalizar o tutorial"
+    },
+    "tutorialStepIndicator": "Passo {current} de {total}",
+    "@tutorialStepIndicator": {
+        "description": "Indicador de progresso do tutorial",
+        "placeholders": {
+            "current": {
+                "type": "int"
+            },
+            "total": {
+                "type": "int"
+            }
+        }
     }
 }

@@ -164,5 +164,21 @@
   "tutorial": "Tutoriales",
   "tutorialDescription": "Aprende a medir la simetría de las cejas de tus clientes",
   "tapToEnlarge": "Toca para ampliar",
-  "unlockHighQuality": "Ver anuncio para alta calidad"
+  "unlockHighQuality": "Ver anuncio para alta calidad",
+  "tutorialWelcomeTitle": "¡Bienvenido a Simettrica!",
+  "tutorialWelcomeDescription": "Aprende a usar nuestra herramienta de análisis de simetría de cejas en unos pocos pasos simples.",
+  "tutorialStep1Title": "Posicionamiento del Cliente",
+  "tutorialStep1Description": "Posiciona al cliente frente a la cámara, asegurando buena iluminación y que las cejas estén claramente visibles.",
+  "tutorialStep2Title": "Captura de Imagen",
+  "tutorialStep2Description": "Toma una foto o selecciona una imagen de la galería. Asegúrate de que el rostro esté centrado y enfocado.",
+  "tutorialStep3Title": "Análisis de Simetría",
+  "tutorialStep3Description": "Nuestra tecnología analizará automáticamente la simetría de las cejas y generará un informe detallado.",
+  "tutorialStep4Title": "Resultados e Informe",
+  "tutorialStep4Description": "Visualiza los resultados del análisis y comparte el informe con tu cliente de manera profesional.",
+  "tutorialStartButton": "Iniciar Tutorial",
+  "tutorialSkipButton": "Saltar Tutorial",
+  "tutorialNextButton": "Siguiente",
+  "tutorialPreviousButton": "Anterior",
+  "tutorialFinishButton": "Finalizar",
+  "tutorialStepIndicator": "Paso {current} de {total}"
 }

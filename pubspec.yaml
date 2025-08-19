@@ -57,6 +57,7 @@ flutter:
   assets:
     - assets/
     - assets/animations/
+    - assets/tutorial/
   fonts:
     - family: CenturyGothic
       fonts:

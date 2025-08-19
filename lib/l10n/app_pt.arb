@@ -164,5 +164,21 @@
   "tutorial": "Tutoriais",
   "tutorialDescription": "Aprenda a medir a simetria das sobrancelhas das suas clientes",
   "tapToEnlarge": "Toque para ampliar",
-  "unlockHighQuality": "Assistir anúncio para alta qualidade"
+  "unlockHighQuality": "Assistir anúncio para alta qualidade",
+  "tutorialWelcomeTitle": "Bem-vindo ao Simettrica!",
+  "tutorialWelcomeDescription": "Aprenda a usar nossa ferramenta de análise de simetria das sobrancelhas em alguns passos simples.",
+  "tutorialStep1Title": "Posicionamento da Cliente",
+  "tutorialStep1Description": "Posicione a cliente de frente para a câmara, garantindo boa iluminação e que as sobrancelhas estejam bem visíveis.",
+  "tutorialStep2Title": "Captura da Imagem",
+  "tutorialStep2Description": "Tire uma foto ou selecione uma imagem da galeria. Certifique-se de que o rosto está centralizado e nítido.",
+  "tutorialStep3Title": "Análise de Simetria",
+  "tutorialStep3Description": "Nossa tecnologia irá analisar automaticamente a simetria das sobrancelhas e gerar um relatório detalhado.",
+  "tutorialStep4Title": "Resultados e Relatório",
+  "tutorialStep4Description": "Visualize os resultados da análise e partilhe o relatório com a sua cliente de forma profissional.",
+  "tutorialStartButton": "Começar Tutorial",
+  "tutorialSkipButton": "Pular Tutorial",
+  "tutorialNextButton": "Próximo",
+  "tutorialPreviousButton": "Anterior",
+  "tutorialFinishButton": "Finalizar",
+  "tutorialStepIndicator": "Passo {current} de {total}"
 }

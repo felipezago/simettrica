@@ -10,7 +10,9 @@ import 'package:lottie/lottie.dart';
 import 'package:simettrica/core/components/slide_route.dart';
 import 'package:simettrica/data/model/customer.dart';
 import 'package:simettrica/data/services/ad_service.dart';
+import 'package:simettrica/data/services/tutorial_service.dart';
 import 'package:simettrica/features/symmetry/pages/symmetry_analyzer.dart';
+import 'package:simettrica/features/tutorial/pages/tutorial_welcome_screen.dart';
 
 InputDecoration getFormFieldInputDecorationDefault({
   required BuildContext context,
@@ -170,12 +172,25 @@ void sendEmail({required String subject, String? body}) async {
   await FlutterEmailSender.send(email);
 }
 
-void navigateToSymmetry(BuildContext context, {Customer? customer}) {
-  Navigator.of(context).push(
-    SlideRightRoute(
-      page: SymmetryAnalyzer(customer: customer),
-    ),
-  );
+Future<void> navigateToSymmetry(BuildContext context, {Customer? customer}) async {
+  // Check if tutorial should be shown first
+  final hasTutorialBeenSeen = await TutorialService.hasTutorialBeenSeen();
+  
+  if (!hasTutorialBeenSeen) {
+    // Show tutorial for first-time users
+    Navigator.of(context).push(
+      SlideRightRoute(
+        page: TutorialWelcomeScreen(customer: customer),
+      ),
+    );
+  } else {
+    // Go directly to symmetry analyzer for returning users
+    Navigator.of(context).push(
+      SlideRightRoute(
+        page: SymmetryAnalyzer(customer: customer),
+      ),
+    );
+  }
 }
 
 Future<String?> getDeviceId() async {

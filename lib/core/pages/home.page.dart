@@ -19,6 +19,7 @@ import 'package:simettrica/data/services/ad_service.dart';
 import 'package:simettrica/data/services/analytics_service.dart';
 import 'package:simettrica/features/ambassador/providers/ambassador.provider.dart';
 import 'package:simettrica/features/symmetry/pages/symmetry_analyzer.dart';
+import 'package:simettrica/features/tutorial/pages/tutorial_welcome_screen.dart';
 import 'package:simettrica/features/user/pages/preferences_page.dart';
 import 'package:simettrica/features/user/providers/language.provider.dart';
 import 'package:simettrica/features/user/providers/theme.provider.dart';
@@ -208,20 +209,20 @@ class _HomePageState extends State<HomePage> with RouteAware {
       if (userProvider.qtyUsed % 2 == 0) {
         await _adService.showRewardedAd(
           context,
-          onRewarded: () {
+          onRewarded: () async {
             loaderOverlay.hide();
             if (context.mounted) {
-              navigateToSymmetry(context);
+              await navigateToSymmetry(context);
             }
           },
         );
       } else {
         await _adService.showInterstitialAd(
           context,
-          onAdClosed: () {
+          onAdClosed: () async {
             loaderOverlay.hide();
             if (context.mounted) {
-              navigateToSymmetry(context);
+              await navigateToSymmetry(context);
             }
           },
         );
@@ -229,7 +230,7 @@ class _HomePageState extends State<HomePage> with RouteAware {
       return;
     }
 
-    navigateToSymmetry(context);
+    await navigateToSymmetry(context);
   }
 
   Future<void> showPaywall(UserProvider userProvider) async {
@@ -510,20 +511,19 @@ class _HomePageState extends State<HomePage> with RouteAware {
                               ShortcutCard(
                                 onTap: () {
                                   AnalyticsService.logUserEngagement(
-                                    action: 'tutorial_attempted',
+                                    action: 'tutorial_opened',
                                     category: 'navigation',
-                                    label: 'coming_soon',
                                   );
                                   Navigator.of(context).push(
                                     SlideRightRoute(
-                                      page: const PreferencesPage(),
+                                      page: const TutorialWelcomeScreen(),
                                     ),
                                   );
                                 },
                                 title: localization.tutorial,
                                 description: localization.tutorialDescription,
                                 leadingIcon: Iconsax.teacher,
-                                isComingSoon: true,
+                                isComingSoon: false,
                               ),
                             ],
                           ),
