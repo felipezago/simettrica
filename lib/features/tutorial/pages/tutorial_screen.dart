@@ -236,31 +236,23 @@ class _TutorialScreenState extends State<TutorialScreen> with TickerProviderStat
                             child: Container(
                               width: double.infinity,
                               decoration: BoxDecoration(
-                                color: colorScheme.primary.withOpacity(0.1),
+                                color: colorScheme.surface,
                                 borderRadius: BorderRadius.circular(16),
                                 border: Border.all(
                                   color: colorScheme.primary.withOpacity(0.2),
                                   width: 1,
                                 ),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: colorScheme.primary.withOpacity(0.1),
+                                    blurRadius: 10,
+                                    offset: const Offset(0, 5),
+                                  ),
+                                ],
                               ),
-                              child: Center(
-                                child: Column(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Icon(
-                                      _getStepIcon(index),
-                                      size: 64,
-                                      color: colorScheme.primary,
-                                    ),
-                                    const SizedBox(height: 16),
-                                    Text(
-                                      'Screenshot ${index + 1}',
-                                      style: textTheme.bodyMedium?.copyWith(
-                                        color: colorScheme.onSurface.withOpacity(0.6),
-                                      ),
-                                    ),
-                                  ],
-                                ),
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(16),
+                                child: _buildTutorialIllustration(index, colorScheme, localization),
                               ),
                             ),
                           ),
@@ -373,4 +365,524 @@ class _TutorialScreenState extends State<TutorialScreen> with TickerProviderStat
         return Icons.help;
     }
   }
+
+  Widget _buildTutorialIllustration(int index, ColorScheme colorScheme, AppLocalizations localization) {
+    switch (index) {
+      case 0:
+        return _buildPositioningIllustration(colorScheme);
+      case 1:
+        return _buildCameraIllustration(colorScheme);
+      case 2:
+        return _buildAnalysisIllustration(colorScheme, localization);
+      case 3:
+        return _buildResultsIllustration(colorScheme, localization);
+      default:
+        return _buildDefaultIllustration(colorScheme);
+    }
+  }
+
+  Widget _buildPositioningIllustration(ColorScheme colorScheme) {
+    return Container(
+      padding: const EdgeInsets.all(32),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          // Face outline
+          Container(
+            width: 120,
+            height: 150,
+            decoration: BoxDecoration(
+              border: Border.all(color: colorScheme.primary, width: 3),
+              borderRadius: BorderRadius.circular(60),
+            ),
+            child: Stack(
+              children: [
+                // Eyes
+                Positioned(
+                  top: 40,
+                  left: 25,
+                  child: Container(
+                    width: 15,
+                    height: 15,
+                    decoration: BoxDecoration(
+                      color: colorScheme.primary,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                ),
+                Positioned(
+                  top: 40,
+                  right: 25,
+                  child: Container(
+                    width: 15,
+                    height: 15,
+                    decoration: BoxDecoration(
+                      color: colorScheme.primary,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                ),
+                // Eyebrows (highlighted)
+                Positioned(
+                  top: 25,
+                  left: 20,
+                  child: Container(
+                    width: 25,
+                    height: 8,
+                    decoration: BoxDecoration(
+                      color: colorScheme.primary,
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                  ),
+                ),
+                Positioned(
+                  top: 25,
+                  right: 20,
+                  child: Container(
+                    width: 25,
+                    height: 8,
+                    decoration: BoxDecoration(
+                      color: colorScheme.primary,
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                  ),
+                ),
+                // Nose
+                Positioned(
+                  top: 65,
+                  left: 55,
+                  child: Container(
+                    width: 10,
+                    height: 20,
+                    decoration: BoxDecoration(
+                      border: Border.all(color: colorScheme.primary, width: 2),
+                      borderRadius: BorderRadius.circular(5),
+                    ),
+                  ),
+                ),
+                // Mouth
+                Positioned(
+                  bottom: 30,
+                  left: 45,
+                  child: Container(
+                    width: 30,
+                    height: 8,
+                    decoration: BoxDecoration(
+                      border: Border.all(color: colorScheme.primary, width: 2),
+                      borderRadius: BorderRadius.circular(15),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 20),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(Icons.lightbulb, color: colorScheme.secondary, size: 20),
+              const SizedBox(width: 8),
+              Icon(Icons.camera_alt, color: colorScheme.primary, size: 24),
+              const SizedBox(width: 8),
+              Icon(Icons.lightbulb, color: colorScheme.secondary, size: 20),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildCameraIllustration(ColorScheme colorScheme) {
+    return Container(
+      padding: const EdgeInsets.all(32),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          // Camera viewfinder
+          Container(
+            width: double.infinity,
+            height: 180,
+            decoration: BoxDecoration(
+              border: Border.all(color: colorScheme.primary, width: 3),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Stack(
+              children: [
+                // Grid lines
+                CustomPaint(
+                  size: const Size(double.infinity, 180),
+                  painter: GridPainter(color: colorScheme.primary.withOpacity(0.3)),
+                ),
+                // Face in viewfinder
+                Center(
+                  child: Container(
+                    width: 80,
+                    height: 100,
+                    decoration: BoxDecoration(
+                      border: Border.all(color: colorScheme.primary, width: 2),
+                      borderRadius: BorderRadius.circular(40),
+                    ),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        // Eyebrows
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                          children: [
+                            Container(
+                              width: 15,
+                              height: 4,
+                              decoration: BoxDecoration(
+                                color: colorScheme.primary,
+                                borderRadius: BorderRadius.circular(2),
+                              ),
+                            ),
+                            Container(
+                              width: 15,
+                              height: 4,
+                              decoration: BoxDecoration(
+                                color: colorScheme.primary,
+                                borderRadius: BorderRadius.circular(2),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 8),
+                        // Eyes
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                          children: [
+                            Container(
+                              width: 8,
+                              height: 8,
+                              decoration: BoxDecoration(
+                                color: colorScheme.primary,
+                                shape: BoxShape.circle,
+                              ),
+                            ),
+                            Container(
+                              width: 8,
+                              height: 8,
+                              decoration: BoxDecoration(
+                                color: colorScheme.primary,
+                                shape: BoxShape.circle,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                // Focus indicator
+                Positioned(
+                  top: 40,
+                  left: 60,
+                  child: Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      border: Border.all(color: Colors.green, width: 2),
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 20),
+          // Camera button
+          Container(
+            width: 60,
+            height: 60,
+            decoration: BoxDecoration(
+              color: colorScheme.primary,
+              shape: BoxShape.circle,
+              border: Border.all(color: colorScheme.onSurface, width: 3),
+            ),
+            child: Icon(
+              Icons.camera_alt,
+              color: colorScheme.onPrimary,
+              size: 30,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildAnalysisIllustration(ColorScheme colorScheme, AppLocalizations localization) {
+    return Container(
+      padding: const EdgeInsets.all(32),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          // Analysis screen mockup
+          Container(
+            width: double.infinity,
+            height: 200,
+            decoration: BoxDecoration(
+              color: colorScheme.surface,
+              border: Border.all(color: colorScheme.primary, width: 2),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Stack(
+              children: [
+                // Face with analysis lines
+                Center(
+                  child: Stack(
+                    children: [
+                      // Face
+                      Container(
+                        width: 100,
+                        height: 120,
+                        decoration: BoxDecoration(
+                          border: Border.all(color: colorScheme.onSurface.withOpacity(0.3), width: 2),
+                          borderRadius: BorderRadius.circular(50),
+                        ),
+                      ),
+                      // Symmetry line
+                      Positioned(
+                        left: 50,
+                        top: 0,
+                        child: Container(
+                          width: 2,
+                          height: 120,
+                          color: Colors.red,
+                        ),
+                      ),
+                      // Analysis points
+                      ...List.generate(6, (index) => Positioned(
+                        left: 20 + (index % 3) * 30,
+                        top: 20 + (index ~/ 3) * 40,
+                        child: Container(
+                          width: 8,
+                          height: 8,
+                          decoration: BoxDecoration(
+                            color: Colors.blue,
+                            shape: BoxShape.circle,
+                            border: Border.all(color: Colors.white, width: 1),
+                          ),
+                        ),
+                      )),
+                    ],
+                  ),
+                ),
+                // Loading indicator
+                Positioned(
+                  bottom: 20,
+                  left: 20,
+                  right: 20,
+                  child: LinearProgressIndicator(
+                    value: 0.7,
+                    backgroundColor: colorScheme.onSurface.withOpacity(0.1),
+                    valueColor: AlwaysStoppedAnimation<Color>(colorScheme.primary),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 20),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(Icons.analytics, color: colorScheme.primary, size: 24),
+              const SizedBox(width: 8),
+              Text(
+                localization.tutorialAnalyzing,
+                style: TextStyle(
+                  color: colorScheme.primary,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildResultsIllustration(ColorScheme colorScheme, AppLocalizations localization) {
+    return Container(
+      padding: const EdgeInsets.all(32),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          // Results card
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: colorScheme.surface,
+              border: Border.all(color: colorScheme.primary, width: 2),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Column(
+              children: [
+                // Score
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      '85%',
+                      style: TextStyle(
+                        fontSize: 32,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.green,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Icon(Icons.check_circle, color: Colors.green, size: 24),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  localization.tutorialGoodSymmetry,
+                  style: TextStyle(
+                    color: colorScheme.onSurface,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                // Mini bars
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  children: [
+                    _buildMiniBar(localization.tutorialHeight, 0.8, Colors.blue),
+                    _buildMiniBar(localization.tutorialWidth, 0.9, Colors.green),
+                    _buildMiniBar(localization.tutorialShape, 0.7, Colors.orange),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 20),
+          // Share buttons
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: [
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: colorScheme.primary.withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Icon(Icons.share, color: colorScheme.primary, size: 20),
+              ),
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: colorScheme.primary.withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Icon(Icons.save_alt, color: colorScheme.primary, size: 20),
+              ),
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: colorScheme.primary.withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Icon(Icons.print, color: colorScheme.primary, size: 20),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildMiniBar(String label, double value, Color color) {
+    return Column(
+      children: [
+        Container(
+          width: 40,
+          height: 30,
+          decoration: BoxDecoration(
+            color: color.withOpacity(0.1),
+            borderRadius: BorderRadius.circular(4),
+          ),
+          child: Align(
+            alignment: Alignment.bottomCenter,
+            child: Container(
+              width: 40,
+              height: 30 * value,
+              decoration: BoxDecoration(
+                color: color,
+                borderRadius: BorderRadius.circular(4),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          label,
+          style: TextStyle(fontSize: 10, fontWeight: FontWeight.w500),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildDefaultIllustration(ColorScheme colorScheme) {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(
+            _getStepIcon(0),
+            size: 64,
+            color: colorScheme.primary,
+          ),
+          const SizedBox(height: 16),
+          Text(
+            'Ilustração do Tutorial',
+            style: TextStyle(
+              color: colorScheme.onSurface.withOpacity(0.6),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// Add a simple grid painter for the camera viewfinder
+class GridPainter extends CustomPainter {
+  final Color color;
+
+  GridPainter({required this.color});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = 1.0;
+
+    // Vertical lines
+    canvas.drawLine(
+      Offset(size.width / 3, 0),
+      Offset(size.width / 3, size.height),
+      paint,
+    );
+    canvas.drawLine(
+      Offset(size.width * 2 / 3, 0),
+      Offset(size.width * 2 / 3, size.height),
+      paint,
+    );
+
+    // Horizontal lines
+    canvas.drawLine(
+      Offset(0, size.height / 3),
+      Offset(size.width, size.height / 3),
+      paint,
+    );
+    canvas.drawLine(
+      Offset(0, size.height * 2 / 3),
+      Offset(size.width, size.height * 2 / 3),
+      paint,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

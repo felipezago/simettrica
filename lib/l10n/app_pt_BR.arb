@@ -765,5 +765,37 @@
                 "type": "int"
             }
         }
+    },
+    "tutorialFeature1Description": "Aprenda o posicionamento correto",
+    "@tutorialFeature1Description": {
+        "description": "Descrição da primeira funcionalidade do tutorial"
+    },
+    "tutorialFeature2Description": "Entenda como funciona a análise",
+    "@tutorialFeature2Description": {
+        "description": "Descrição da segunda funcionalidade do tutorial"
+    },
+    "tutorialFeature3Description": "Compartilhe resultados profissionais",
+    "@tutorialFeature3Description": {
+        "description": "Descrição da terceira funcionalidade do tutorial"
+    },
+    "tutorialAnalyzing": "Analisando...",
+    "@tutorialAnalyzing": {
+        "description": "Texto exibido durante a análise no tutorial"
+    },
+    "tutorialGoodSymmetry": "Simetria Boa",
+    "@tutorialGoodSymmetry": {
+        "description": "Texto exibido quando a simetria é boa"
+    },
+    "tutorialHeight": "Altura",
+    "@tutorialHeight": {
+        "description": "Rótulo para altura da sobrancelha"
+    },
+    "tutorialWidth": "Largura",
+    "@tutorialWidth": {
+        "description": "Rótulo para largura da sobrancelha"
+    },
+    "tutorialShape": "Forma",
+    "@tutorialShape": {
+        "description": "Rótulo para forma da sobrancelha"
     }
 }

@@ -180,5 +180,13 @@
   "tutorialNextButton": "Próximo",
   "tutorialPreviousButton": "Anterior",
   "tutorialFinishButton": "Finalizar",
-  "tutorialStepIndicator": "Passo {current} de {total}"
+  "tutorialStepIndicator": "Passo {current} de {total}",
+  "tutorialFeature1Description": "Aprenda o posicionamento correto",
+  "tutorialFeature2Description": "Entenda como funciona a análise",
+  "tutorialFeature3Description": "Compartilhe resultados profissionais",
+  "tutorialAnalyzing": "Analisando...",
+  "tutorialGoodSymmetry": "Simetria Boa",
+  "tutorialHeight": "Altura",
+  "tutorialWidth": "Largura",
+  "tutorialShape": "Forma"
 }
