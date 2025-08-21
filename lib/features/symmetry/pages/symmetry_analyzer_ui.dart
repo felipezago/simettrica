@@ -7,6 +7,7 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:photo_view/photo_view.dart';
 import 'package:provider/provider.dart';
 import 'package:simettrica/core/components/default_app_bar.dart';
+import 'package:simettrica/core/components/slide_route.dart';
 import 'package:simettrica/core/enums/line_direction.dart';
 import 'package:simettrica/core/tools/image.dart';
 import 'package:simettrica/data/model/customer.dart';
@@ -17,6 +18,7 @@ import 'package:simettrica/features/symmetry/widgets/connected_horizontal_lines.
 import 'package:simettrica/features/symmetry/widgets/connected_vertical_lines.dart';
 import 'package:simettrica/features/symmetry/widgets/horizontal_line.dart';
 import 'package:simettrica/features/symmetry/widgets/vertical_line.dart';
+import 'package:simettrica/features/tutorial/pages/tutorial_welcome_screen.dart';
 import 'package:simettrica/features/user/providers/user.provider.dart';
 import 'symmetry_analyzer_utils.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
@@ -251,6 +253,11 @@ mixin SymmetryAnalyzerUI on SymmetryAnalyzerBase<SymmetryAnalyzer> {
         onPressed: toggleFreezeImage,
       ),
       IconButton(
+        icon: const Icon(FontAwesomeIcons.graduationCap, size: 20),
+        color: colorScheme.onSurface,
+        onPressed: _openTutorial,
+      ),
+      IconButton(
         icon: const Icon(FontAwesomeIcons.check, size: 20),
         color: colorScheme.onSurface,
         onPressed: () async {
@@ -264,5 +271,13 @@ mixin SymmetryAnalyzerUI on SymmetryAnalyzerBase<SymmetryAnalyzer> {
         },
       ),
     ];
+  }
+
+  void _openTutorial() {
+    Navigator.of(context).push(
+      SlideRightRoute(
+        page: TutorialWelcomeScreen(onComplete: Navigator.pop),
+      ),
+    );
   }
 }

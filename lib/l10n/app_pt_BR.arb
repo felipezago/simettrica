@@ -693,5 +693,133 @@
     "unlockHighQuality": "Assistir anúncio para alta qualidade",
     "@unlockHighQuality": {
         "description": "Botão para assistir anúncio e desbloquear alta qualidade"
+    },
+    "tutorialWelcomeTitle": "Bem-vindo ao Simettrica!",
+    "@tutorialWelcomeTitle": {
+        "description": "Título de boas-vindas do tutorial"
+    },
+    "tutorialWelcomeDescription": "Aprenda a usar nossa ferramenta de análise de simetria das sobrancelhas em alguns passos simples.",
+    "@tutorialWelcomeDescription": {
+        "description": "Descrição de boas-vindas do tutorial"
+    },
+    "tutorialStep1Title": "Captura da Imagem",
+    "@tutorialStep1Title": {
+        "description": "Título do primeiro passo do tutorial"
+    },
+    "tutorialStep1Description": "Posicione a cliente de frente para a câmera, garantindo boa iluminação e que as sobrancelhas estejam bem visíveis.",
+    "@tutorialStep1Description": {
+        "description": "Descrição do primeiro passo do tutorial"
+    },
+    "tutorialStep2Title": "A Linha Branca",
+    "@tutorialStep2Title": {
+        "description": "Título do segundo passo do tutorial"
+    },
+    "tutorialStep2Description": "A Linha Branca direciona o angulo da imagem. Alinhe a linha nos dois olhos, pode ser tanto na linha d’água (se os olhos estiverem abertos) ou na Raiz do cílios (se os olhos estiverem fechados).\n\nDepois de deixar a foto no ângulo correto, clique em ❄, para a foto nao movimentar mais.",
+    "@tutorialStep2Description": {
+        "description": "Descrição do segundo passo do tutorial"
+    },
+    "tutorialStep3Title": "Linhas Centrais",
+    "@tutorialStep3Title": {
+        "description": "Título do terceiro passo do tutorial"
+    },
+    "tutorialStep3Description": "Posicione a linha vermelha no centro do rosto, as duas linhas pretas que estão pararelas se movimentam simultaneamente, para indicar se as duas sobrancelhas estão igualmente distantes do centro do rosto.",
+    "@tutorialStep3Description": {
+        "description": "Descrição do terceiro passo do tutorial"
+    },
+    "tutorialStep4Title": "Simetria",
+    "@tutorialStep4Title": {
+        "description": "Título do quarto passo do tutorial"
+    },
+    "tutorialStep4Description": "Posicione a 1ª Linha Preta na base inferior do inicio das sobrancelhas, verifique se estão alinhadas corretamente.\nEssa mesma linha precisa estar alinhada a cauda das sobrancelhas, se a cauda estiver para baixo dessa linha, significa que as sobrancelhas estão caídas.",
+    "@tutorialStep4Description": {
+        "description": "Descrição do quarto passo do tutorial"
+    },
+    "tutorialStep5Title": "Simetria",
+    "@tutorialStep5Title": {
+        "description": "Título do quarto passo do tutorial"
+    },
+    "tutorialStep5Description": "Posicione a 2ª Linha Preta na base superior do início das sobrancelhas, conferindo a espessura inicial das sobrancelhas.",
+    "@tutorialStep5Description": {
+        "description": "Descrição do quinto passo do tutorial"
+    },
+    "tutorialStep6Title": "Simetria",
+    "@tutorialStep6Title": {
+        "description": "Título do sexto passo do tutorial"
+    },
+    "tutorialStep6Description": "Posicione a 3ª Linha Preta no Ponto Alto das Sobrancelhas, conferindo se as duas sobrancelhas estão igualmente arqueadas.",
+    "@tutorialStep6Description": {
+        "description": "Descrição do sexto passo do tutorial"
+    },
+    "tutorialStep7Title": "Finalização",
+    "@tutorialStep6Title": {
+        "description": "Título do setimo passo do tutorial"
+    },
+    "tutorialStep7Description": "Por fim, clique em ☑ e escolha onde salvar a imagem da simetria.",
+    "@tutorialStep6Description": {
+        "description": "Descrição do setimo passo do tutorial"
+    },
+    "tutorialStartButton": "Começar Tutorial",
+    "@tutorialStartButton": {
+        "description": "Botão para iniciar o tutorial"
+    },
+    "tutorialSkipButton": "Pular Tutorial",
+    "@tutorialSkipButton": {
+        "description": "Botão para pular o tutorial"
+    },
+    "tutorialNextButton": "Próximo",
+    "@tutorialNextButton": {
+        "description": "Botão para ir ao próximo passo do tutorial"
+    },
+    "tutorialPreviousButton": "Anterior",
+    "@tutorialPreviousButton": {
+        "description": "Botão para voltar ao passo anterior do tutorial"
+    },
+    "tutorialFinishButton": "Finalizar",
+    "@tutorialFinishButton": {
+        "description": "Botão para finalizar o tutorial"
+    },
+    "tutorialStepIndicator": "Passo {current} de {total}",
+    "@tutorialStepIndicator": {
+        "description": "Indicador de progresso do tutorial",
+        "placeholders": {
+            "current": {
+                "type": "int"
+            },
+            "total": {
+                "type": "int"
+            }
+        }
+    },
+    "tutorialFeature1Description": "Aprenda o posicionamento correto",
+    "@tutorialFeature1Description": {
+        "description": "Descrição da primeira funcionalidade do tutorial"
+    },
+    "tutorialFeature2Description": "Aprenda como conferir a simetria das sobrancelhas",
+    "@tutorialFeature2Description": {
+        "description": "Descrição da segunda funcionalidade do tutorial"
+    },
+    "tutorialFeature3Description": "Compartilhe resultados profissionais",
+    "@tutorialFeature3Description": {
+        "description": "Descrição da terceira funcionalidade do tutorial"
+    },
+    "tutorialAnalyzing": "Analisando...",
+    "@tutorialAnalyzing": {
+        "description": "Texto exibido durante a análise no tutorial"
+    },
+    "tutorialGoodSymmetry": "Simetria Boa",
+    "@tutorialGoodSymmetry": {
+        "description": "Texto exibido quando a simetria é boa"
+    },
+    "tutorialHeight": "Altura",
+    "@tutorialHeight": {
+        "description": "Rótulo para altura da sobrancelha"
+    },
+    "tutorialWidth": "Largura",
+    "@tutorialWidth": {
+        "description": "Rótulo para largura da sobrancelha"
+    },
+    "tutorialShape": "Forma",
+    "@tutorialShape": {
+        "description": "Rótulo para forma da sobrancelha"
     }
 }
