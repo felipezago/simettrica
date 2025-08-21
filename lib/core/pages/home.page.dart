@@ -516,14 +516,16 @@ class _HomePageState extends State<HomePage> with RouteAware {
                                   );
                                   Navigator.of(context).push(
                                     SlideRightRoute(
-                                      page: const TutorialWelcomeScreen(),
+                                      page: TutorialWelcomeScreen(
+                                        onComplete: navigateToSymmetry,
+                                      ),
                                     ),
                                   );
                                 },
                                 title: localization.tutorial,
                                 description: localization.tutorialDescription,
                                 leadingIcon: Iconsax.teacher,
-                                isComingSoon: false,
+                                isComingSoon: true,
                               ),
                             ],
                           ),

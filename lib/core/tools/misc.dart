@@ -172,25 +172,34 @@ void sendEmail({required String subject, String? body}) async {
   await FlutterEmailSender.send(email);
 }
 
-Future<void> navigateToSymmetry(BuildContext context, {Customer? customer}) async {
+Future<void> navigateToSymmetry(
+  BuildContext context, {
+  Customer? customer,
+}) async {
   // Check if tutorial should be shown first
   final hasTutorialBeenSeen = await TutorialService.hasTutorialBeenSeen();
-  
-  if (!hasTutorialBeenSeen) {
-    // Show tutorial for first-time users
-    Navigator.of(context).push(
-      SlideRightRoute(
-        page: TutorialWelcomeScreen(customer: customer),
-      ),
-    );
+  if (!context.mounted) return;
+
+  if (hasTutorialBeenSeen) {
+    _goToSymmetry(context, customer: customer);
   } else {
-    // Go directly to symmetry analyzer for returning users
     Navigator.of(context).push(
       SlideRightRoute(
-        page: SymmetryAnalyzer(customer: customer),
+        page: TutorialWelcomeScreen(
+          customer: customer,
+          onComplete: (ctx) => _goToSymmetry(ctx, customer: customer),
+        ),
       ),
     );
   }
+}
+
+void _goToSymmetry(BuildContext context, {Customer? customer}) {
+  Navigator.of(context).push(
+    SlideRightRoute(
+      page: SymmetryAnalyzer(customer: customer),
+    ),
+  );
 }
 
 Future<String?> getDeviceId() async {

@@ -702,7 +702,7 @@
     "@tutorialWelcomeDescription": {
         "description": "Descrição de boas-vindas do tutorial"
     },
-    "tutorialStep1Title": "Posicionamento da Cliente",
+    "tutorialStep1Title": "Captura da Imagem",
     "@tutorialStep1Title": {
         "description": "Título do primeiro passo do tutorial"
     },
@@ -710,29 +710,53 @@
     "@tutorialStep1Description": {
         "description": "Descrição do primeiro passo do tutorial"
     },
-    "tutorialStep2Title": "Captura da Imagem",
+    "tutorialStep2Title": "A Linha Branca",
     "@tutorialStep2Title": {
         "description": "Título do segundo passo do tutorial"
     },
-    "tutorialStep2Description": "Tire uma foto ou selecione uma imagem da galeria. Certifique-se de que o rosto está centralizado e nítido.",
+    "tutorialStep2Description": "A Linha Branca direciona o angulo da imagem. Alinhe a linha nos dois olhos, pode ser tanto na linha d’água (se os olhos estiverem abertos) ou na Raiz do cílios (se os olhos estiverem fechados).\n\nDepois de deixar a foto no ângulo correto, clique em ❄, para a foto nao movimentar mais.",
     "@tutorialStep2Description": {
         "description": "Descrição do segundo passo do tutorial"
     },
-    "tutorialStep3Title": "Análise de Simetria",
+    "tutorialStep3Title": "Linhas Centrais",
     "@tutorialStep3Title": {
         "description": "Título do terceiro passo do tutorial"
     },
-    "tutorialStep3Description": "Nossa tecnologia irá analisar automaticamente a simetria das sobrancelhas e gerar um relatório detalhado.",
+    "tutorialStep3Description": "Posicione a linha vermelha no centro do rosto, as duas linhas pretas que estão pararelas se movimentam simultaneamente, para indicar se as duas sobrancelhas estão igualmente distantes do centro do rosto.",
     "@tutorialStep3Description": {
         "description": "Descrição do terceiro passo do tutorial"
     },
-    "tutorialStep4Title": "Resultados e Relatório",
+    "tutorialStep4Title": "Simetria",
     "@tutorialStep4Title": {
         "description": "Título do quarto passo do tutorial"
     },
-    "tutorialStep4Description": "Visualize os resultados da análise e compartilhe o relatório com a sua cliente de forma profissional.",
+    "tutorialStep4Description": "Posicione a 1ª Linha Preta na base inferior do inicio das sobrancelhas, verifique se estão alinhadas corretamente.\nEssa mesma linha precisa estar alinhada a cauda das sobrancelhas, se a cauda estiver para baixo dessa linha, significa que as sobrancelhas estão caídas.",
     "@tutorialStep4Description": {
         "description": "Descrição do quarto passo do tutorial"
+    },
+    "tutorialStep5Title": "Simetria",
+    "@tutorialStep5Title": {
+        "description": "Título do quarto passo do tutorial"
+    },
+    "tutorialStep5Description": "Posicione a 2ª Linha Preta na base superior do início das sobrancelhas, conferindo a espessura inicial das sobrancelhas.",
+    "@tutorialStep5Description": {
+        "description": "Descrição do quinto passo do tutorial"
+    },
+    "tutorialStep6Title": "Simetria",
+    "@tutorialStep6Title": {
+        "description": "Título do sexto passo do tutorial"
+    },
+    "tutorialStep6Description": "Posicione a 3ª Linha Preta no Ponto Alto das Sobrancelhas, conferindo se as duas sobrancelhas estão igualmente arqueadas.",
+    "@tutorialStep6Description": {
+        "description": "Descrição do sexto passo do tutorial"
+    },
+    "tutorialStep7Title": "Finalização",
+    "@tutorialStep6Title": {
+        "description": "Título do setimo passo do tutorial"
+    },
+    "tutorialStep7Description": "Por fim, clique em ☑ e escolha onde salvar a imagem da simetria.",
+    "@tutorialStep6Description": {
+        "description": "Descrição do setimo passo do tutorial"
     },
     "tutorialStartButton": "Começar Tutorial",
     "@tutorialStartButton": {
@@ -770,7 +794,7 @@
     "@tutorialFeature1Description": {
         "description": "Descrição da primeira funcionalidade do tutorial"
     },
-    "tutorialFeature2Description": "Entenda como funciona a análise",
+    "tutorialFeature2Description": "Aprenda como conferir a simetria das sobrancelhas",
     "@tutorialFeature2Description": {
         "description": "Descrição da segunda funcionalidade do tutorial"
     },

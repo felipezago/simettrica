@@ -1,17 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:simettrica/core/components/slide_route.dart';
 import 'package:simettrica/data/model/customer.dart';
 import 'package:simettrica/data/services/analytics_service.dart';
 import 'package:simettrica/data/services/tutorial_service.dart';
-import 'package:simettrica/features/symmetry/pages/symmetry_analyzer.dart';
 import 'package:simettrica/features/tutorial/pages/tutorial_screen.dart';
 
 class TutorialWelcomeScreen extends StatelessWidget {
   final Customer? customer;
+  final Function(BuildContext) onComplete;
 
-  const TutorialWelcomeScreen({super.key, this.customer});
+  const TutorialWelcomeScreen({
+    required this.onComplete,
+    super.key,
+    this.customer,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -37,16 +42,16 @@ class TutorialWelcomeScreen extends StatelessWidget {
           child: Column(
             children: [
               const SizedBox(height: 40),
-              
+
               // Welcome icon/logo
               Container(
                 width: 120,
                 height: 120,
                 decoration: BoxDecoration(
-                  color: colorScheme.primary.withOpacity(0.1),
+                  color: colorScheme.primary.withAlpha(26),
                   shape: BoxShape.circle,
                   border: Border.all(
-                    color: colorScheme.primary.withOpacity(0.2),
+                    color: colorScheme.primary.withAlpha(50),
                     width: 2,
                   ),
                 ),
@@ -56,9 +61,9 @@ class TutorialWelcomeScreen extends StatelessWidget {
                   color: colorScheme.primary,
                 ),
               ),
-              
+
               const SizedBox(height: 40),
-              
+
               // Welcome title
               Text(
                 localization.tutorialWelcomeTitle,
@@ -68,21 +73,21 @@ class TutorialWelcomeScreen extends StatelessWidget {
                 ),
                 textAlign: TextAlign.center,
               ),
-              
+
               const SizedBox(height: 20),
-              
+
               // Welcome description
               Text(
                 localization.tutorialWelcomeDescription,
                 style: textTheme.bodyLarge?.copyWith(
-                  color: colorScheme.onSurface.withOpacity(0.8),
+                  color: colorScheme.onSurface.withAlpha(204),
                   height: 1.5,
                 ),
                 textAlign: TextAlign.center,
               ),
-              
+
               const Spacer(),
-              
+
               // Features list
               Column(
                 children: [
@@ -95,22 +100,16 @@ class TutorialWelcomeScreen extends StatelessWidget {
                   const SizedBox(height: 16),
                   _buildFeatureItem(
                     context,
-                    icon: Icons.analytics,
-                    title: localization.tutorialStep3Title,
-                    description: localization.tutorialFeature2Description,
-                  ),
-                  const SizedBox(height: 16),
-                  _buildFeatureItem(
-                    context,
-                    icon: Icons.assessment,
+                    icon: FontAwesomeIcons.userCheck,
                     title: localization.tutorialStep4Title,
-                    description: localization.tutorialFeature3Description,
+                    iconSize: 18,
+                    description: localization.tutorialFeature2Description,
                   ),
                 ],
               ),
-              
+
               const Spacer(),
-              
+
               // Action buttons
               Column(
                 children: [
@@ -135,9 +134,9 @@ class TutorialWelcomeScreen extends StatelessWidget {
                       ),
                     ),
                   ),
-                  
+
                   const SizedBox(height: 12),
-                  
+
                   // Skip button
                   SizedBox(
                     width: double.infinity,
@@ -149,7 +148,7 @@ class TutorialWelcomeScreen extends StatelessWidget {
                       child: Text(
                         localization.tutorialSkipButton,
                         style: textTheme.titleMedium?.copyWith(
-                          color: colorScheme.onSurface.withOpacity(0.7),
+                          color: colorScheme.onSurface.withAlpha(179),
                           fontWeight: FontWeight.w500,
                         ),
                       ),
@@ -169,6 +168,7 @@ class TutorialWelcomeScreen extends StatelessWidget {
     required IconData icon,
     required String title,
     required String description,
+    double iconSize = 24,
   }) {
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
@@ -179,13 +179,13 @@ class TutorialWelcomeScreen extends StatelessWidget {
           width: 48,
           height: 48,
           decoration: BoxDecoration(
-            color: colorScheme.primary.withOpacity(0.1),
+            color: colorScheme.primary.withAlpha(26),
             borderRadius: BorderRadius.circular(12),
           ),
           child: Icon(
             icon,
             color: colorScheme.primary,
-            size: 24,
+            size: iconSize,
           ),
         ),
         const SizedBox(width: 16),
@@ -204,7 +204,7 @@ class TutorialWelcomeScreen extends StatelessWidget {
               Text(
                 description,
                 style: textTheme.bodySmall?.copyWith(
-                  color: colorScheme.onSurface.withOpacity(0.7),
+                  color: colorScheme.onSurface.withAlpha(179),
                 ),
               ),
             ],
@@ -219,10 +219,10 @@ class TutorialWelcomeScreen extends StatelessWidget {
       action: 'tutorial_started',
       category: 'onboarding',
     );
-    
+
     Navigator.of(context).pushReplacement(
       SlideRightRoute(
-        page: TutorialScreen(customer: customer),
+        page: TutorialScreen(customer: customer, onComplete: onComplete),
       ),
     );
   }
@@ -232,13 +232,9 @@ class TutorialWelcomeScreen extends StatelessWidget {
       action: 'tutorial_skipped_from_welcome',
       category: 'onboarding',
     );
-    
+
     await TutorialService.markTutorialAsSkipped();
-    
-    Navigator.of(context).pushReplacement(
-      SlideRightRoute(
-        page: SymmetryAnalyzer(customer: customer),
-      ),
-    );
+
+    if (context.mounted) onComplete(context);
   }
 }
