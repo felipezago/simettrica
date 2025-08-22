@@ -821,5 +821,25 @@
     "tutorialShape": "Forma",
     "@tutorialShape": {
         "description": "Rótulo para forma da sobrancelha"
+    },
+    "tutorialVideos": "Vídeos Tutoriais",
+    "@tutorialVideos": {
+        "description": "Título da tela de vídeos tutoriais"
+    },
+    "refresh": "Atualizar",
+    "@refresh": {
+        "description": "Botão para atualizar conteúdo"
+    },
+    "errorLoadingVideos": "Erro ao carregar os vídeos. Tente novamente mais tarde.",
+    "@errorLoadingVideos": {
+        "description": "Mensagem de erro ao carregar vídeos"
+    },
+    "tryAgain": "Tentar Novamente",
+    "@tryAgain": {
+        "description": "Botão para tentar novamente"
+    },
+    "noVideosAvailable": "Nenhum vídeo disponível para o seu tipo de usuário.",
+    "@noVideosAvailable": {
+        "description": "Mensagem quando não há vídeos disponíveis"
     }
 }
