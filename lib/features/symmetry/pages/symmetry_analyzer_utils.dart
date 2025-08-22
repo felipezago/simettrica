@@ -192,7 +192,7 @@ abstract class SymmetryAnalyzerBase<T extends StatefulWidget> extends State<T> {
                 loaderOverlay.show();
 
                 if (saveInGallery || saveInCloud) {
-                  finalImageBytes = await compressImageFromUint8List(
+                  finalImageBytes = await processImageForSaving(
                     imageBytes,
                     quality: quality.value,
                   );
