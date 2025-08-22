@@ -3,7 +3,7 @@ import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 enum ImageQuality {
   low(10),
-  high(100);
+  high(95);
 
   final int value;
   const ImageQuality(this.value);

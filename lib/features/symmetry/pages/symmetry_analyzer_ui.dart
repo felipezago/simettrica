@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:photo_view/photo_view.dart';
@@ -20,11 +21,17 @@ import 'package:simettrica/features/symmetry/widgets/horizontal_line.dart';
 import 'package:simettrica/features/symmetry/widgets/vertical_line.dart';
 import 'package:simettrica/features/tutorial/pages/tutorial_welcome_screen.dart';
 import 'package:simettrica/features/user/providers/user.provider.dart';
+
 import 'symmetry_analyzer_utils.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+
+enum SymmetryAction {
+  settings,
+  rotate,
+  tutorial,
+}
 
 mixin SymmetryAnalyzerUI on SymmetryAnalyzerBase<SymmetryAnalyzer> {
-  DefaultAppBar buildAppBar(
+  PreferredSizeWidget buildAppBar(
     BuildContext context,
     Customer? customer,
     VoidCallback chooseCustomer,
@@ -38,18 +45,16 @@ mixin SymmetryAnalyzerUI on SymmetryAnalyzerBase<SymmetryAnalyzer> {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Visibility(
-                visible: customer == null,
-                child: IconButton(
+              if (customer == null)
+                IconButton(
                   icon: Icon(
                     Icons.person_add_alt,
                     color: colorScheme.onSurface,
                     size: 26,
                   ),
                   onPressed: chooseCustomer,
-                ),
-              ),
-              if (customer != null)
+                )
+              else
                 GestureDetector(
                   onTap: chooseCustomer,
                   child: getProfilePicture(customer),
@@ -237,29 +242,61 @@ mixin SymmetryAnalyzerUI on SymmetryAnalyzerBase<SymmetryAnalyzer> {
 
     return [
       IconButton(
-        icon: const Icon(FontAwesomeIcons.sliders, size: 20),
-        color: colorScheme.onSurface,
-        onPressed: () => showSettingsMenu(context),
-      ),
-      IconButton(
-        icon: const Icon(FontAwesomeIcons.rotateRight, size: 20),
-        color: colorScheme.onSurface,
-        onPressed: rotateImage,
-      ),
-      IconButton(
         icon: const Icon(FontAwesomeIcons.snowflake, size: 20),
         color:
             settings.freezeImage ? colorScheme.primary : colorScheme.onSurface,
         onPressed: toggleFreezeImage,
       ),
-      IconButton(
-        icon: const Icon(FontAwesomeIcons.graduationCap, size: 20),
-        color: colorScheme.onSurface,
-        onPressed: _openTutorial,
+      PopupMenuButton<SymmetryAction>(
+        tooltip: "Mais opções",
+        color: colorScheme.surface,
+        padding: EdgeInsets.zero,
+        iconColor: colorScheme.onSurface,
+        icon: const Icon(Icons.more_vert_rounded),
+        onSelected: (action) {
+          switch (action) {
+            case SymmetryAction.settings:
+              showSettingsMenu(context);
+              break;
+            case SymmetryAction.rotate:
+              rotateImage();
+              break;
+            case SymmetryAction.tutorial:
+              _openTutorial();
+              break;
+          }
+        },
+        itemBuilder: (ctx) => [
+          PopupMenuItem(
+            value: SymmetryAction.settings,
+            child: _MenuItemRow(
+              icon: FontAwesomeIcons.sliders,
+              label: "Configurações",
+            ),
+          ),
+          PopupMenuItem(
+            value: SymmetryAction.rotate,
+            child: _MenuItemRow(
+              icon: FontAwesomeIcons.rotateRight,
+              label: "Rotacionar",
+            ),
+          ),
+          PopupMenuItem(
+            value: SymmetryAction.tutorial,
+            child: _MenuItemRow(
+              icon: FontAwesomeIcons.graduationCap,
+              label: "Tutorial",
+            ),
+          ),
+        ],
       ),
-      IconButton(
-        icon: const Icon(FontAwesomeIcons.check, size: 20),
-        color: colorScheme.onSurface,
+      FilledButton.icon(
+        style: FilledButton.styleFrom(
+          minimumSize: const Size(0, 40),
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+        ),
+        icon: const Icon(Icons.check_rounded),
+        label: const Text("Finalizar"),
         onPressed: () async {
           final bool shouldPop = await showSaveImagePreview() ?? false;
           if (shouldPop && context.mounted) {
@@ -278,6 +315,30 @@ mixin SymmetryAnalyzerUI on SymmetryAnalyzerBase<SymmetryAnalyzer> {
       SlideRightRoute(
         page: TutorialWelcomeScreen(onComplete: Navigator.pop),
       ),
+    );
+  }
+}
+
+class _MenuItemRow extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  const _MenuItemRow({required this.icon, required this.label});
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final colorScheme = Theme.of(context).colorScheme;
+    return Row(
+      children: [
+        Icon(icon, size: 18),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Text(
+            label,
+            style: textTheme.bodyMedium!.copyWith(color: colorScheme.onSurface),
+          ),
+        ),
+      ],
     );
   }
 }
