@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 enum ImageQuality {
-  low(60),
+  low(10),
   high(95);
 
   final int value;

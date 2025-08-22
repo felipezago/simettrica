@@ -24,6 +24,7 @@ import 'package:simettrica/features/customer/pages/customers_list_page.dart';
 import 'package:simettrica/features/customer/providers/customer.provider.dart';
 import 'package:simettrica/features/symmetry/components/symmetry_save_preview_screen.dart';
 import 'package:simettrica/features/symmetry/pages/symmetry_settings_modal.dart';
+import 'package:simettrica/features/symmetry/pages/symmetry_success_page.dart';
 import 'package:simettrica/features/user/providers/screen_index.provider.dart';
 import 'package:simettrica/features/user/providers/user.provider.dart';
 
@@ -157,68 +158,89 @@ abstract class SymmetryAnalyzerBase<T extends StatefulWidget> extends State<T> {
         Provider.of<UserProvider>(context, listen: false);
     await userProvider.checkUserPermission();
     bool isPremiumUser = userProvider.isPremium;
+    ImageQuality quality =
+        isPremiumUser || isRewarded ? ImageQuality.high : ImageQuality.low;
 
     final boundary =
         key.currentContext?.findRenderObject() as RenderRepaintBoundary?;
-    final image = await boundary?.toImage();
+    final image = await boundary?.toImage(
+        pixelRatio: quality == ImageQuality.high ? 2.5 : 1.0);
     final byteData = await image?.toByteData(format: ImageByteFormat.png);
     Uint8List? imageBytes = byteData?.buffer.asUint8List();
 
     bool saveInGallery = true;
     bool saveInCloud = isPremiumUser;
-    ImageQuality quality =
-        isPremiumUser || isRewarded ? ImageQuality.high : ImageQuality.low;
 
     if (imageBytes != null && mounted) {
       await showModalBottomSheet(
-          context: context,
-          backgroundColor: Colors.transparent,
-          isScrollControlled: true,
-          builder: (context) {
-            return SymmetrySavePreviewScreen(
-              imageBytes: imageBytes,
-              customer: customer,
-              isPremiumUser: isPremiumUser,
-              hasWatchedAdForQuality: isRewarded,
-              initialSaveInGallery: saveInGallery,
-              initialSaveInCloud: saveInCloud,
-              initialQuality: quality,
-              getProfilePicture: getProfilePicture,
-              onRewarded: () => isRewarded = true,
-              onSave: (saveInGallery, saveInCloud, quality) async {
-                Uint8List? finalImageBytes = imageBytes;
+        context: context,
+        backgroundColor: Colors.transparent,
+        isScrollControlled: true,
+        builder: (context) {
+          return SymmetrySavePreviewScreen(
+            imageBytes: imageBytes,
+            customer: customer,
+            isPremiumUser: isPremiumUser,
+            hasWatchedAdForQuality: isRewarded,
+            initialSaveInGallery: saveInGallery,
+            initialSaveInCloud: saveInCloud,
+            initialQuality: quality,
+            getProfilePicture: getProfilePicture,
+            onRewarded: () => isRewarded = true,
+            onSave: (saveInGallery, saveInCloud, quality) async {
+              Uint8List? finalImageBytes = imageBytes;
 
-                final loaderOverlay = context.loaderOverlay;
-                loaderOverlay.show();
+              final loaderOverlay = context.loaderOverlay;
+              loaderOverlay.show();
 
-                if (saveInGallery || saveInCloud) {
-                  finalImageBytes = await processImageForSaving(
-                    imageBytes,
-                    quality: quality.value,
-                  );
-                  await saveImage(
-                    finalImageBytes!,
-                    saveInGallery: saveInGallery,
-                    saveInCloud: saveInCloud,
-                  );
-                }
+              if (saveInGallery || saveInCloud) {
+                finalImageBytes = await processImageForSaving(
+                  imageBytes,
+                  quality: quality.value,
+                );
 
-                if (!isPremiumUser) {
-                  await enableScreenshots();
-                }
+                await saveImage(
+                  finalImageBytes!,
+                  saveInGallery: saveInGallery,
+                  saveInCloud: saveInCloud,
+                );
+              }
 
-                await AnalyticsService.logSymmetryAnalysisCompleted();
+              if (!isPremiumUser) {
+                await enableScreenshots();
+              }
 
-                loaderOverlay.hide();
+              await AnalyticsService.logSymmetryAnalysisCompleted();
 
-                if (context.mounted) {
-                  Navigator.of(context)
-                    ..pop(true)
-                    ..pop(true);
-                }
-              },
-            );
-          });
+              loaderOverlay.hide();
+
+              // Supondo que você ainda está dentro de um State com acesso a context e imageBytes
+              if (context.mounted) {
+                Navigator.of(context).pushReplacement(
+                  PageRouteBuilder(
+                    transitionDuration: const Duration(milliseconds: 350),
+                    pageBuilder: (_, __, ___) => SymmetrySuccessPage(
+                      onBack: backToHome,
+                    ),
+                    transitionsBuilder: (_, anim, __, child) {
+                      final curved = CurvedAnimation(
+                          parent: anim, curve: Curves.easeOutCubic);
+                      return FadeTransition(
+                        opacity: curved,
+                        child: ScaleTransition(
+                          scale: Tween<double>(begin: 0.98, end: 1)
+                              .animate(curved),
+                          child: child,
+                        ),
+                      );
+                    },
+                  ),
+                );
+              }
+            },
+          );
+        },
+      );
     }
 
     return null;

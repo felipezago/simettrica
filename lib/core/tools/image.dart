@@ -10,19 +10,11 @@ final _noScreenshot = NoScreenshot.instance;
 Future<Uint8List?> compressImageFromUint8List(
   Uint8List inputImageData, {
   int quality = 50,
-  int minWidth = 300,
-  int minHeight = 300,
 }) async {
-  // For high quality (95%), preserve original resolution by using minimal constraints
-  // For lower quality, use reasonable minimum dimensions to reduce file size
-  final effectiveMinWidth = quality >= 90 ? 100 : minWidth;
-  final effectiveMinHeight = quality >= 90 ? 100 : minHeight;
-  
-  return await FlutterImageCompress.compressWithList(
+  // Se não quiser forçar redimensionamento, deixe minWidth/minHeight nulos
+  return FlutterImageCompress.compressWithList(
     inputImageData,
     quality: quality,
-    minWidth: effectiveMinWidth,
-    minHeight: effectiveMinHeight,
     format: CompressFormat.jpeg,
   );
 }
@@ -39,20 +31,13 @@ Future<Uint8List?> processImageForSaving(
     return await FlutterImageCompress.compressWithList(
       inputImageData,
       quality: 100,
-      minWidth: 100, // Minimal constraints to preserve resolution
-      minHeight: 100,
       format: CompressFormat.png,
     );
   }
-  
+
   // For other quality levels, use the enhanced JPEG compression
-  return await compressImageFromUint8List(
-    inputImageData,
-    quality: quality,
-    minWidth: minWidth,
-    minHeight: minHeight,
-  );
-}  
+  return await compressImageFromUint8List(inputImageData, quality: quality);
+}
 
 Future<void> disableScreenshots() async {
   bool result = await _noScreenshot.screenshotOff();

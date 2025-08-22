@@ -1,0 +1,167 @@
+import 'dart:math';
+
+import 'package:flutter/material.dart';
+
+const List<String> dicas = [
+  "Iluminação uniforme ajuda a manter a consistência entre análises.",
+];
+
+class SymmetrySuccessPage extends StatelessWidget {
+  final VoidCallback onBack;
+  final VoidCallback? onShare;
+  final bool canShare;
+
+  const SymmetrySuccessPage({
+    required this.onBack,
+    super.key,
+    this.onShare,
+  }) : canShare = onShare != null;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Scaffold(
+      body: SafeArea(
+        child: Column(
+          children: [
+            const Spacer(flex: 2),
+
+            // Ícone / animação de sucesso
+            _SuccessIcon(),
+            const SizedBox(height: 16),
+            Text(
+              "Análise finalizada!",
+              style: theme.textTheme.headlineSmall?.copyWith(
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 24),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 32),
+              child: Text(
+                "Sua imagem foi salva com sucesso. Vamos iniciar uma nova análise?",
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: theme.colorScheme.onSurface,
+                ),
+                textAlign: TextAlign.center,
+              ),
+            ),
+            const SizedBox(height: 24),
+
+            // Espaço de crescimento futuro (ex.: percentual, dicas, etc.)
+            const Spacer(),
+            const _FuturePlaceholderArea(),
+            const SizedBox(height: 24),
+
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
+              child: Column(
+                children: [
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton.icon(
+                      style: FilledButton.styleFrom(
+                        backgroundColor: theme.colorScheme.primary,
+                        padding: const EdgeInsets.fromLTRB(20, 10, 20, 10),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10.0),
+                        ),
+                      ),
+                      icon: const Icon(Icons.add_circle_outline),
+                      onPressed: () {
+                        // TODO: implement new analysis
+                      },
+                      label: const Text("Nova análise"),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  if (canShare)
+                    SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton.icon(
+                        icon: const Icon(Icons.share),
+                        onPressed: onShare,
+                        label: const Text("Compartilhar"),
+                      ),
+                    ),
+                  if (canShare) const SizedBox(height: 12),
+                  TextButton(
+                    onPressed: onBack,
+                    child: const Text("Voltar"),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SuccessIcon extends StatefulWidget {
+  @override
+  State<_SuccessIcon> createState() => _SuccessIconState();
+}
+
+class _SuccessIconState extends State<_SuccessIcon>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+  late final Animation<double> _scale;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 650),
+    )..forward();
+    _scale = CurvedAnimation(parent: _controller, curve: Curves.easeOutBack);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    return ScaleTransition(
+      scale: _scale,
+      child: CircleAvatar(
+        radius: 42,
+        backgroundColor: colorScheme.primaryContainer,
+        child: Icon(
+          Icons.check_rounded,
+          size: 48,
+          color: colorScheme.onPrimaryContainer,
+        ),
+      ),
+    );
+  }
+}
+
+class _FuturePlaceholderArea extends StatelessWidget {
+  const _FuturePlaceholderArea();
+
+  @override
+  Widget build(BuildContext context) {
+    // Simples e discreto; pode virar dicas / percentuais / badges no futuro
+    final style = Theme.of(context).textTheme.bodySmall;
+    final dica = dicas[Random().nextInt(dicas.length)];
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 32),
+      child: Opacity(
+        opacity: 0.6,
+        child: Text(
+          "Dica: $dica",
+          style: style,
+          textAlign: TextAlign.center,
+        ),
+      ),
+    );
+  }
+}
