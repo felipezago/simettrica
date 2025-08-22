@@ -154,6 +154,10 @@ abstract class SymmetryAnalyzerBase<T extends StatefulWidget> extends State<T> {
   }
 
   Future<bool?> showSaveImagePreview() async {
+    final loaderOverlay = context.loaderOverlay;
+
+    loaderOverlay.show();
+
     final UserProvider userProvider =
         Provider.of<UserProvider>(context, listen: false);
     await userProvider.checkUserPermission();
@@ -170,6 +174,8 @@ abstract class SymmetryAnalyzerBase<T extends StatefulWidget> extends State<T> {
 
     bool saveInGallery = true;
     bool saveInCloud = isPremiumUser;
+
+    loaderOverlay.hide();
 
     if (imageBytes != null && mounted) {
       await showModalBottomSheet(
