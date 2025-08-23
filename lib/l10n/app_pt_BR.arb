@@ -682,7 +682,7 @@
     "@tutorial": {
         "description": "Atalho de Tutoriais"
     },
-    "tutorialDescription": "Aprenda a usar todas as funcionalidades do Simettrica",
+    "tutorialDescription": "Veja vídeos para aprender a utilizar todas as funcionalidades do Simettrica",
     "@tutorialDescription": {
         "description": "Descrição do atalho de Tutoriais"
     },
@@ -838,8 +838,16 @@
     "@tryAgain": {
         "description": "Botão para tentar novamente"
     },
-    "noVideosAvailable": "Nenhum vídeo disponível para o seu tipo de usuário.",
+    "noVideosAvailable": "Nenhum vídeo disponível.",
     "@noVideosAvailable": {
         "description": "Mensagem quando não há vídeos disponíveis"
+    },
+    "close": "Fechar",
+    "@close": {
+        "description": "Mensagem de fechar"
+    },
+    "openOnYoutube": "Abrir no Youtube",
+    "@openOnYoutube": {
+        "description": "Mensagem de Abrir no Youtube"
     }
 }

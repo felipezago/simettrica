@@ -194,5 +194,12 @@
   "tutorialGoodSymmetry": "Good Symmetry",
   "tutorialHeight": "Height",
   "tutorialWidth": "Width",
-  "tutorialShape": "Shape"
+  "tutorialShape": "Shape",
+  "tutorialVideos": "Tutorial Videos",
+  "refresh": "Refresh",
+  "errorLoadingVideos": "Error loading videos. Please try again later.",
+  "tryAgain": "Try Again",
+  "noVideosAvailable": "No available videos.",
+  "close": "Close",
+  "openOnYoutube": "Open on Youtube"
 }

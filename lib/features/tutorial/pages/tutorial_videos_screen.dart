@@ -1,14 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
-import 'package:iconsax/iconsax.dart';
 import 'package:provider/provider.dart';
-import 'package:simettrica/core/components/slide_route.dart';
+import 'package:simettrica/core/components/default_app_bar.dart';
+import 'package:simettrica/core/enums/loading_state.dart';
 import 'package:simettrica/data/model/tutorial_video.dart';
 import 'package:simettrica/data/services/analytics_service.dart';
-import 'package:simettrica/data/services/tutorial_videos_service.dart';
+import 'package:simettrica/features/tutorial/providers/tutorial_videos_provider.dart';
+import 'package:simettrica/features/tutorial/widgets/tutorial_video_card.dart';
+import 'package:simettrica/features/tutorial/widgets/tutorial_video_player_sheet.dart';
 import 'package:simettrica/features/user/providers/user.provider.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 class TutorialVideosScreen extends StatefulWidget {
   const TutorialVideosScreen({super.key});
@@ -18,92 +19,47 @@ class TutorialVideosScreen extends StatefulWidget {
 }
 
 class _TutorialVideosScreenState extends State<TutorialVideosScreen> {
-  final TutorialVideosService _videosService = TutorialVideosService();
-  List<TutorialVideo> _videos = [];
-  bool _isLoading = true;
-  bool _hasError = false;
-
   @override
   void initState() {
     super.initState();
-    _loadVideos();
+
+    final provider = context.read<TutorialVideosProvider>();
+    final userPermission = context.read<UserProvider>().user?.permission;
+
+    WidgetsBinding.instance
+        .addPostFrameCallback((_) => provider.load(userPermission));
+
     AnalyticsService.logScreenView(screenName: 'tutorial_videos_screen');
   }
 
-  Future<void> _loadVideos() async {
-    setState(() {
-      _isLoading = true;
-      _hasError = false;
-    });
-
-    try {
-      final userProvider = context.read<UserProvider>();
-      final userPermission = userProvider.user?.permission;
-      
-      final videos = await _videosService.getTutorialVideos(
-        userPermission: userPermission,
-      );
-      
-      setState(() {
-        _videos = videos;
-        _isLoading = false;
-      });
-    } catch (e) {
-      setState(() {
-        _hasError = true;
-        _isLoading = false;
-      });
-    }
-  }
-
-  Future<void> _refreshVideos() async {
-    await _videosService.refreshConfig();
-    await _loadVideos();
+  Future<void> _refresh() async {
+    final prov = context.read<TutorialVideosProvider>();
+    final userPerm = context.read<UserProvider>().user?.permission;
+    await prov.refresh(userPerm);
   }
 
   Future<void> _openVideo(TutorialVideo video) async {
+    // Analytics que você já usa (mantenha se quiser)
     AnalyticsService.logUserEngagement(
-      action: 'tutorial_video_opened',
+      action: 'tutorial_video_opened_inline',
       category: 'tutorial',
       label: video.id,
     );
 
-    final Uri uri = Uri.parse(video.youtubeUrl);
-    
-    try {
-      if (await canLaunchUrl(uri)) {
-        await launchUrl(
-          uri,
-          mode: LaunchMode.externalApplication,
-        );
-      } else {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(AppLocalizations.of(context)!.error),
-              backgroundColor: Colors.red,
-            ),
-          );
-        }
-      }
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(AppLocalizations.of(context)!.error),
-            backgroundColor: Colors.red,
-          ),
-        );
-      }
-    }
+    if (!mounted) return;
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => YouTubeVideoSheet(video: video),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    final localization = AppLocalizations.of(context)!;
-    final colorScheme = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
+    final loc = AppLocalizations.of(context)!;
 
+    final colorScheme = Theme.of(context).colorScheme;
     SystemChrome.setSystemUIOverlayStyle(
       SystemUiOverlayStyle(
         statusBarColor: colorScheme.primary,
@@ -112,194 +68,71 @@ class _TutorialVideosScreenState extends State<TutorialVideosScreen> {
       ),
     );
 
-    return Scaffold(
-      backgroundColor: colorScheme.surface,
-      appBar: AppBar(
-        backgroundColor: colorScheme.primary,
-        foregroundColor: colorScheme.onPrimary,
-        title: Text(
-          localization.tutorialVideos,
-          style: textTheme.headlineSmall?.copyWith(
-            color: colorScheme.onPrimary,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.refresh),
-            onPressed: _refreshVideos,
-            tooltip: localization.refresh,
-          ),
-        ],
-      ),
-      body: SafeArea(
-        child: RefreshIndicator(
-          onRefresh: _refreshVideos,
-          child: _buildBody(context, localization, colorScheme, textTheme),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildBody(
-    BuildContext context,
-    AppLocalizations localization,
-    ColorScheme colorScheme,
-    TextTheme textTheme,
-  ) {
-    if (_isLoading) {
-      return const Center(
-        child: CircularProgressIndicator(),
-      );
-    }
-
-    if (_hasError) {
-      return Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              Iconsax.warning_2,
-              size: 64,
-              color: colorScheme.error,
-            ),
-            const SizedBox(height: 16),
-            Text(
-              localization.errorLoadingVideos,
-              style: textTheme.bodyLarge?.copyWith(
-                color: colorScheme.onSurface,
+    return Consumer<TutorialVideosProvider>(
+      builder: (context, prov, _) {
+        return Scaffold(
+          appBar: DefaultAppBar(
+            title: loc.tutorialVideos,
+            backgroundColor: colorScheme.surface,
+            actions: [
+              IconButton(
+                icon: const Icon(Icons.refresh),
+                onPressed: _refresh,
+                tooltip: loc.refresh,
               ),
-              textAlign: TextAlign.center,
+            ],
+          ),
+          body: SafeArea(
+            child: RefreshIndicator(
+              onRefresh: _refresh,
+              child: _buildBody(prov, loc),
             ),
-            const SizedBox(height: 16),
-            ElevatedButton(
-              onPressed: _loadVideos,
-              child: Text(localization.tryAgain),
-            ),
-          ],
-        ),
-      );
-    }
-
-    if (_videos.isEmpty) {
-      return Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              Iconsax.video,
-              size: 64,
-              color: colorScheme.onSurface.withAlpha(128),
-            ),
-            const SizedBox(height: 16),
-            Text(
-              localization.noVideosAvailable,
-              style: textTheme.bodyLarge?.copyWith(
-                color: colorScheme.onSurface.withAlpha(179),
-              ),
-              textAlign: TextAlign.center,
-            ),
-          ],
-        ),
-      );
-    }
-
-    return ListView.builder(
-      padding: const EdgeInsets.all(16),
-      itemCount: _videos.length,
-      itemBuilder: (context, index) {
-        final video = _videos[index];
-        return _VideoCard(
-          video: video,
-          onTap: () => _openVideo(video),
+          ),
         );
       },
     );
   }
-}
 
-class _VideoCard extends StatelessWidget {
-  final TutorialVideo video;
-  final VoidCallback onTap;
+  Widget _buildBody(TutorialVideosProvider prov, AppLocalizations loc) {
+    if (prov.state == LoadingState.loading) {
+      return const Center(child: CircularProgressIndicator());
+    }
 
-  const _VideoCard({
-    required this.video,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
-
-    return Card(
-      margin: const EdgeInsets.only(bottom: 12),
-      elevation: 2,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(16),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Row(
-            children: [
-              // Video thumbnail placeholder or icon
-              Container(
-                width: 80,
-                height: 80,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(12),
-                  color: colorScheme.primary.withAlpha(26),
-                ),
-                child: Icon(
-                  Iconsax.video_play,
-                  color: colorScheme.primary,
-                  size: 32,
-                ),
-              ),
-              const SizedBox(width: 16),
-              // Video info
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      video.title,
-                      style: textTheme.titleMedium?.copyWith(
-                        color: colorScheme.onSurface,
-                        fontWeight: FontWeight.w600,
-                      ),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      video.description,
-                      style: textTheme.bodyMedium?.copyWith(
-                        color: colorScheme.onSurface.withAlpha(179),
-                      ),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ],
-                ),
-              ),
-              // Play icon
-              Icon(
-                Icons.play_circle_filled,
-                color: colorScheme.primary,
-                size: 32,
-              ),
-            ],
-          ),
+    if (prov.state == LoadingState.error) {
+      return Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Icon(Icons.warning_amber_rounded, size: 64),
+            const SizedBox(height: 16),
+            Text(loc.errorLoadingVideos, textAlign: TextAlign.center),
+            const SizedBox(height: 16),
+            ElevatedButton(
+              onPressed: () {
+                final userPerm = context.read<UserProvider>().user?.permission;
+                prov.load(userPerm);
+              },
+              child: Text(loc.tryAgain),
+            ),
+          ],
         ),
-      ),
+      );
+    }
+
+    if (prov.videos.isEmpty) {
+      return Center(child: Text(loc.noVideosAvailable));
+    }
+
+    return ListView.builder(
+      padding: const EdgeInsets.all(16),
+      itemCount: prov.videos.length,
+      itemBuilder: (c, i) {
+        final v = prov.videos[i];
+        return TutorialVideoCard(
+          video: v,
+          onTap: () => _openVideo(v),
+        );
+      },
     );
   }
 }

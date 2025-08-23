@@ -1,11 +1,20 @@
+import 'package:simettrica/core/tools/youtube_utils.dart';
+
 class TutorialVideo {
   final String id;
   final String title;
   final String description;
   final String youtubeUrl;
   final String thumbnailUrl;
-  final List<String> targetAudience; // ['regular', 'ambassador', 'admin']
+  final List<String> targetAudience;
   final int order;
+
+  // Conveniências derivadas
+  String? get videoId => YouTubeUtils.extractVideoId(youtubeUrl);
+  String get effectiveThumbnail =>
+      (thumbnailUrl.trim().isNotEmpty && videoId != null)
+          ? thumbnailUrl
+          : (videoId != null ? YouTubeUtils.buildThumbnail(videoId!) : '');
 
   const TutorialVideo({
     required this.id,
@@ -39,5 +48,21 @@ class TutorialVideo {
       'targetAudience': targetAudience,
       'order': order,
     };
+  }
+
+  TutorialVideo copyWith({
+    String? title,
+    String? description,
+    Duration? duration,
+  }) {
+    return TutorialVideo(
+      id: id,
+      title: title ?? this.title,
+      description: description ?? this.description,
+      youtubeUrl: youtubeUrl,
+      thumbnailUrl: thumbnailUrl,
+      targetAudience: targetAudience,
+      order: order,
+    );
   }
 }

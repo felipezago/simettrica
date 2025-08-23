@@ -18,6 +18,7 @@ import 'package:simettrica/data/services/analytics_service.dart';
 import 'package:simettrica/features/ambassador/providers/ambassador.provider.dart';
 import 'package:simettrica/features/customer/providers/customer.provider.dart';
 import 'package:simettrica/features/customer/providers/customer_image.provider.dart';
+import 'package:simettrica/features/tutorial/providers/tutorial_videos_provider.dart';
 import 'package:simettrica/features/user/pages/email_verification_page.dart';
 import 'package:simettrica/features/user/pages/login_page.dart';
 import 'package:simettrica/features/user/providers/language.provider.dart';
@@ -67,6 +68,7 @@ void main() async {
           ChangeNotifierProvider(create: (_) => CustomerProvider()),
           ChangeNotifierProvider(create: (_) => CustomerImageProvider()),
           ChangeNotifierProvider(create: (_) => AmbassadorProvider()),
+          ChangeNotifierProvider(create: (_) => TutorialVideosProvider()),
           ChangeNotifierProvider(create: (_) => langProvider),
           ChangeNotifierProvider(create: (_) => themeProvider),
         ],

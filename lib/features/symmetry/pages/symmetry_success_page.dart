@@ -238,7 +238,8 @@ class _FuturePlaceholderArea extends StatelessWidget {
         opacity: 0.6,
         child: Text(
           "Dica: $dica",
-          style: style,
+          style:
+              style?.copyWith(color: Theme.of(context).colorScheme.onSurface),
           textAlign: TextAlign.center,
         ),
       ),
