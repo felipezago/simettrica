@@ -269,29 +269,15 @@ class _CustomerFormPageState extends State<CustomerFormPage> {
       final loaderOverlay = context.loaderOverlay;
       loaderOverlay.show();
 
-      // Intercala entre rewarded e interstitial para não cansar o usuário
-      if (userProvider.qtyUsed % 2 == 0) {
-        await adService.showRewardedAd(
-          context,
-          onRewarded: () async {
-            loaderOverlay.hide();
-            if (context.mounted) {
-              await navigateToSymmetry(context);
-            }
-          },
-        );
-      } else {
-        await adService.showInterstitialAd(
-          context,
-          onAdClosed: () async {
-            loaderOverlay.hide();
-            if (context.mounted) {
-              await navigateToSymmetry(context);
-            }
-          },
-        );
-      }
-      return;
+      return await adService.showInterstitialAd(
+        context,
+        onAdClosed: () async {
+          loaderOverlay.hide();
+          if (context.mounted) {
+            await navigateToSymmetry(context);
+          }
+        },
+      );
     }
 
     await navigateToSymmetry(context, customer: widget.customer);

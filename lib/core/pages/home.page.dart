@@ -205,29 +205,15 @@ class _HomePageState extends State<HomePage> with RouteAware {
       final loaderOverlay = context.loaderOverlay;
       loaderOverlay.show();
 
-      // Intercala entre rewarded e interstitial para não cansar o usuário
-      if (userProvider.qtyUsed % 2 == 0) {
-        await _adService.showRewardedAd(
-          context,
-          onRewarded: () async {
-            loaderOverlay.hide();
-            if (context.mounted) {
-              await navigateToSymmetry(context);
-            }
-          },
-        );
-      } else {
-        await _adService.showInterstitialAd(
-          context,
-          onAdClosed: () async {
-            loaderOverlay.hide();
-            if (context.mounted) {
-              await navigateToSymmetry(context);
-            }
-          },
-        );
-      }
-      return;
+      return await _adService.showInterstitialAd(
+        context,
+        onAdClosed: () async {
+          loaderOverlay.hide();
+          if (context.mounted) {
+            await navigateToSymmetry(context);
+          }
+        },
+      );
     }
 
     await navigateToSymmetry(context);
