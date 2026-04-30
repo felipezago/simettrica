@@ -13,6 +13,7 @@ import 'package:simettrica/core/tools/payment.dart';
 import 'package:simettrica/data/model/customer.dart';
 import 'package:simettrica/data/services/ad_service.dart';
 import 'package:simettrica/data/services/analytics_service.dart';
+import 'package:simettrica/data/services/remote_config_service.dart';
 import 'package:simettrica/features/customer/pages/customer_gallery_page.dart';
 import 'package:simettrica/features/symmetry/pages/symmetry_analyzer.dart';
 import 'package:simettrica/features/customer/providers/customer.provider.dart';
@@ -259,20 +260,22 @@ class _CustomerFormPageState extends State<CustomerFormPage> {
       );
     }
 
-    if (!isPremium && userProvider.qtyUsed >= 1) {
+    final int minUsageForInterstitial =
+        RemoteConfigService.interstitialMinUsageBeforeShowing;
+
+    if (!isPremium &&
+        RemoteConfigService.interstitialEnabled &&
+        userProvider.qtyUsed >= minUsageForInterstitial) {
       AnalyticsService.logAdViewed(
         adType: 'interstitial',
         placement: 'before_analysis_on_customer_form',
       );
 
       final AdService adService = AdService();
-      final loaderOverlay = context.loaderOverlay;
-      loaderOverlay.show();
-
       return await adService.showInterstitialAd(
         context,
+        placement: 'before_analysis_on_customer_form',
         onAdClosed: () async {
-          loaderOverlay.hide();
           if (context.mounted) {
             await navigateToSymmetry(context);
           }
@@ -400,6 +403,11 @@ class _CustomerFormPageState extends State<CustomerFormPage> {
                                 await RevenueCatUI.presentPaywall(
                               displayCloseButton: true,
                               offering: offering,
+                            );
+
+                            await AnalyticsService.logPaywallResult(
+                              source: 'customer_gallery',
+                              result: result.name,
                             );
 
                             if (result == PaywallResult.purchased) {

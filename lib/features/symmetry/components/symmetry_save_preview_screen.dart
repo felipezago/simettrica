@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
 import 'package:purchases_ui_flutter/purchases_ui_flutter.dart';
 import 'package:simettrica/core/enums/image_quality.dart';
+import 'package:simettrica/core/tools/misc.dart';
 import 'package:simettrica/core/tools/payment.dart';
 import 'package:simettrica/data/model/customer.dart';
 import 'package:simettrica/data/services/ad_service.dart';
@@ -316,8 +317,11 @@ class _SymmetrySavePreviewScreenState extends State<SymmetrySavePreviewScreen> {
                                     width: double.infinity,
                                     child: ElevatedButton.icon(
                                       onPressed: () async {
-                                        await AdService().showRewardedAd(
+                                        final bool rewarded =
+                                            await AdService().showRewardedAd(
                                           context,
+                                          placement:
+                                              'symmetry_save_unlock_quality',
                                           onRewarded: () {
                                             setState(() {
                                               widget.onRewarded?.call();
@@ -326,6 +330,14 @@ class _SymmetrySavePreviewScreenState extends State<SymmetrySavePreviewScreen> {
                                             });
                                           },
                                         );
+
+                                        if (!rewarded && context.mounted) {
+                                          ScaffoldMessenger.of(context)
+                                              .showSnackBar(
+                                            getErrorSnackBar(
+                                                localization.errorLoadingAd),
+                                          );
+                                        }
                                       },
                                       style: ElevatedButton.styleFrom(
                                         backgroundColor:
@@ -432,6 +444,11 @@ class _SymmetrySavePreviewScreenState extends State<SymmetrySavePreviewScreen> {
                                           await RevenueCatUI.presentPaywall(
                                         displayCloseButton: true,
                                         offering: offering,
+                                      );
+
+                                      await AnalyticsService.logPaywallResult(
+                                        source: 'symmetry_analyzer',
+                                        result: result.name,
                                       );
 
                                       if (result == PaywallResult.purchased ||

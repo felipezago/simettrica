@@ -15,6 +15,7 @@ import 'package:simettrica/core/pages/root.page.dart';
 import 'package:simettrica/core/theme/color_scheme.dart';
 import 'package:simettrica/core/theme/text_theme.dart';
 import 'package:simettrica/data/services/analytics_service.dart';
+import 'package:simettrica/data/services/remote_config_service.dart';
 import 'package:simettrica/features/ambassador/providers/ambassador.provider.dart';
 import 'package:simettrica/features/customer/providers/customer.provider.dart';
 import 'package:simettrica/features/customer/providers/customer_image.provider.dart';
@@ -34,6 +35,8 @@ void main() async {
   await MobileAds.instance.initialize();
 
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+
+  await RemoteConfigService.init();
 
   final ThemeProvider themeProvider = ThemeProvider();
   await themeProvider.load();

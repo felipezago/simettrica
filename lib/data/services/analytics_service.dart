@@ -5,6 +5,40 @@ class AnalyticsService {
   static FirebaseAnalyticsObserver get observer =>
       FirebaseAnalyticsObserver(analytics: _analytics);
 
+  static Future<void> logAdEvent({
+    required String event,
+    required String adType,
+    required String placement,
+    String? errorCode,
+    String? errorMessage,
+  }) async {
+    await _analytics.logEvent(
+      name: 'ad_event',
+      parameters: {
+        'event': event,
+        'ad_type': adType,
+        'placement': placement,
+        if (errorCode != null) 'error_code': errorCode,
+        if (errorMessage != null) 'error_message': errorMessage,
+        'timestamp': DateTime.now().millisecondsSinceEpoch,
+      },
+    );
+  }
+
+  static Future<void> logPaywallResult({
+    required String source,
+    required String result,
+  }) async {
+    await _analytics.logEvent(
+      name: 'paywall_result',
+      parameters: {
+        'source': source,
+        'result': result,
+        'timestamp': DateTime.now().millisecondsSinceEpoch,
+      },
+    );
+  }
+
   // Configurar propriedades do usuário
   static Future<void> setUserProperties({
     String? userId,

@@ -1,12 +1,12 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:loader_overlay/loader_overlay.dart';
 import 'package:provider/provider.dart';
 import 'package:simettrica/core/components/slide_route.dart';
 import 'package:simettrica/core/tools/misc.dart';
 import 'package:simettrica/data/services/ad_service.dart';
 import 'package:simettrica/data/services/analytics_service.dart';
+import 'package:simettrica/data/services/remote_config_service.dart';
 import 'package:simettrica/features/symmetry/pages/symmetry_analyzer.dart';
 import 'package:simettrica/features/user/providers/user.provider.dart';
 
@@ -62,19 +62,20 @@ class SymmetrySuccessPage extends StatelessWidget {
       );
     }
 
-    if (!isPremium && userProvider.qtyUsed >= 1) {
+    final int minUsageForInterstitial =
+        RemoteConfigService.interstitialMinUsageBeforeShowing;
+
+    if (!isPremium &&
+        RemoteConfigService.interstitialEnabled &&
+        userProvider.qtyUsed >= minUsageForInterstitial) {
       AnalyticsService.logAdViewed(
         adType: 'interstitial',
         placement: 'before_analysis_home',
       );
-
-      final loaderOverlay = context.loaderOverlay;
-      loaderOverlay.show();
-
       return await adService.showInterstitialAd(
         context,
+        placement: 'before_analysis_success',
         onAdClosed: () async {
-          loaderOverlay.hide();
           if (context.mounted) {
             await navigateToSymmetry(context);
           }

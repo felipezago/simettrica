@@ -17,6 +17,7 @@ import 'package:simettrica/core/tools/payment.dart';
 import 'package:simettrica/data/model/user.dart';
 import 'package:simettrica/data/services/ad_service.dart';
 import 'package:simettrica/data/services/analytics_service.dart';
+import 'package:simettrica/data/services/remote_config_service.dart';
 import 'package:simettrica/features/ambassador/providers/ambassador.provider.dart';
 import 'package:simettrica/features/symmetry/pages/symmetry_analyzer.dart';
 import 'package:simettrica/features/tutorial/pages/tutorial_videos_screen.dart';
@@ -138,14 +139,15 @@ class _HomePageState extends State<HomePage> with RouteAware {
   }
 
   Future<void> loadAds() async {
+    if (!RemoteConfigService.bannerEnabled) {
+      setState(() => _isAdLoaded = false);
+      return;
+    }
+
     _bannerAd = _adService.getBannerAd(
+      placement: 'home_screen_banner',
       onAdLoaded: () {
         setState(() => _isAdLoaded = true);
-
-        AnalyticsService.logAdViewed(
-          adType: 'banner',
-          placement: 'home_screen',
-        );
       },
       onAdFailedToLoad: (error) {
         setState(() => _isAdLoaded = false);
@@ -196,19 +198,20 @@ class _HomePageState extends State<HomePage> with RouteAware {
       );
     }
 
-    if (!isPremium && userProvider.qtyUsed >= 1) {
+    final int minUsageForInterstitial =
+        RemoteConfigService.interstitialMinUsageBeforeShowing;
+
+    if (!isPremium &&
+        RemoteConfigService.interstitialEnabled &&
+        userProvider.qtyUsed >= minUsageForInterstitial) {
       AnalyticsService.logAdViewed(
         adType: 'interstitial',
         placement: 'before_analysis_home',
       );
-
-      final loaderOverlay = context.loaderOverlay;
-      loaderOverlay.show();
-
       return await _adService.showInterstitialAd(
         context,
+        placement: 'before_analysis_home',
         onAdClosed: () async {
-          loaderOverlay.hide();
           if (context.mounted) {
             await navigateToSymmetry(context);
           }
@@ -235,6 +238,11 @@ class _HomePageState extends State<HomePage> with RouteAware {
       "premium",
       displayCloseButton: true,
       offering: offering,
+    );
+
+    await AnalyticsService.logPaywallResult(
+      source: 'usage_limit',
+      result: result.name,
     );
 
     if (result == PaywallResult.purchased || result == PaywallResult.restored) {
@@ -356,28 +364,85 @@ class _HomePageState extends State<HomePage> with RouteAware {
                                 child: Container(
                                   margin: const EdgeInsets.only(top: 20),
                                   child: Row(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.center,
+                                    mainAxisAlignment: MainAxisAlignment.end,
                                     children: [
-                                      Expanded(
-                                        flex: 3,
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 16,
+                                          vertical: 10,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: userProvider
+                                                      .remainingAttempts <=
+                                                  0
+                                              ? colorScheme.error.withAlpha(26)
+                                              : userProvider
+                                                          .remainingAttempts <=
+                                                      2
+                                                  ? Colors.orange.withAlpha(26)
+                                                  : colorScheme.primary
+                                                      .withAlpha(26),
+                                          borderRadius:
+                                              BorderRadius.circular(20),
+                                          border: Border.all(
+                                            color: userProvider
+                                                        .remainingAttempts <=
+                                                    0
+                                                ? colorScheme.error
+                                                    .withAlpha(77)
+                                                : userProvider
+                                                            .remainingAttempts <=
+                                                        2
+                                                    ? Colors.orange
+                                                        .withAlpha(77)
+                                                    : colorScheme.primary
+                                                        .withAlpha(77),
+                                            width: 1.5,
+                                          ),
+                                        ),
                                         child: Row(
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.end,
+                                          mainAxisSize: MainAxisSize.min,
                                           children: [
+                                            Icon(
+                                              userProvider.remainingAttempts <=
+                                                      0
+                                                  ? Icons.lock_outline
+                                                  : Icons.verified_outlined,
+                                              color: userProvider
+                                                          .remainingAttempts <=
+                                                      0
+                                                  ? colorScheme.error
+                                                  : userProvider
+                                                              .remainingAttempts <=
+                                                          2
+                                                      ? Colors.orange
+                                                      : colorScheme.primary,
+                                              size: 20,
+                                            ),
+                                            const SizedBox(width: 8),
                                             Text(
                                               userProvider.remainingAttempts <=
                                                       0
                                                   ? localization.noRemainingUses
-                                                  : localization.remainingUses,
-                                              style: textTheme.titleMedium!
+                                                  : '${userProvider.remainingAttempts}/${userProvider.maxUsage} ${localization.remainingUses}',
+                                              style: textTheme.titleSmall!
                                                   .copyWith(
-                                                color: colorScheme.onSurface,
+                                                color: userProvider
+                                                            .remainingAttempts <=
+                                                        0
+                                                    ? colorScheme.error
+                                                    : userProvider
+                                                                .remainingAttempts <=
+                                                            2
+                                                        ? Colors.orange.shade800
+                                                        : colorScheme.primary,
+                                                fontWeight: FontWeight.w600,
                                               ),
                                             ),
                                             if (userProvider
                                                     .remainingAttempts <=
-                                                0)
+                                                0) ...[
+                                              const SizedBox(width: 8),
                                               GestureDetector(
                                                 onTap: () async {
                                                   final bool isRewarded =
@@ -397,53 +462,31 @@ class _HomePageState extends State<HomePage> with RouteAware {
                                                     },
                                                   );
                                                 },
-                                                child: Padding(
-                                                  padding:
-                                                      EdgeInsets.only(left: 5),
-                                                  child: TextButton(
-                                                    style: TextButton.styleFrom(
-                                                      padding: EdgeInsets.zero,
-                                                      minimumSize: Size(0, 0),
-                                                      tapTargetSize:
-                                                          MaterialTapTargetSize
-                                                              .shrinkWrap,
-                                                    ),
-                                                    onPressed: () =>
-                                                        showPaywall(
-                                                            userProvider),
-                                                    child: Text(
-                                                      localization.findOutMore,
-                                                      style: textTheme
-                                                          .titleMedium!
-                                                          .copyWith(
-                                                        color:
-                                                            Colors.blueAccent,
-                                                      ),
+                                                child: Container(
+                                                  padding: const EdgeInsets
+                                                      .symmetric(
+                                                    horizontal: 8,
+                                                    vertical: 4,
+                                                  ),
+                                                  decoration: BoxDecoration(
+                                                    color: colorScheme.primary,
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            12),
+                                                  ),
+                                                  child: Text(
+                                                    localization.findOutMore,
+                                                    style: textTheme.labelSmall!
+                                                        .copyWith(
+                                                      color:
+                                                          colorScheme.onPrimary,
+                                                      fontWeight:
+                                                          FontWeight.w600,
                                                     ),
                                                   ),
                                                 ),
                                               ),
-                                            const SizedBox(width: 10),
-                                            if (userProvider.remainingAttempts >
-                                                0)
-                                              ...List.generate(
-                                                userProvider.maxUsage,
-                                                (index) => Icon(
-                                                  index <
-                                                          userProvider
-                                                              .remainingAttempts
-                                                      ? Icons.favorite
-                                                      : Icons.favorite_border,
-                                                  color: index <
-                                                          userProvider
-                                                              .remainingAttempts
-                                                      ? Theme.of(context)
-                                                          .colorScheme
-                                                          .primary
-                                                      : Colors.grey,
-                                                  size: 25,
-                                                ),
-                                              ),
+                                            ],
                                           ],
                                         ),
                                       ),
@@ -515,7 +558,9 @@ class _HomePageState extends State<HomePage> with RouteAware {
                         ),
                       ),
                     ),
-                    if (_isAdLoaded && !userProvider.isPremium)
+                    if (_isAdLoaded &&
+                        RemoteConfigService.bannerEnabled &&
+                        !userProvider.isPremium)
                       Column(
                         children: [
                           Center(
@@ -536,6 +581,11 @@ class _HomePageState extends State<HomePage> with RouteAware {
                                     await RevenueCatUI.presentPaywall(
                                   displayCloseButton: true,
                                   offering: offering,
+                                );
+
+                                await AnalyticsService.logPaywallResult(
+                                  source: 'remove_ads',
+                                  result: result.name,
                                 );
 
                                 if (result == PaywallResult.purchased ||

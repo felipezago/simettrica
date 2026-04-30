@@ -202,6 +202,10 @@
     "@errorLoadingProfile":{
         "description": "Mensagem de erro ao carregar perfil"
     },
+    "errorLoadingAd": "Não foi possível carregar o anúncio. Tente novamente.",
+    "@errorLoadingAd":{
+        "description": "Mensagem de erro ao carregar anúncio"
+    },
     "deleteAccount": "Deletar conta",
     "@deleteAccount":{
         "description": "Deletar conta"
@@ -486,13 +490,13 @@
     "@system":{
         "description": "Sistema"
     },
-    "remainingUses": "Usos restantes",
+    "remainingUses": "disponíveis hoje",
     "@remainingUses":{
-        "description": "Usos Restantes"
+        "description": "Disponíveis hoje"
     },
-    "noRemainingUses": "Sem usos restantes.",
+    "noRemainingUses": "Sem usos disponíveis",
     "@noRemainingUses":{
-        "description": "Sem usos restantes."
+        "description": "Sem usos disponíveis"
     },
     "customizeAppDescription": "Personalize o app com suas preferências",
     "@customizeAppDescription":{

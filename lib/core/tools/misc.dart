@@ -124,10 +124,22 @@ Future<void> showLimitExceededDialog(
           if (!isRewarded)
             ElevatedButton.icon(
               onPressed: () async {
-                await AdService().showRewardedAd(
+                final bool rewarded = await AdService().showRewardedAd(
                   context,
-                  onRewarded: onRewarded,
+                  placement: 'usage_limit_dialog',
+                  onRewarded: () {
+                    if (Navigator.of(context).canPop()) {
+                      Navigator.of(context).pop();
+                    }
+                    onRewarded();
+                  },
                 );
+
+                if (!rewarded && context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    getErrorSnackBar(localization.errorLoadingAd),
+                  );
+                }
               },
               style: ElevatedButton.styleFrom(
                 backgroundColor: colorScheme.surface,

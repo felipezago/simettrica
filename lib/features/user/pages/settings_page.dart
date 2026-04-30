@@ -132,6 +132,11 @@ class _SettingsPageState extends State<SettingsPage> {
                             offering: offering,
                           );
 
+                          await AnalyticsService.logPaywallResult(
+                            source: 'settings',
+                            result: result.name,
+                          );
+
                           if (result == PaywallResult.purchased ||
                               result == PaywallResult.restored) {
                             await AnalyticsService.logPremiumUpgrade(

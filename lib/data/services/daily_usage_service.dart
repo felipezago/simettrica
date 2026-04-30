@@ -7,13 +7,18 @@ class DailyUsageService {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
   final FirebaseRemoteConfig remoteConfig = FirebaseRemoteConfig.instance;
 
+  late final Future<void> _initFuture;
+
   DailyUsageService() {
-    _initializeRemoteConfig();
+    _initFuture = _initializeRemoteConfig();
   }
 
   User? get currentUser => _auth.currentUser;
 
-  int get maxUsageLimit => remoteConfig.getInt('maxUsageLimit');
+  int get maxUsageLimit {
+    final int value = remoteConfig.getInt('maxUsageLimit');
+    return value > 0 ? value : 5;
+  }
 
   DateTime get today {
     final now = DateTime.now();
@@ -28,7 +33,12 @@ class DailyUsageService {
 
   Future<void> _initializeRemoteConfig() async {
     await remoteConfig.setDefaults({'maxUsageLimit': 5});
-    await remoteConfig.fetchAndActivate();
+
+    try {
+      await remoteConfig.fetchAndActivate();
+    } catch (_) {
+      // Offline / transient errors: keep defaults / cached values.
+    }
   }
 
   DocumentReference<Map<String, dynamic>>? _getUsageDoc() {
@@ -37,6 +47,7 @@ class DailyUsageService {
   }
 
   Future<Map<String, dynamic>> _getUsageData() async {
+    await _initFuture;
     final docRef = _getUsageDoc();
     if (docRef == null) throw Exception("User not logged in");
 
@@ -56,11 +67,13 @@ class DailyUsageService {
   }
 
   Future<bool> canUse() async {
+    await _initFuture;
     final data = await _getUsageData();
     return data['usageCount'] < maxUsageLimit;
   }
 
   Future<int> updateUsage({int amount = 1}) async {
+    await _initFuture;
     final docRef = _getUsageDoc();
     if (docRef == null) return 0;
 
@@ -72,11 +85,13 @@ class DailyUsageService {
   }
 
   Future<int> getUsageCount() async {
+    await _initFuture;
     final data = await _getUsageData();
     return data['usageCount'] as int;
   }
 
   Future<void> setRewarded() async {
+    await _initFuture;
     final docRef = _getUsageDoc();
     if (docRef == null) return;
 
@@ -84,6 +99,7 @@ class DailyUsageService {
   }
 
   Future<bool> isRewarded() async {
+    await _initFuture;
     final data = await _getUsageData();
     return data['rewarded'] as bool;
   }
