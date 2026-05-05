@@ -3,17 +3,15 @@ import 'dart:async';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:lottie/lottie.dart';
 import 'package:provider/provider.dart';
-import 'package:simettrica/core/pages/root.page.dart';
+import 'package:simettrica/core/components/slide_route.dart';
 import 'package:simettrica/core/tools/misc.dart';
 import 'package:simettrica/data/services/analytics_service.dart';
 import 'package:simettrica/data/services/user_service.dart';
-import 'package:simettrica/core/components/slide_route.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:simettrica/features/user/pages/login_page.dart';
 import 'package:simettrica/features/user/providers/screen_index.provider.dart';
-import 'package:simettrica/features/user/providers/theme.provider.dart';
-import 'package:lottie/lottie.dart';
 import 'package:simettrica/features/user/providers/user.provider.dart';
 
 class EmailVerificationPage extends StatefulWidget {
@@ -142,6 +140,12 @@ class _EmailVerificationPageState extends State<EmailVerificationPage>
 
     context.read<ScreenIndexProvider>().reset();
 
+    // Grant the one-time +1-use bonus for verifying email (best-effort).
+    final userProvider = context.read<UserProvider>();
+    if (userProvider.isRegularUser) {
+      userProvider.grantEmailVerificationBonus();
+    }
+
     setState(() => checkAnimationVisible = true);
     _checkController
       ..duration = Duration(seconds: 3)
@@ -149,10 +153,10 @@ class _EmailVerificationPageState extends State<EmailVerificationPage>
 
     _checkController.addStatusListener((status) {
       if (status == AnimationStatus.completed && mounted) {
-        Navigator.pushReplacement(
-          context,
-          SlideRightRoute(page: RootPage()),
-        );
+        // Pop to root — the outer AuthGate already shows the authenticated
+        // RootPage, so pushing a new one would create a nested duplicate.
+        Navigator.of(context, rootNavigator: true)
+            .popUntil((route) => route.isFirst);
       }
     });
   }
@@ -188,8 +192,6 @@ class _EmailVerificationPageState extends State<EmailVerificationPage>
 
   @override
   Widget build(BuildContext context) {
-    final ThemeProvider themeProvider =
-        Provider.of<ThemeProvider>(context, listen: false);
     final UserProvider userProvider = context.watch<UserProvider>();
 
     final AppLocalizations? localization = AppLocalizations.of(context);
@@ -209,28 +211,6 @@ class _EmailVerificationPageState extends State<EmailVerificationPage>
     return Scaffold(
       appBar: AppBar(
         title: Text(localization!.emailVerification),
-        actions: [
-          GestureDetector(
-            onTap: themeProvider.toggle,
-            child: Icon(
-              themeProvider.currentTheme == ThemeMode.light
-                  ? Icons.dark_mode_sharp
-                  : Icons.light_mode_sharp,
-              color: colorScheme.onSurface,
-            ),
-          ),
-          const SizedBox(width: 10),
-          GestureDetector(
-            onTap: () async {
-              await logOut();
-            },
-            child: Icon(
-              Icons.logout,
-              color: colorScheme.onSurface,
-            ),
-          ),
-          const SizedBox(width: 10),
-        ],
       ),
       backgroundColor: colorScheme.surface,
       body: _isInitializing

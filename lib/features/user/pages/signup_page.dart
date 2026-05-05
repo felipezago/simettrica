@@ -6,10 +6,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:simettrica/core/components/lang_select_dropdown.dart';
 import 'package:simettrica/core/components/slide_route.dart';
 import 'package:simettrica/core/components/text_input_field.dart';
+import 'package:simettrica/core/pages/root.page.dart';
 import 'package:simettrica/core/tools/misc.dart';
 import 'package:simettrica/data/services/analytics_service.dart';
 import 'package:simettrica/features/ambassador/providers/ambassador.provider.dart';
-import 'package:simettrica/features/user/pages/email_verification_page.dart';
+import 'package:simettrica/features/user/pages/login_page.dart';
+import 'package:simettrica/features/user/providers/screen_index.provider.dart';
 import 'package:simettrica/features/user/providers/theme.provider.dart';
 import 'package:simettrica/features/user/providers/user.provider.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
@@ -100,10 +102,10 @@ class _SignupPageState extends State<SignupPage> {
       }
 
       await prefs.remove('indicationCode');
-
       if (mounted) {
+        context.read<ScreenIndexProvider>().reset();
         Navigator.of(context)
-            .pushReplacement(SlideRightRoute(page: EmailVerificationPage()));
+            .pushReplacement(SlideRightRoute(page: RootPage()));
       }
     } catch (e) {
       if (mounted) {
@@ -312,7 +314,10 @@ class _SignupPageState extends State<SignupPage> {
                             ),
                             Center(
                               child: TextButton(
-                                onPressed: Navigator.of(context).pop,
+                                onPressed: () {
+                                  Navigator.of(context).pushReplacement(
+                                      SlideRightRoute(page: const LoginPage()));
+                                },
                                 child: Text(
                                   localization.alreadyHaveAcc,
                                   style: TextStyle(

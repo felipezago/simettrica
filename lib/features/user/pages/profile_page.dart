@@ -15,6 +15,8 @@ import 'package:simettrica/core/components/slide_route.dart';
 import 'package:simettrica/core/components/text_input_field.dart';
 import 'package:simettrica/core/enums/loading_state.dart';
 import 'package:simettrica/core/tools/misc.dart';
+import 'package:simettrica/features/user/pages/email_verification_page.dart';
+import 'package:simettrica/features/user/pages/login_page.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class ProfilePage extends StatefulWidget {
@@ -123,6 +125,56 @@ class _ProfilePageState extends State<ProfilePage> {
       ),
     );
 
+    final bool isAnonymous = context.read<UserProvider>().isAnonymous;
+    if (isAnonymous) {
+      return Scaffold(
+        appBar: DefaultAppBar(
+          title: localization!.profile,
+          backgroundColor: colorScheme.surface,
+        ),
+        body: SafeArea(
+          child: Center(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 32),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    Icons.person_outline,
+                    size: 64,
+                    color: colorScheme.onSurface.withValues(alpha: 0.4),
+                  ),
+                  const SizedBox(height: 24),
+                  Text(
+                    localization.profileAnonymousTitle,
+                    style: textTheme.titleMedium!
+                        .copyWith(color: colorScheme.onSurface),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    localization.profileAnonymousBody,
+                    style: textTheme.bodyMedium!.copyWith(
+                        color: colorScheme.onSurface.withValues(alpha: 0.7)),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 32),
+                  FilledButton.icon(
+                    onPressed: () => Navigator.of(context)
+                        .push(SlideRightRoute(page: LoginPage())),
+                    style: FilledButton.styleFrom(
+                        backgroundColor: colorScheme.primary),
+                    icon: Icon(Icons.person_add, color: Colors.white),
+                    label: Text(localization.register('pronominal')),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
     return Scaffold(
       appBar: DefaultAppBar(
         title: localization!.profile,
@@ -202,6 +254,34 @@ class _ProfilePageState extends State<ProfilePage> {
                             horizontal: 16,
                           ),
                           children: [
+                            // Nudge to verify email and earn +1 use
+                            if (!provider.emailVerified) ...[
+                              Card(
+                                margin:
+                                    const EdgeInsets.only(top: 10, bottom: 8),
+                                color: colorScheme.primaryContainer,
+                                child: ListTile(
+                                  leading: Icon(
+                                    Icons.mark_email_unread_outlined,
+                                    color: colorScheme.onPrimary,
+                                  ),
+                                  title: Text(
+                                    localization.emailVerificationNudgeTitle,
+                                    style: textTheme.titleSmall,
+                                  ),
+                                  subtitle: Text(
+                                    localization.emailVerificationNudgeBody,
+                                    style: textTheme.bodySmall,
+                                  ),
+                                  trailing: const Icon(Icons.arrow_forward_ios,
+                                      size: 14),
+                                  onTap: () => Navigator.of(context).push(
+                                    SlideRightRoute(
+                                        page: const EmailVerificationPage()),
+                                  ),
+                                ),
+                              ),
+                            ],
                             Container(
                               margin: const EdgeInsets.only(top: 10),
                               child: DefaultTextFormField(

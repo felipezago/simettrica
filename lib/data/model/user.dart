@@ -15,6 +15,7 @@ class UserProfile {
   final Permission permission;
   final String? indicationCode;
   final SymmetrySettings symmetrySettings;
+  final bool isAnonymous;
 
   const UserProfile({
     required this.uid,
@@ -27,6 +28,7 @@ class UserProfile {
     this.email,
     this.profilePicture,
     this.indicationCode,
+    this.isAnonymous = false,
   });
 
   Map<String, dynamic> toJson() {
@@ -38,6 +40,7 @@ class UserProfile {
       "email": email,
       "indicationCode": indicationCode,
       "symmetrySettings": symmetrySettings.toJson(),
+      "isAnonymous": isAnonymous,
       if (profilePicture != null) "profile_pic": profilePicture,
     };
   }
@@ -60,6 +63,7 @@ class UserProfile {
       preferredTheme: ThemeMode.values.byName(data?['theme'] ?? 'light'),
       permission: Permission.values.byName(data?['permission'] ?? 'regular'),
       email: data?['email'],
+      isAnonymous: data?['isAnonymous'] ?? false,
       indicationCode: data?["indicationCode"],
       symmetrySettings: data?['symmetrySettings'] != null
           ? SymmetrySettings.fromJson(data?['symmetrySettings'])
@@ -78,6 +82,7 @@ class UserProfile {
     Permission? permission,
     String? indicationCode,
     SymmetrySettings? symmetrySettings,
+    bool? isAnonymous,
   }) {
     return UserProfile(
       uid: uid ?? this.uid,
@@ -89,6 +94,7 @@ class UserProfile {
       permission: permission ?? this.permission,
       indicationCode: indicationCode ?? this.indicationCode,
       symmetrySettings: symmetrySettings ?? this.symmetrySettings,
+      isAnonymous: isAnonymous ?? this.isAnonymous,
     );
   }
 }

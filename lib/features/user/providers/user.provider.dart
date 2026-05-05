@@ -7,25 +7,32 @@ import 'package:simettrica/data/model/symmetry_settings.dart';
 import 'package:simettrica/data/model/user.dart';
 import 'package:simettrica/data/model/user_device.dart';
 import 'package:simettrica/data/services/analytics_service.dart';
-import 'package:simettrica/data/services/daily_usage_service.dart';
+import 'package:simettrica/data/services/remote_config_service.dart';
+import 'package:simettrica/data/services/usage_limit_by_install_service.dart';
 import 'package:simettrica/data/services/user_service.dart';
 import 'package:simettrica/core/enums/loading_state.dart';
 
 class UserProvider extends BaseProvider {
   UserProfile? _user;
   int _qtyUsed = 0;
+  int _effectiveMaxUsage = 0;
   bool _isPremium = false;
   List<UserDevice> _availableDevices = [];
   final UserService _userService = UserService();
-  final DailyUsageService _usageService = DailyUsageService();
+  final UsageLimitByInstallService _usageService = UsageLimitByInstallService();
 
   UserProfile? get user => _user;
-  bool get isRegularUser => user?.permission == Permission.regular;
+  bool get isRegularUser =>
+      (user?.permission ?? Permission.regular) == Permission.regular;
   int get qtyUsed => _qtyUsed;
-  int get maxUsage => _usageService.maxUsageLimit;
-  int get remainingAttempts => _usageService.maxUsageLimit - qtyUsed;
+  int get maxUsage => _effectiveMaxUsage > 0
+      ? _effectiveMaxUsage
+      : RemoteConfigService.maxUsageLimit;
+  int get remainingAttempts => maxUsage - qtyUsed;
   List<UserDevice> get availableDevices => _availableDevices;
   bool get isPremium => _isPremium;
+  bool get isAnonymous => _userService.currentUser?.isAnonymous ?? true;
+  bool get emailVerified => _userService.currentUser?.emailVerified ?? false;
 
   Future<void> refreshUser() async {
     setLoadingState(LoadingState.loading);
@@ -37,6 +44,21 @@ class UserProvider extends BaseProvider {
         return;
       }
 
+      // For anonymous users avoid the Firestore round-trip so the UI never
+      // gets stuck on the skeleton animation after logout + re-sign-in.
+      if (_userService.currentUser!.isAnonymous) {
+        _user = UserProfile(
+          uid: _userService.currentUser!.uid,
+          name: null,
+          email: '',
+          preferredLang: const Locale('pt', 'BR'),
+          symmetrySettings: SymmetrySettings.empty(),
+          isAnonymous: true,
+        );
+        setLoadingState(LoadingState.loaded);
+        return;
+      }
+
       _user = await _userService.getUserDetails();
     } catch (e) {
       debugPrint("Erro geral ao atualizar usuário: $e");
@@ -44,10 +66,11 @@ class UserProvider extends BaseProvider {
       if (_userService.currentUser != null) {
         _user = UserProfile(
           uid: _userService.currentUser!.uid,
-          name: _userService.currentUser!.displayName ?? "Usuário",
+          name: _userService.currentUser!.displayName,
           email: _userService.currentUser!.email ?? "",
           preferredLang: Locale('pt', 'BR'),
           symmetrySettings: SymmetrySettings(),
+          isAnonymous: _userService.currentUser!.isAnonymous,
         );
       } else {
         _user = null;
@@ -58,16 +81,30 @@ class UserProvider extends BaseProvider {
   }
 
   Future<void> initalizeUserData() async {
-    reset();
+    // Only reset if we don't have a valid authenticated user loaded
+    // (avoids clearing data that was just loaded during login)
+    final bool needsRefresh = _user == null || _user!.isAnonymous;
 
-    await refreshUser();
+    if (needsRefresh) {
+      reset();
+      await refreshUser();
+    }
 
     if (user != null) {
       await Future.wait([
         checkUserPermission(),
+        refreshEffectiveMaxUsage(),
         getQtyUsed(),
         fetchAvailableDevices(),
       ]);
+    }
+  }
+
+  Future<void> refreshEffectiveMaxUsage() async {
+    try {
+      _effectiveMaxUsage = await _usageService.effectiveMaxUsageLimit();
+    } catch (_) {
+      _effectiveMaxUsage = RemoteConfigService.maxUsageLimit;
     }
   }
 
@@ -101,9 +138,23 @@ class UserProvider extends BaseProvider {
     );
 
     if (response == null) {
-      if (user != null && user!.email != email) {
-        update(user!.copyWith(email: email));
-      }
+      await refreshUser();
+    }
+
+    setLoadingState(LoadingState.loaded);
+    return response;
+  }
+
+  Future<String?> loginAnonymously() async {
+    setLoadingState(LoadingState.loading);
+    String? response;
+
+    try {
+      await _userService.loginAnonymously();
+      await refreshUser();
+    } catch (e) {
+      debugPrint("Erro ao fazer login anônimo: $e");
+      response = "Erro ao entrar como convidado. Tente novamente.";
     }
 
     setLoadingState(LoadingState.loaded);
@@ -172,8 +223,21 @@ class UserProvider extends BaseProvider {
 
   Future<void> getQtyUsed() async {
     setLoadingState(LoadingState.loading);
+    await refreshEffectiveMaxUsage();
     _qtyUsed = await _usageService.getUsageCount();
     setLoadingState(LoadingState.loaded);
+  }
+
+  /// Grants the one-time +1-usage reward for verifying email.
+  /// Safe to call multiple times — the service is idempotent.
+  Future<void> grantEmailVerificationBonus() async {
+    try {
+      await _usageService.grantEmailVerificationBonus();
+      _qtyUsed = await _usageService.getUsageCount();
+      notifyListeners();
+    } catch (_) {
+      // Best-effort — never block UX.
+    }
   }
 
   Future<void> updateQty(int amount) async {
@@ -211,9 +275,7 @@ class UserProvider extends BaseProvider {
     await Purchases.invalidateCustomerInfoCache();
     final CustomerInfo customerInfo = await Purchases.getCustomerInfo();
     _isPremium = !isRegularUser || customerInfo.entitlements.active.isNotEmpty;
-    await AnalyticsService.setUserProperties(
-      isPremium: _isPremium,
-    );
+    await AnalyticsService.setUserProperties(isPremium: _isPremium);
   }
 
   Future<void> saveSymmetrySettings(SymmetrySettings settings) async {
@@ -229,7 +291,6 @@ class UserProvider extends BaseProvider {
     final bool isDeviceAllowed =
         availableDevices.any((device) => device.uid == deviceId);
     if (!isDeviceAllowed) {
-      // TODO: allow only one device?
       await setCurrentDevice();
     }
   }

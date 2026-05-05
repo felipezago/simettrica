@@ -19,6 +19,7 @@ import 'package:simettrica/features/ambassador/providers/ambassador.provider.dar
 import 'package:simettrica/features/customer/providers/customer.provider.dart';
 import 'package:simettrica/features/user/components/setting_container.dart';
 import 'package:simettrica/features/user/components/setting_item.dart';
+import 'package:simettrica/features/user/pages/email_verification_page.dart';
 import 'package:simettrica/features/user/pages/login_page.dart';
 import 'package:simettrica/features/user/pages/preferences_page.dart';
 import 'package:simettrica/features/user/pages/profile_page.dart';
@@ -39,6 +40,16 @@ class _SettingsPageState extends State<SettingsPage> {
   void openAmbassadorList() async {
     final UserProfile? user = context.read<UserProvider>().user;
     if (user?.permission == Permission.ambassador) {
+      // Embaixadoras devem ter email verificado para acessar o painel.
+      final currentUser = context.read<UserProvider>();
+      if (!(currentUser.emailVerified)) {
+        if (mounted) {
+          Navigator.of(context)
+              .push(SlideRightRoute(page: const EmailVerificationPage()));
+        }
+        return;
+      }
+
       final Ambassador? amb =
           await context.read<AmbassadorProvider>().getByEmail(user!.email!);
 
@@ -180,63 +191,108 @@ class _SettingsPageState extends State<SettingsPage> {
                   ],
                 ),
                 const SizedBox(height: 20),
-                Container(
-                  width: double.infinity,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(10),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.1),
-                        blurRadius: 5,
-                        offset: const Offset(0, 2),
+                // Anonymous users: show Sign-in CTA.
+                // Authenticated users: show Logout (returns to anonymous).
+                if (userProvider.isAnonymous) ...[
+                  Container(
+                    width: double.infinity,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(10),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.1),
+                          blurRadius: 5,
+                          offset: const Offset(0, 2),
+                        ),
+                      ],
+                    ),
+                    child: ElevatedButton.icon(
+                      onPressed: () {
+                        Navigator.of(context)
+                            .push(SlideRightRoute(page: LoginPage()));
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: colorScheme.primary,
+                        padding: const EdgeInsets.symmetric(
+                          vertical: 9,
+                          horizontal: 9,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
                       ),
-                    ],
-                  ),
-                  child: ElevatedButton.icon(
-                    onPressed: () async {
-                      if (context.mounted) {
-                        context.read<CustomerProvider>().reset();
-                        context.read<AmbassadorProvider>().reset();
-                      }
-
-                      await userProvider.signOut();
-
-                      if (context.mounted) {
-                        Navigator.pushReplacement(
-                          context,
-                          SlideRightRoute(
-                            page: LoginPage(),
-                          ),
-                        );
-                      }
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: colorScheme.error.withValues(alpha: 0.8),
-                      padding: const EdgeInsets.symmetric(
-                        vertical: 9,
-                        horizontal: 9,
+                      icon: Icon(
+                        Icons.login,
+                        color: Colors.white,
                       ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10),
-                        side: BorderSide(
-                          color: colorScheme.error.withValues(alpha: 0.8),
-                          width: 2,
+                      label: Text(
+                        localization.login,
+                        style: textTheme.titleMedium!.copyWith(
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
                         ),
                       ),
                     ),
-                    icon: Icon(
-                      Icons.logout,
-                      color: colorScheme.onErrorContainer,
+                  ),
+                ] else ...[
+                  Container(
+                    width: double.infinity,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(10),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.1),
+                          blurRadius: 5,
+                          offset: const Offset(0, 2),
+                        ),
+                      ],
                     ),
-                    label: Text(
-                      localization.logout,
-                      style: textTheme.titleMedium!.copyWith(
+                    child: ElevatedButton.icon(
+                      onPressed: () async {
+                        if (context.mounted) {
+                          context.read<CustomerProvider>().reset();
+                          context.read<AmbassadorProvider>().reset();
+                        }
+
+                        await userProvider.signOut();
+                        // AuthGate detects null user and re-signs in anonymously.
+                        // Just pop back to root; routing is handled by AuthGate.
+                        if (context.mounted) {
+                          Navigator.of(
+                            context,
+                            rootNavigator: true,
+                          ).popUntil((route) => route.isFirst);
+                        }
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor:
+                            colorScheme.error.withValues(alpha: 0.8),
+                        padding: const EdgeInsets.symmetric(
+                          vertical: 9,
+                          horizontal: 9,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                          side: BorderSide(
+                            color: colorScheme.error.withValues(alpha: 0.8),
+                            width: 2,
+                          ),
+                        ),
+                      ),
+                      icon: Icon(
+                        Icons.logout,
                         color: colorScheme.onErrorContainer,
-                        fontWeight: FontWeight.bold,
+                      ),
+                      label: Text(
+                        localization.logout,
+                        style: textTheme.titleMedium!.copyWith(
+                          color: colorScheme.onErrorContainer,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ),
                   ),
-                ),
+                ],
               ],
             ),
           ),

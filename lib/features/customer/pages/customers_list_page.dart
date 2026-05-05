@@ -12,6 +12,8 @@ import 'package:simettrica/data/model/customer.dart';
 import 'package:simettrica/data/services/analytics_service.dart';
 import 'package:simettrica/features/customer/pages/customer_form_page.dart';
 import 'package:simettrica/features/customer/providers/customer.provider.dart';
+import 'package:simettrica/features/user/pages/login_page.dart';
+import 'package:simettrica/features/user/providers/user.provider.dart';
 
 class CustomersList extends StatefulWidget {
   final Function(BuildContext context, Customer customer)? onSelectCustomer;
@@ -81,6 +83,58 @@ class _CustomersListState extends State<CustomersList> {
         statusBarBrightness: colorScheme.brightness,
       ),
     );
+
+    final bool isAnonymous = context.read<UserProvider>().isAnonymous;
+    if (isAnonymous) {
+      return Scaffold(
+        appBar: DefaultAppBar(
+          backgroundColor: colorScheme.surface,
+          title: localization!.customers,
+          titleColor: colorScheme.primary,
+          leading: widget.hasIcon
+              ? Icon(Icons.person, color: colorScheme.primary, size: 24)
+              : null,
+        ),
+        body: SafeArea(
+          child: Center(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 32),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(Icons.cloud_off_outlined,
+                      size: 64,
+                      color: colorScheme.onSurface.withValues(alpha: 0.4)),
+                  const SizedBox(height: 24),
+                  Text(
+                    localization.customersAnonymousTitle,
+                    style: textTheme.titleMedium!
+                        .copyWith(color: colorScheme.onSurface),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    localization.customersAnonymousBody,
+                    style: textTheme.bodyMedium!.copyWith(
+                        color: colorScheme.onSurface.withValues(alpha: 0.7)),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 32),
+                  FilledButton.icon(
+                    onPressed: () => Navigator.of(context)
+                        .push(SlideRightRoute(page: LoginPage())),
+                    style: FilledButton.styleFrom(
+                        backgroundColor: colorScheme.primary),
+                    icon: Icon(Icons.person_add, color: Colors.white),
+                    label: Text(localization.login),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    }
 
     return Scaffold(
       appBar: DefaultAppBar(

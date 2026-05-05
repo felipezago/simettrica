@@ -30,7 +30,7 @@ void main() {
       await TutorialService.markTutorialAsCompleted();
       final completed = await TutorialService.wasTutorialCompleted();
       expect(completed, true);
-      
+
       await TutorialService.resetTutorialState();
       await TutorialService.markTutorialAsSkipped();
       final stillCompleted = await TutorialService.wasTutorialCompleted();
@@ -40,10 +40,10 @@ void main() {
     test('should reset tutorial state correctly', () async {
       await TutorialService.markTutorialAsCompleted();
       await TutorialService.resetTutorialState();
-      
+
       final hasSeen = await TutorialService.hasTutorialBeenSeen();
       final wasCompleted = await TutorialService.wasTutorialCompleted();
-      
+
       expect(hasSeen, false);
       expect(wasCompleted, false);
     });

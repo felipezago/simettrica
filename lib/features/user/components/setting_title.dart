@@ -5,7 +5,11 @@ class SettingTitle extends StatelessWidget {
   final IconData iconData;
   final double iconSize;
 
-  const SettingTitle({super.key, required this.name, required this.iconData, this.iconSize = 24});
+  const SettingTitle(
+      {super.key,
+      required this.name,
+      required this.iconData,
+      this.iconSize = 24});
 
   @override
   Widget build(BuildContext context) {

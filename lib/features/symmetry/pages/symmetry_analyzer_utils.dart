@@ -20,6 +20,7 @@ import 'package:simettrica/data/model/customer.dart';
 import 'package:simettrica/data/model/customer_image.dart';
 import 'package:simettrica/data/model/symmetry_settings.dart';
 import 'package:simettrica/data/services/analytics_service.dart';
+import 'package:simettrica/data/services/remote_config_service.dart';
 import 'package:simettrica/features/customer/pages/customers_list_page.dart';
 import 'package:simettrica/features/customer/providers/customer.provider.dart';
 import 'package:simettrica/features/symmetry/components/symmetry_save_preview_screen.dart';
@@ -58,10 +59,6 @@ abstract class SymmetryAnalyzerBase<T extends StatefulWidget> extends State<T> {
       await userProvider.checkUserPermission();
 
       settings = userProvider.user?.symmetrySettings ?? SymmetrySettings();
-
-      if (!userProvider.isPremium) {
-        disableScreenshots();
-      }
     });
   }
 
@@ -200,8 +197,24 @@ abstract class SymmetryAnalyzerBase<T extends StatefulWidget> extends State<T> {
               loaderOverlay.show();
 
               if (saveInGallery || saveInCloud) {
+                // Apply logo watermark for free users before compression.
+                final bool applyWatermark = RemoteConfigService
+                        .watermarkEnabled &&
+                    (!isPremiumUser || !RemoteConfigService.watermarkFreeOnly);
+
+                if (applyWatermark) {
+                  final watermarked = await applyLogoWatermark(imageBytes);
+                  if (watermarked != null) {
+                    finalImageBytes = watermarked;
+                    await AnalyticsService.logWatermarkApplied(
+                      quality: quality.name,
+                      reason: 'free_user',
+                    );
+                  }
+                }
+
                 finalImageBytes = await processImageForSaving(
-                  imageBytes,
+                  finalImageBytes,
                   quality: quality.value,
                 );
 
@@ -210,10 +223,6 @@ abstract class SymmetryAnalyzerBase<T extends StatefulWidget> extends State<T> {
                   saveInGallery: saveInGallery,
                   saveInCloud: saveInCloud,
                 );
-              }
-
-              if (!isPremiumUser) {
-                await enableScreenshots();
               }
 
               await AnalyticsService.logSymmetryAnalysisCompleted();

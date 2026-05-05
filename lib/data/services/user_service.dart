@@ -64,6 +64,7 @@ class UserService {
           email: email,
           preferredLang: preferredLang,
           indicationCode: indicationCode,
+          isAnonymous: user.isAnonymous,
           symmetrySettings: SymmetrySettings.empty(),
         );
 
@@ -119,6 +120,10 @@ class UserService {
     }
 
     return response;
+  }
+
+  Future<void> loginAnonymously() async {
+    await _auth.signInAnonymously();
   }
 
   Future<void> reauthenticate({required String password}) async {
@@ -276,7 +281,21 @@ class UserService {
       final snapshot = await userCollection.doc(currentUser!.uid).get();
 
       if (!snapshot.exists) {
-        throw Exception("Dados do usuário não encontrados no Firestore.");
+        // Guest-first: ensure a minimal profile exists so the app can work
+        // without requiring explicit signup.
+        final minimal = UserProfile(
+          uid: currentUser!.uid,
+          name: currentUser!.displayName,
+          email: currentUser!.email ?? "",
+          preferredLang: const Locale('pt', 'BR'),
+          symmetrySettings: SymmetrySettings.empty(),
+          isAnonymous: currentUser!.isAnonymous,
+        );
+        await userCollection.doc(currentUser!.uid).set(minimal.toJson());
+
+        final created = await userCollection.doc(currentUser!.uid).get();
+        final userProfile = UserProfile.fromJson(created);
+        return userProfile.copyWith(name: currentUser!.displayName);
       }
 
       final userProfile = UserProfile.fromJson(snapshot);

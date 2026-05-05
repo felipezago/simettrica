@@ -15,8 +15,7 @@ class SettingItem extends StatelessWidget {
     final ThemeProvider themeProvider = Provider.of<ThemeProvider>(context);
     bool isDarkMode = themeProvider.currentTheme == ThemeMode.dark;
     if (themeProvider.currentTheme == ThemeMode.system) {
-      isDarkMode =
-        MediaQuery.of(context).platformBrightness == Brightness.dark;
+      isDarkMode = MediaQuery.of(context).platformBrightness == Brightness.dark;
     }
 
     final TextTheme textTheme = Theme.of(context).textTheme;

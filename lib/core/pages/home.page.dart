@@ -17,6 +17,7 @@ import 'package:simettrica/core/tools/payment.dart';
 import 'package:simettrica/data/model/user.dart';
 import 'package:simettrica/data/services/ad_service.dart';
 import 'package:simettrica/data/services/analytics_service.dart';
+import 'package:simettrica/data/services/installation_service.dart';
 import 'package:simettrica/data/services/remote_config_service.dart';
 import 'package:simettrica/features/ambassador/providers/ambassador.provider.dart';
 import 'package:simettrica/features/symmetry/pages/symmetry_analyzer.dart';
@@ -105,11 +106,30 @@ class _HomePageState extends State<HomePage> with RouteAware {
     await userProvider.initalizeUserData();
 
     if (userProvider.user != null) {
+      final authUser = FirebaseAuth.instance.currentUser;
+
+      String? installAgeBucket;
+      try {
+        final installDate =
+            await InstallationService().getOrCreateInstallDate();
+        final days = installDate.difference(DateTime.now()).abs().inDays;
+        installAgeBucket = days <= 0
+            ? '0'
+            : days == 1
+                ? '1'
+                : days <= 3
+                    ? '2-3'
+                    : days <= 6
+                        ? '4-6'
+                        : '7+';
+      } catch (_) {}
+
       await AnalyticsService.setUserProperties(
         userId: userProvider.user!.uid,
-        userType: userProvider.user!.permission.toString(),
+        userType: authUser?.isAnonymous == true ? 'anonymous' : 'authenticated',
         isPremium: userProvider.isPremium,
         indicationCode: userProvider.user!.indicationCode,
+        installAgeDaysBucket: installAgeBucket,
       );
     }
 
@@ -217,6 +237,18 @@ class _HomePageState extends State<HomePage> with RouteAware {
           }
         },
       );
+    } else if (!isPremium && !RemoteConfigService.interstitialEnabled) {
+      AnalyticsService.logInterstitialBlockedByPolicy(
+        qtyUsed: userProvider.qtyUsed,
+        minUsage: minUsageForInterstitial,
+        reason: 'interstitial_disabled',
+      );
+    } else if (!isPremium && userProvider.qtyUsed < minUsageForInterstitial) {
+      AnalyticsService.logInterstitialBlockedByPolicy(
+        qtyUsed: userProvider.qtyUsed,
+        minUsage: minUsageForInterstitial,
+        reason: 'below_min_usage',
+      );
     }
 
     await navigateToSymmetry(context);
@@ -264,6 +296,11 @@ class _HomePageState extends State<HomePage> with RouteAware {
     return Scaffold(
       backgroundColor: colorScheme.primary,
       body: Consumer<UserProvider>(builder: (context, userProvider, _) {
+        final String name = userProvider.user?.name == null ||
+                userProvider.user?.isAnonymous == true
+            ? localization!.unknown
+            : userProvider.user!.name!;
+
         return Column(
           children: [
             SizedBox(
@@ -296,8 +333,7 @@ class _HomePageState extends State<HomePage> with RouteAware {
                                       children: <Widget>[
                                         Flexible(
                                           child: Text(
-                                            userProvider.user!.name ??
-                                                localization.unknown,
+                                            name,
                                             style: textTheme.headlineMedium!
                                                 .copyWith(
                                               color: colorScheme.onPrimary,

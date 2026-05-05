@@ -28,7 +28,6 @@ class SymmetrySuccessPage extends StatelessWidget {
   Future<void> startSymmetry(BuildContext context) async {
     final AdService adService = AdService();
 
-    // TODO: centralize logic
     AnalyticsService.logUserEngagement(
       action: 'symmetry_opened',
       category: 'navigation',

@@ -83,9 +83,13 @@ class AmbassadorService extends CrudService<Ambassador> {
   }
 
   Future<int> getReferredUsersCount(String code) async {
-    final snapshot = await userService.userCollection
+    // Count directly from installations to avoid Cloud Functions dependency.
+    // Firestore aggregation count() avoids downloading full documents.
+    final aggregate = await FirebaseFirestore.instance
+        .collection('installations')
         .where('indicationCode', isEqualTo: code)
+        .count()
         .get();
-    return snapshot.size;
+    return aggregate.count ?? 0;
   }
 }
