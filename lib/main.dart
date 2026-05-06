@@ -16,6 +16,7 @@ import 'package:simettrica/core/pages/root.page.dart';
 import 'package:simettrica/core/theme/color_scheme.dart';
 import 'package:simettrica/core/theme/text_theme.dart';
 import 'package:simettrica/data/services/analytics_service.dart';
+import 'package:simettrica/data/services/guest_auto_signin_suppression_store.dart';
 import 'package:simettrica/data/services/indication_code_store.dart';
 import 'package:simettrica/data/services/installation_service.dart';
 import 'package:simettrica/data/services/referral_attribution_service.dart';
@@ -214,6 +215,14 @@ class _AuthGateState extends State<AuthGate> {
     if (!RemoteConfigService.guestAuthEnabled) return;
     if (FirebaseAuth.instance.currentUser != null) return;
     if (_guestSignin != null) return;
+
+    // Respect explicit logout: don't auto-create a new guest session.
+    if (await GuestAutoSigninSuppressionStore().isSuppressed()) {
+      // Mark as processed so this branch is not entered on every rebuild.
+      _guestSignin = Future<void>.value();
+      unawaited(AnalyticsService.logGuestAutoSigninSuppressed());
+      return;
+    }
 
     _guestSignin = () async {
       await AnalyticsService.logGuestAutoSigninStarted();

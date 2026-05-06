@@ -8,6 +8,7 @@ import 'package:simettrica/core/components/text_input_field.dart';
 import 'package:simettrica/core/tools/logger_service.dart';
 import 'package:simettrica/core/tools/misc.dart';
 import 'package:simettrica/data/services/analytics_service.dart';
+import 'package:simettrica/data/services/guest_auto_signin_suppression_store.dart';
 import 'package:simettrica/features/user/pages/reset_password_page.dart';
 import 'package:simettrica/features/user/pages/signup_page.dart';
 import 'package:simettrica/features/user/providers/screen_index.provider.dart';
@@ -84,6 +85,9 @@ class _LoginPageState extends State<LoginPage> {
 
       loaderOverlay.hide();
 
+      // Clear logout suppression so future fresh opens can auto-sign in as guest.
+      await GuestAutoSigninSuppressionStore().clear();
+
       // Pop to root — AuthGate reacts to the new auth state and shows
       // the authenticated RootPage. This avoids a nested RootPage.
       if (mounted) {
@@ -109,6 +113,10 @@ class _LoginPageState extends State<LoginPage> {
     try {
       final userProvider = context.read<UserProvider>();
       context.read<ScreenIndexProvider>().reset();
+
+      // Clear logout suppression before signing in as guest so the AuthGate
+      // can auto-sign in on the next fresh open as well.
+      await GuestAutoSigninSuppressionStore().clear();
 
       String? response = await userProvider.loginAnonymously();
 

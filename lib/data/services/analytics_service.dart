@@ -327,4 +327,37 @@ class AnalyticsService {
       },
     );
   }
+
+  // Guest Promotion
+  static Future<void> logGuestPromotionStarted() async {
+    await logEvent('guest_promotion_started');
+  }
+
+  static Future<void> logGuestPromotionSucceeded({
+    required bool uidPreserved,
+  }) async {
+    await logEvent(
+      'guest_promotion_succeeded',
+      parameters: {'uid_preserved': uidPreserved ? 1 : 0},
+    );
+  }
+
+  static Future<void> logGuestPromotionFailed({
+    String? errorCode,
+  }) async {
+    await logEvent(
+      'guest_promotion_failed',
+      parameters: {
+        if (errorCode != null) 'error_code': errorCode,
+      },
+    );
+  }
+
+  static Future<void> logGuestPromotionConflict() async {
+    await logEvent('guest_promotion_conflict');
+  }
+
+  static Future<void> logGuestAutoSigninSuppressed() async {
+    await logEvent('guest_auto_signin_suppressed');
+  }
 }

@@ -7,6 +7,7 @@ import 'package:simettrica/data/model/symmetry_settings.dart';
 import 'package:simettrica/data/model/user.dart';
 import 'package:simettrica/data/model/user_device.dart';
 import 'package:simettrica/data/services/analytics_service.dart';
+import 'package:simettrica/data/services/guest_auto_signin_suppression_store.dart';
 import 'package:simettrica/data/services/remote_config_service.dart';
 import 'package:simettrica/data/services/usage_limit_by_install_service.dart';
 import 'package:simettrica/data/services/user_service.dart';
@@ -212,6 +213,9 @@ class UserProvider extends BaseProvider {
       reset();
 
       await _userService.signOut();
+      // Suppress auto guest sign-in so the next open goes to LoginPage
+      // instead of silently creating a new anonymous account.
+      await GuestAutoSigninSuppressionStore().suppress();
 
       await Future.delayed(const Duration(milliseconds: 200));
     } catch (e) {

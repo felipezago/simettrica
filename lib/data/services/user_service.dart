@@ -12,6 +12,7 @@ import 'package:simettrica/core/tools/misc.dart';
 import 'package:simettrica/data/model/symmetry_settings.dart';
 import 'package:simettrica/data/model/user.dart';
 import 'package:simettrica/data/model/user_device.dart';
+import 'package:simettrica/data/services/analytics_service.dart';
 
 class UserService {
   final FirebaseAuth _auth = FirebaseAuth.instance;
@@ -32,7 +33,6 @@ class UserService {
     String? indicationCode,
   }) async {
     String? response;
-    UserCredential? cred;
 
     try {
       final bool isConnected = await _hasInternetConnection();
@@ -42,12 +42,26 @@ class UserService {
         return "Sem conexão com a internet.";
       }
 
-      cred = await _auth
-          .createUserWithEmailAndPassword(
-            email: email,
-            password: password,
-          )
-          .timeout(const Duration(seconds: 30));
+      // When the current user is anonymous we promote (link) rather than create
+      // a second account. This preserves the same UID and all associated data.
+      final bool isGuest = currentUser?.isAnonymous ?? false;
+      unawaited(AnalyticsService.logGuestPromotionStarted());
+
+      UserCredential cred;
+      if (isGuest) {
+        final credential =
+            EmailAuthProvider.credential(email: email, password: password);
+        cred = await currentUser!
+            .linkWithCredential(credential)
+            .timeout(const Duration(seconds: 30));
+      } else {
+        cred = await _auth
+            .createUserWithEmailAndPassword(
+              email: email,
+              password: password,
+            )
+            .timeout(const Duration(seconds: 30));
+      }
 
       User? user = cred.user;
       if (user == null) {
@@ -64,7 +78,7 @@ class UserService {
           email: email,
           preferredLang: preferredLang,
           indicationCode: indicationCode,
-          isAnonymous: user.isAnonymous,
+          isAnonymous: false,
           symmetrySettings: SymmetrySettings.empty(),
         );
 
@@ -74,15 +88,34 @@ class UserService {
         if (!doc.exists) {
           throw Exception("Falha ao salvar dados do usuário no Firestore");
         }
+
+        unawaited(
+          AnalyticsService.logGuestPromotionSucceeded(uidPreserved: isGuest),
+        );
       } catch (e) {
-        await user.delete();
+        // Only delete the account if we freshly created it.
+        // Never delete a promoted guest — that would discard all their data.
+        if (!isGuest) {
+          await user.delete();
+        }
         rethrow;
       }
     } on TimeoutException {
       response = "Tempo de conexão esgotado. Tente novamente.";
     } on FirebaseException catch (err) {
+      if (err.code == 'credential-already-in-use' ||
+          err.code == 'email-already-in-use') {
+        unawaited(AnalyticsService.logGuestPromotionConflict());
+      } else {
+        unawaited(
+          AnalyticsService.logGuestPromotionFailed(errorCode: err.code),
+        );
+      }
       response = await FirebaseErrorHandler().getErrorMessage(err);
     } catch (err) {
+      unawaited(
+        AnalyticsService.logGuestPromotionFailed(errorCode: 'unexpected'),
+      );
       response = "Erro inesperado durante o registro: ${err.toString()}";
     }
 

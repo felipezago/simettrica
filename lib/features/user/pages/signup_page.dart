@@ -9,6 +9,7 @@ import 'package:simettrica/core/components/text_input_field.dart';
 import 'package:simettrica/core/pages/root.page.dart';
 import 'package:simettrica/core/tools/misc.dart';
 import 'package:simettrica/data/services/analytics_service.dart';
+import 'package:simettrica/data/services/guest_auto_signin_suppression_store.dart';
 import 'package:simettrica/features/ambassador/providers/ambassador.provider.dart';
 import 'package:simettrica/features/user/pages/login_page.dart';
 import 'package:simettrica/features/user/providers/screen_index.provider.dart';
@@ -102,6 +103,8 @@ class _SignupPageState extends State<SignupPage> {
       }
 
       await prefs.remove('indicationCode');
+      // Promotion succeeded — allow auto guest sign-in on future fresh opens.
+      await GuestAutoSigninSuppressionStore().clear();
       if (mounted) {
         context.read<ScreenIndexProvider>().reset();
         Navigator.of(context)
