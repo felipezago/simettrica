@@ -8,6 +8,14 @@
     "@profile": {
         "description": "Perfil"
     },
+    "profileAnonymousTitle": "Seu perfil, sua identidade",
+    "@profileAnonymousTitle": {
+        "description": "Título da CTA de perfil para usuários anônimos"
+    },
+    "profileAnonymousBody": "Crie uma conta para personalizar seu perfil e sincronizar seus dados em todos os dispositivos.",
+    "@profileAnonymousBody": {
+        "description": "Corpo da CTA de perfil para usuários anônimos"
+    },
     "settings": "Configurações",
     "@settings": {
         "description": "Configurações"
@@ -57,6 +65,10 @@
     "@alreadyHaveAcc": {
         "description": "Mensagem na tela de login para se registrar"
     },
+    "continueAsGuest": "Continuar como convidado",
+    "@continueAsGuest": {
+        "description": "Opção para continuar sem fazer login"
+    },
     "loginTitle": "Login",
     "@loginTitle": {
         "description": "Titulo do Login"
@@ -100,6 +112,14 @@
     "customers": "Clientes",
     "@customers": {
         "description": "Clientes"
+    },
+    "customersAnonymousTitle": "Organize seus clientes na nuvem",
+    "@customersAnonymousTitle": {
+        "description": "Título da CTA de clientes para usuários anônimos"
+    },
+    "customersAnonymousBody": "Crie uma conta para salvar e acessar seus clientes em todos os dispositivos.",
+    "@customersAnonymousBody": {
+        "description": "Corpo da CTA de clientes para usuários anônimos"
     },
     "customer": "Cliente",
     "@customer": {
@@ -390,6 +410,14 @@
     "@previewInfo2":{
         "description": "Primeira parte da descrição dentro da prévia das imagens"
     },
+    "watermarkInfoTitle": "Imagem com marca d'água",
+    "@watermarkInfoTitle":{
+        "description": "Título do card de watermark para usuários free"
+    },
+    "watermarkInfoBody": "Imagens exportadas na versão gratuita incluem o logo Simettrica. Assine o premium para remover.",
+    "@watermarkInfoBody":{
+        "description": "Descrição do card de watermark para usuários free"
+    },
     "findOutMore": "Saiba mais",
     "@findOutMore":{
         "description": "Saiba mais"
@@ -539,6 +567,14 @@
     "emailVerification": "Verificação de Email",
     "@emailVerification":{
         "description": "Verificação de Email"
+    },
+    "emailVerificationNudgeTitle": "Verifique seu email e ganhe +1 uso",
+    "@emailVerificationNudgeTitle": {
+        "description": "Título do card de incentivo para verificação de email no perfil"
+    },
+    "emailVerificationNudgeBody": "Toque para verificar e receber um uso extra na conta.",
+    "@emailVerificationNudgeBody": {
+        "description": "Descrição do card de incentivo para verificação de email no perfil"
     },
     "helloWelcome": "Olá, seja bem vindo (a)!",
     "@helloWelcome": {

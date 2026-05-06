@@ -371,55 +371,69 @@ class _SymmetrySavePreviewScreenState extends State<SymmetrySavePreviewScreen> {
                             margin: const EdgeInsets.all(8),
                             padding: const EdgeInsets.all(16),
                             decoration: BoxDecoration(
-                              color: Colors.orange.withAlpha(25),
+                              gradient: LinearGradient(
+                                colors: [
+                                  const Color(0xFF958B52).withAlpha(30),
+                                  Colors.orange.withAlpha(15),
+                                ],
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                              ),
                               borderRadius: BorderRadius.circular(12),
                               border: Border.all(
-                                color: Colors.orange.withAlpha(100),
+                                color: const Color(0xFF958B52).withAlpha(90),
                                 width: 1,
                               ),
                             ),
                             child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Icon(
-                                      FontAwesomeIcons.circleInfo,
-                                      color: Colors.orange,
-                                      size: 16,
+                                    Container(
+                                      width: 44,
+                                      height: 44,
+                                      decoration: BoxDecoration(
+                                        color: Colors.black.withAlpha(18),
+                                        borderRadius: BorderRadius.circular(10),
+                                      ),
+                                      padding: const EdgeInsets.all(8),
+                                      child: Image.asset(
+                                        'assets/icon/dark_transparent.png',
+                                        fit: BoxFit.contain,
+                                      ),
                                     ),
-                                    const SizedBox(width: 8),
+                                    const SizedBox(width: 12),
                                     Expanded(
-                                      child: RichText(
-                                        text: TextSpan(
-                                          style: textTheme.bodySmall!.copyWith(
-                                            color: colorScheme.onSurface,
-                                          ),
-                                          children: [
-                                            TextSpan(
-                                                text:
-                                                    localization.previewInfo1),
-                                            WidgetSpan(
-                                              child: Padding(
-                                                padding:
-                                                    const EdgeInsets.symmetric(
-                                                        horizontal: 4),
-                                                child: Icon(
-                                                  FontAwesomeIcons.lock,
-                                                  size: 12,
-                                                  color: Colors.red,
-                                                ),
-                                              ),
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            localization.watermarkInfoTitle,
+                                            style:
+                                                textTheme.labelLarge?.copyWith(
+                                              color: colorScheme.onSurface,
+                                              fontWeight: FontWeight.w700,
                                             ),
-                                            TextSpan(
-                                                text:
-                                                    localization.previewInfo2),
-                                          ],
-                                        ),
+                                          ),
+                                          const SizedBox(height: 4),
+                                          Text(
+                                            localization.watermarkInfoBody,
+                                            style:
+                                                textTheme.bodySmall?.copyWith(
+                                              color: colorScheme.onSurface
+                                                  .withAlpha(180),
+                                              height: 1.4,
+                                            ),
+                                          ),
+                                        ],
                                       ),
                                     ),
                                   ],
                                 ),
-                                const SizedBox(height: 12),
+                                const SizedBox(height: 14),
                                 SizedBox(
                                   width: double.infinity,
                                   child: ElevatedButton.icon(
@@ -466,7 +480,7 @@ class _SymmetrySavePreviewScreenState extends State<SymmetrySavePreviewScreen> {
                                       }
                                     },
                                     style: ElevatedButton.styleFrom(
-                                      backgroundColor: Colors.orange,
+                                      backgroundColor: const Color(0xFF958B52),
                                       foregroundColor: Colors.white,
                                       padding: const EdgeInsets.symmetric(
                                           vertical: 12),
@@ -474,8 +488,8 @@ class _SymmetrySavePreviewScreenState extends State<SymmetrySavePreviewScreen> {
                                         borderRadius: BorderRadius.circular(8),
                                       ),
                                     ),
-                                    icon:
-                                        Icon(FontAwesomeIcons.crown, size: 16),
+                                    icon: const Icon(FontAwesomeIcons.crown,
+                                        size: 14),
                                     label: Text(
                                       localization.findOutMore,
                                       style: textTheme.bodyMedium!.copyWith(

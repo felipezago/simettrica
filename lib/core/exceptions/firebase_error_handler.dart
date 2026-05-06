@@ -7,6 +7,9 @@ class FirebaseErrorHandler {
     AppLocalizations t = await loadLocalization();
     return {
       "email-already-in-use": t.emailInUse,
+      // Returned by linkWithCredential when the credential is already bound
+      // to a different Firebase account.
+      "credential-already-in-use": t.emailInUse,
       "invalid-email": t.invalidEmail,
       "operation-not-allowed": t.operationNotAllowed,
       "weak-password": t.weakPassword,

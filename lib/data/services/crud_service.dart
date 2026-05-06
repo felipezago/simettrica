@@ -11,7 +11,7 @@ abstract class CrudService<T extends Entity> {
   final UserService userService = UserService();
 
   User get currentUser => userService.currentUser!;
-    
+
   CollectionReference<T> get collection =>
       FirebaseFirestore.instance.collection(collectionName).withConverter<T>(
             fromFirestore: (snapshot, options) =>

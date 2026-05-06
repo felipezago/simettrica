@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:app_tracking_transparency/app_tracking_transparency.dart';
@@ -15,12 +16,16 @@ import 'package:simettrica/core/pages/root.page.dart';
 import 'package:simettrica/core/theme/color_scheme.dart';
 import 'package:simettrica/core/theme/text_theme.dart';
 import 'package:simettrica/data/services/analytics_service.dart';
+import 'package:simettrica/data/services/guest_auto_signin_suppression_store.dart';
+import 'package:simettrica/data/services/indication_code_store.dart';
+import 'package:simettrica/data/services/installation_service.dart';
+import 'package:simettrica/data/services/referral_attribution_service.dart';
 import 'package:simettrica/data/services/remote_config_service.dart';
+import 'package:simettrica/data/services/usage_ramp_service.dart';
 import 'package:simettrica/features/ambassador/providers/ambassador.provider.dart';
 import 'package:simettrica/features/customer/providers/customer.provider.dart';
 import 'package:simettrica/features/customer/providers/customer_image.provider.dart';
 import 'package:simettrica/features/tutorial/providers/tutorial_videos_provider.dart';
-import 'package:simettrica/features/user/pages/email_verification_page.dart';
 import 'package:simettrica/features/user/pages/login_page.dart';
 import 'package:simettrica/features/user/providers/language.provider.dart';
 import 'package:simettrica/features/user/providers/screen_index.provider.dart';
@@ -29,10 +34,11 @@ import 'package:simettrica/features/user/providers/user.provider.dart';
 
 import 'core/config/firebase_options.dart';
 
+// TODO: testar todo o app
+// TODO: bug criando multiplos usuarios anonimos - promover anonimo para usuario ao registrar novo
+
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-
-  await MobileAds.instance.initialize();
 
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
@@ -44,23 +50,13 @@ void main() async {
   final LanguageProvider langProvider = LanguageProvider();
   await langProvider.load();
 
-  await FlutterBranchSdk.init(enableLogging: true);
-
   await Purchases.setLogLevel(LogLevel.debug);
 
-  PurchasesConfiguration configuration;
-  if (Platform.isAndroid) {
-    configuration = PurchasesConfiguration("goog_IYvPhCFiDlITrEAhlkmhkPLuumx");
-  } else {
-    configuration = PurchasesConfiguration("appl_lcBgboQfhXkixRmdChsNkEfrGYu");
-  }
+  final PurchasesConfiguration configuration = Platform.isAndroid
+      ? PurchasesConfiguration("goog_IYvPhCFiDlITrEAhlkmhkPLuumx")
+      : PurchasesConfiguration("appl_lcBgboQfhXkixRmdChsNkEfrGYu");
 
   await Purchases.configure(configuration);
-
-  final status = await AppTrackingTransparency.trackingAuthorizationStatus;
-  if (status == TrackingStatus.notDetermined) {
-    await AppTrackingTransparency.requestTrackingAuthorization();
-  }
 
   runApp(
     GlobalLoaderOverlay(
@@ -79,6 +75,58 @@ void main() async {
       ),
     ),
   );
+
+  // Non-critical SDK initialization (do not block first frame)
+  unawaited(_postRunAppInit());
+}
+
+Future<void> _postRunAppInit() async {
+  try {
+    await MobileAds.instance.initialize();
+  } catch (_) {
+    // Keep app usable if ads SDK init fails.
+  }
+
+  try {
+    await FlutterBranchSdk.init(enableLogging: true);
+    _listenBranchIndicationCode();
+  } catch (_) {
+    // Keep app usable if Branch init fails.
+  }
+
+  try {
+    final status = await AppTrackingTransparency.trackingAuthorizationStatus;
+    if (status == TrackingStatus.notDetermined) {
+      await AppTrackingTransparency.requestTrackingAuthorization();
+    }
+  } catch (_) {
+    // Keep app usable if ATT APIs fail.
+  }
+}
+
+void _listenBranchIndicationCode() {
+  FlutterBranchSdk.listSession().listen((data) async {
+    if (data['+clicked_branch_link'] == true &&
+        data.containsKey('indication_code')) {
+      final code = data['indication_code'] as String;
+      await IndicationCodeStore().setPending(code);
+      await AnalyticsService.logIndicationCaptured(
+          code: code, source: 'branch_deep_link');
+
+      // Attempt attribution (best-effort; requires installId)
+      try {
+        final installId = await InstallationService().getOrCreateInstallId();
+        await ReferralAttributionService().attributeIndicationCode(
+          installId: installId,
+          code: code,
+        );
+      } catch (_) {
+        // Attribution is non-blocking; continue.
+      }
+    }
+  }, onError: (_) {
+    // Non-blocking: Branch link errors must not crash the app.
+  });
 }
 
 final RouteObserver<PageRoute> routeObserver = RouteObserver<PageRoute>();
@@ -110,27 +158,7 @@ class _SimettricaState extends State<Simettrica> {
       locale: langProvider.locale,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      home: Scaffold(
-        body: StreamBuilder<User?>(
-          stream: FirebaseAuth.instance.authStateChanges(),
-          builder: (ctx, snapshot) {
-            if (snapshot.connectionState == ConnectionState.active) {
-              if (snapshot.hasData) {
-                if (!snapshot.data!.emailVerified) {
-                  return const EmailVerificationPage();
-                }
-                return RootPage(user: snapshot.data!);
-              } else if (snapshot.hasError) {
-                return Center(child: Text(snapshot.error.toString()));
-              }
-            }
-            if (snapshot.connectionState == ConnectionState.waiting) {
-              return const Center(child: CircularProgressIndicator());
-            }
-            return LoginPage();
-          },
-        ),
-      ),
+      home: Scaffold(body: const AuthGate()),
       themeMode: context.watch<ThemeProvider>().currentTheme,
       theme: ThemeData(
         colorScheme: getDefaultColorScheme(),
@@ -169,6 +197,117 @@ class _SimettricaState extends State<Simettrica> {
           ),
         ),
       ),
+    );
+  }
+}
+
+class AuthGate extends StatefulWidget {
+  const AuthGate({super.key});
+
+  @override
+  State<AuthGate> createState() => _AuthGateState();
+}
+
+class _AuthGateState extends State<AuthGate> {
+  Future<void>? _guestSignin;
+
+  Future<void> _ensureGuestSignin() async {
+    if (!RemoteConfigService.guestAuthEnabled) return;
+    if (FirebaseAuth.instance.currentUser != null) return;
+    if (_guestSignin != null) return;
+
+    // Respect explicit logout: don't auto-create a new guest session.
+    if (await GuestAutoSigninSuppressionStore().isSuppressed()) {
+      // Mark as processed so this branch is not entered on every rebuild.
+      _guestSignin = Future<void>.value();
+      unawaited(AnalyticsService.logGuestAutoSigninSuppressed());
+      return;
+    }
+
+    _guestSignin = () async {
+      await AnalyticsService.logGuestAutoSigninStarted();
+      try {
+        await FirebaseAuth.instance.signInAnonymously();
+
+        final uidPresent =
+            FirebaseAuth.instance.currentUser?.uid.isNotEmpty == true;
+        final installIdPresent =
+            (await InstallationService().getOrCreateInstallId()).isNotEmpty;
+
+        await AnalyticsService.logGuestAutoSigninSucceeded(
+          uidPresent: uidPresent,
+          installIdPresent: installIdPresent,
+        );
+      } catch (e) {
+        await AnalyticsService.logGuestAutoSigninFailed(
+          errorMessage: e.toString(),
+        );
+      }
+    }();
+
+    await _guestSignin;
+  }
+
+  String _installAgeBucket(int days) {
+    if (days <= 0) return '0';
+    if (days == 1) return '1';
+    if (days <= 3) return '2-3';
+    if (days <= 6) return '4-6';
+    return '7+';
+  }
+
+  Future<void> _postAuthSideEffects(User user) async {
+    try {
+      // Installation is best-effort and should not block rendering.
+      unawaited(InstallationService().ensureInstallationInitialized());
+
+      final installDate = await InstallationService().getOrCreateInstallDate();
+      final days = UsageRampService().daysSinceInstall(installDate);
+
+      await AnalyticsService.setUserProperties(
+        userId: user.uid,
+        userType: user.isAnonymous ? 'anonymous' : 'authenticated',
+        installAgeDaysBucket: _installAgeBucket(days),
+      );
+    } catch (_) {
+      // Avoid blocking UX on telemetry failures.
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return StreamBuilder<User?>(
+      stream: FirebaseAuth.instance.authStateChanges(),
+      builder: (ctx, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Center(child: CircularProgressIndicator());
+        }
+
+        if (snapshot.hasError) {
+          return Center(child: Text(snapshot.error.toString()));
+        }
+
+        final user = snapshot.data;
+        if (user == null) {
+          // Attempt guest-first, otherwise fall back to login.
+          return FutureBuilder<void>(
+            future: _ensureGuestSignin(),
+            builder: (ctx, s) {
+              if (FirebaseAuth.instance.currentUser != null) {
+                return const Center(child: CircularProgressIndicator());
+              }
+              if (s.connectionState == ConnectionState.waiting) {
+                return const Center(child: CircularProgressIndicator());
+              }
+              return LoginPage();
+            },
+          );
+        }
+
+        unawaited(_postAuthSideEffects(user));
+
+        return RootPage(user: user);
+      },
     );
   }
 }

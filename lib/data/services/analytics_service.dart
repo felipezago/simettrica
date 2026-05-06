@@ -5,6 +5,31 @@ class AnalyticsService {
   static FirebaseAnalyticsObserver get observer =>
       FirebaseAnalyticsObserver(analytics: _analytics);
 
+  static Map<String, Object> _cleanParams(Map<String, Object?>? input) {
+    final result = <String, Object>{};
+    if (input == null) return result;
+
+    input.forEach((key, value) {
+      if (value == null) return;
+      result[key] = value;
+    });
+
+    return result;
+  }
+
+  static Future<void> logEvent(
+    String name, {
+    Map<String, Object?>? parameters,
+  }) async {
+    final cleaned = _cleanParams(parameters);
+    cleaned['timestamp'] = DateTime.now().millisecondsSinceEpoch;
+
+    await _analytics.logEvent(
+      name: name,
+      parameters: cleaned,
+    );
+  }
+
   static Future<void> logAdEvent({
     required String event,
     required String adType,
@@ -45,6 +70,7 @@ class AnalyticsService {
     String? userType,
     bool? isPremium,
     String? indicationCode,
+    String? installAgeDaysBucket,
   }) async {
     if (userId != null) {
       await _analytics.setUserId(id: userId);
@@ -67,6 +93,168 @@ class AnalyticsService {
         value: indicationCode,
       );
     }
+
+    if (installAgeDaysBucket != null) {
+      await _analytics.setUserProperty(
+        name: 'install_age_days_bucket',
+        value: installAgeDaysBucket,
+      );
+    }
+  }
+
+  // Boot / Auth
+  static Future<void> logGuestAutoSigninStarted() async {
+    await logEvent('guest_auto_signin_started');
+  }
+
+  static Future<void> logGuestAutoSigninSucceeded({
+    required bool uidPresent,
+    required bool installIdPresent,
+  }) async {
+    await logEvent(
+      'guest_auto_signin_succeeded',
+      parameters: {
+        'uid_present': uidPresent,
+        'installId_present': installIdPresent,
+      },
+    );
+  }
+
+  static Future<void> logGuestAutoSigninFailed({
+    String? errorCode,
+    String? errorMessage,
+  }) async {
+    await logEvent(
+      'guest_auto_signin_failed',
+      parameters: {
+        if (errorCode != null) 'error_code': errorCode,
+        if (errorMessage != null) 'error_message': errorMessage,
+      },
+    );
+  }
+
+  // Installation
+  static Future<void> logInstallationCreated({
+    required String installId,
+    required String platform,
+  }) async {
+    await logEvent(
+      'installation_created',
+      parameters: {
+        'installId': installId,
+        'platform': platform,
+      },
+    );
+  }
+
+  static Future<void> logInstallationSeen({
+    required String installId,
+  }) async {
+    await logEvent(
+      'installation_seen',
+      parameters: {
+        'installId': installId,
+      },
+    );
+  }
+
+  // Referral / indication
+  static Future<void> logIndicationCaptured({
+    required String code,
+    required String source,
+  }) async {
+    await logEvent(
+      'indication_captured',
+      parameters: {
+        'code': code,
+        'source': source,
+      },
+    );
+  }
+
+  static Future<void> logIndicationAttributed({
+    required String code,
+    required String installId,
+    bool firstWins = true,
+  }) async {
+    await logEvent(
+      'indication_attributed',
+      parameters: {
+        'code': code,
+        'installId': installId,
+        'first_wins': firstWins,
+      },
+    );
+  }
+
+  static Future<void> logIndicationAttributionSkipped({
+    required String reason,
+  }) async {
+    await logEvent(
+      'indication_attribution_skipped',
+      parameters: {
+        'reason': reason,
+      },
+    );
+  }
+
+  // Usage limits
+  static Future<void> logUsageLimitEffective({
+    required int effectiveLimit,
+    required int daysSinceInstall,
+  }) async {
+    await logEvent(
+      'usage_limit_effective',
+      parameters: {
+        'effective_limit': effectiveLimit,
+        'days_since_install': daysSinceInstall,
+      },
+    );
+  }
+
+  static Future<void> logUsageLimitReached({
+    required int effectiveLimit,
+    required int usageCount,
+    required int daysSinceInstall,
+  }) async {
+    await logEvent(
+      'usage_limit_reached',
+      parameters: {
+        'effective_limit': effectiveLimit,
+        'usage_count': usageCount,
+        'days_since_install': daysSinceInstall,
+      },
+    );
+  }
+
+  // Watermark
+  static Future<void> logWatermarkApplied({
+    required String quality,
+    required String reason,
+  }) async {
+    await logEvent(
+      'watermark_applied',
+      parameters: {
+        'quality': quality,
+        'reason': reason,
+      },
+    );
+  }
+
+  // Ads impact
+  static Future<void> logInterstitialBlockedByPolicy({
+    required int qtyUsed,
+    required int minUsage,
+    required String reason,
+  }) async {
+    await logEvent(
+      'interstitial_blocked_by_policy',
+      parameters: {
+        'qtyUsed': qtyUsed,
+        'minUsage': minUsage,
+        'reason': reason,
+      },
+    );
   }
 
   // Eventos personalizados
@@ -138,5 +326,38 @@ class AnalyticsService {
         'timestamp': DateTime.now().millisecondsSinceEpoch,
       },
     );
+  }
+
+  // Guest Promotion
+  static Future<void> logGuestPromotionStarted() async {
+    await logEvent('guest_promotion_started');
+  }
+
+  static Future<void> logGuestPromotionSucceeded({
+    required bool uidPreserved,
+  }) async {
+    await logEvent(
+      'guest_promotion_succeeded',
+      parameters: {'uid_preserved': uidPreserved ? 1 : 0},
+    );
+  }
+
+  static Future<void> logGuestPromotionFailed({
+    String? errorCode,
+  }) async {
+    await logEvent(
+      'guest_promotion_failed',
+      parameters: {
+        if (errorCode != null) 'error_code': errorCode,
+      },
+    );
+  }
+
+  static Future<void> logGuestPromotionConflict() async {
+    await logEvent('guest_promotion_conflict');
+  }
+
+  static Future<void> logGuestAutoSigninSuppressed() async {
+    await logEvent('guest_auto_signin_suppressed');
   }
 }

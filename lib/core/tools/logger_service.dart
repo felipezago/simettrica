@@ -24,7 +24,8 @@ class LoggerService {
     _logger.w(_format(message, tag));
   }
 
-  static void error(String message, {Object? error, StackTrace? stackTrace, String? tag}) {
+  static void error(String message,
+      {Object? error, StackTrace? stackTrace, String? tag}) {
     _logger.e(_format(message, tag), error: error, stackTrace: stackTrace);
   }
 

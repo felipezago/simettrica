@@ -53,14 +53,15 @@ class DefaultTextFormField extends StatelessWidget {
     }
 
     return TextFormField(
-      decoration: decoration ?? getFormFieldInputDecorationDefault(
-        context: context,
-        label: label,
-        labelColor: labelColor,
-        focusedBorderColor: focusedBorderColor,
-        enabledBorderColor: enabledBorderColor,
-        trailing: trailing,
-      ),
+      decoration: decoration ??
+          getFormFieldInputDecorationDefault(
+            context: context,
+            label: label,
+            labelColor: labelColor,
+            focusedBorderColor: focusedBorderColor,
+            enabledBorderColor: enabledBorderColor,
+            trailing: trailing,
+          ),
       controller: controller,
       textInputAction: inputAction,
       validator: selectedValidator,
