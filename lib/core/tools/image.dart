@@ -50,13 +50,13 @@ Future<void> enableScreenshots() async {
   LoggerService.info('Screenshot On: $result', tag: "SCREENSHOT");
 }
 
-/// Composites the Simettrica logo over [imageBytes] at the bottom-right corner.
+/// Composites the Simettrica logo over [imageBytes] at the center.
 ///
 /// [opacity] controls logo transparency (0.0 = invisible, 1.0 = fully opaque).
 /// Returns new PNG bytes with the logo applied, or null if any step fails.
 Future<Uint8List?> applyLogoWatermark(
   Uint8List imageBytes, {
-  double opacity = 1,
+  double opacity = 0.6,
 }) async {
   try {
     // Decode the source image.
@@ -74,12 +74,12 @@ Future<Uint8List?> applyLogoWatermark(
     final imgW = srcImage.width.toDouble();
     final imgH = srcImage.height.toDouble();
 
-    // Logo occupies 20% of image width, keeping original aspect ratio.
-    final logoDisplayW = imgW * 0.20;
+    // Logo occupies 40% of image width, keeping original aspect ratio.
+    final logoDisplayW = imgW * 0.50;
     final logoDisplayH = logoDisplayW * logoImage.height / logoImage.width;
-    final margin = imgW * 0.04;
-    final logoLeft = imgW - logoDisplayW - margin;
-    final logoTop = imgH - logoDisplayH - margin;
+    // Position logo at center of image
+    final logoLeft = (imgW - logoDisplayW) / 2;
+    final logoTop = (imgH - logoDisplayH) / 2;
 
     final recorder = ui.PictureRecorder();
     final canvas = ui.Canvas(recorder);

@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:youtube_player_iframe/youtube_player_iframe.dart';
+import 'package:pod_player/pod_player.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:simettrica/data/model/tutorial_video.dart';
+import 'package:simettrica/core/tools/youtube_utils.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class YouTubeVideoSheet extends StatefulWidget {
@@ -14,39 +15,58 @@ class YouTubeVideoSheet extends StatefulWidget {
 }
 
 class _YouTubeVideoSheetState extends State<YouTubeVideoSheet> {
-  late YoutubePlayerController _controller;
-  bool _ready = false;
+  late PodPlayerController _controller;
+  bool _isLoading = true;
+  bool _hasError = false;
+
+  bool get _isShorts => YouTubeUtils.isShortUrl(widget.video.youtubeUrl);
 
   @override
   void initState() {
     super.initState();
-    final id = widget.video.videoId ?? '';
-    _controller = YoutubePlayerController.fromVideoId(
-      videoId: id,
-      autoPlay: true,
-      params: const YoutubePlayerParams(
-        showFullscreenButton: true,
-        enableCaption: true,
-        strictRelatedVideos: true,
-        playsInline: true,
-      ),
-    )..listen((value) {
-        if (value.playerState == PlayerState.playing && !_ready) {
-          setState(() => _ready = true);
-        }
-      });
+    _initializePlayer();
+  }
+
+  Future<void> _initializePlayer() async {
+    try {
+      _controller = PodPlayerController(
+        playVideoFrom: PlayVideoFrom.youtube(widget.video.youtubeUrl),
+        podPlayerConfig: const PodPlayerConfig(
+          autoPlay: true,
+          isLooping: false,
+          videoQualityPriority: [720, 360],
+        ),
+      )..initialise().then((_) {
+          if (mounted) {
+            setState(() => _isLoading = false);
+          }
+        }).catchError((error) {
+          if (mounted) {
+            setState(() {
+              _isLoading = false;
+              _hasError = true;
+            });
+          }
+        });
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+          _hasError = true;
+        });
+      }
+    }
   }
 
   @override
   void dispose() {
-    _controller.close();
+    _controller.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final loc = AppLocalizations.of(context)!;
-    final player = YoutubePlayer(controller: _controller);
     final colorScheme = Theme.of(context).colorScheme;
 
     return SafeArea(
@@ -86,15 +106,17 @@ class _YouTubeVideoSheetState extends State<YouTubeVideoSheet> {
                           aspectRatio: 16 / 9,
                           child: ClipRRect(
                             borderRadius: BorderRadius.circular(16),
-                            child: Stack(
-                              children: [
-                                Positioned.fill(child: player),
-                                if (!_ready)
-                                  const Center(
-                                    child: CircularProgressIndicator(),
-                                  ),
-                              ],
-                            ),
+                            child: _hasError
+                                ? _buildErrorWidget(loc, colorScheme)
+                                : _isLoading
+                                    ? const Center(
+                                        child: CircularProgressIndicator(),
+                                      )
+                                    : PodVideoPlayer(
+                                        controller: _controller,
+                                        videoAspectRatio:
+                                            _isShorts ? 9 / 16 : 16 / 9,
+                                      ),
                           ),
                         ),
                         const SizedBox(height: 12),
@@ -156,6 +178,51 @@ class _YouTubeVideoSheetState extends State<YouTubeVideoSheet> {
             ),
           );
         },
+      ),
+    );
+  }
+
+  Widget _buildErrorWidget(AppLocalizations loc, ColorScheme colorScheme) {
+    return Container(
+      color: colorScheme.errorContainer,
+      child: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              Icons.error_outline,
+              size: 48,
+              color: colorScheme.onErrorContainer,
+            ),
+            const SizedBox(height: 8),
+            Text(
+              loc.videoNotAvailableInApp,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: colorScheme.onErrorContainer,
+                fontSize: 14,
+              ),
+            ),
+            const SizedBox(height: 12),
+            ElevatedButton.icon(
+              onPressed: () async {
+                final uri = Uri.parse(widget.video.youtubeUrl);
+                if (await canLaunchUrl(uri)) {
+                  await launchUrl(
+                    uri,
+                    mode: LaunchMode.externalApplication,
+                  );
+                }
+              },
+              icon: const Icon(Icons.open_in_new),
+              label: Text(loc.openOnYoutube),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: colorScheme.primary,
+                foregroundColor: colorScheme.onPrimary,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

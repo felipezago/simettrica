@@ -211,5 +211,6 @@
   "tryAgain": "Try Again",
   "noVideosAvailable": "No available videos.",
   "close": "Close",
-  "openOnYoutube": "Open on Youtube"
+  "openOnYoutube": "Open on Youtube",
+  "videoNotAvailableInApp": "Video unavailable in app.\nTap to watch on YouTube."
 }

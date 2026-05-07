@@ -889,5 +889,9 @@
     "openOnYoutube": "Abrir no Youtube",
     "@openOnYoutube": {
         "description": "Mensagem de Abrir no Youtube"
+    },
+    "videoNotAvailableInApp": "Vídeo indisponível no app.\nClique para assistir no YouTube.",
+    "@videoNotAvailableInApp": {
+        "description": "Mensagem quando o vídeo não pode ser reproduzido no app"
     }
 }

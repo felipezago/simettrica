@@ -18,6 +18,15 @@ class YouTubeUtils {
     return null;
   }
 
+  static bool isShortUrl(String url) {
+    try {
+      final uri = Uri.parse(url);
+      return uri.pathSegments.contains('shorts');
+    } catch (_) {
+      return false;
+    }
+  }
+
   static String buildThumbnail(String videoId, {String quality = 'hqdefault'}) {
     return 'https://img.youtube.com/vi/$videoId/$quality.jpg';
   }
