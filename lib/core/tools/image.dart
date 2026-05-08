@@ -56,7 +56,7 @@ Future<void> enableScreenshots() async {
 /// Returns new PNG bytes with the logo applied, or null if any step fails.
 Future<Uint8List?> applyLogoWatermark(
   Uint8List imageBytes, {
-  double opacity = 0.6,
+  double opacity = 0.2,
 }) async {
   try {
     // Decode the source image.
@@ -87,7 +87,10 @@ Future<Uint8List?> applyLogoWatermark(
     // Draw the original image.
     canvas.drawImage(srcImage, ui.Offset.zero, ui.Paint());
 
-    // Draw logo at target opacity using a transparent layer.
+    // Draw logo as a white ghost watermark at target opacity.
+    // The ColorFilter converts all logo pixels to white while preserving the
+    // alpha channel (logo shape), so the background remains fully readable
+    // through the watermark at any opacity level.
     canvas.saveLayer(
       null,
       ui.Paint()
@@ -102,7 +105,13 @@ Future<Uint8List?> applyLogoWatermark(
         logoImage.height.toDouble(),
       ),
       ui.Rect.fromLTWH(logoLeft, logoTop, logoDisplayW, logoDisplayH),
-      ui.Paint(),
+      ui.Paint()
+        ..colorFilter = ui.ColorFilter.matrix(<double>[
+          0, 0, 0, 0, 255, // R: force white
+          0, 0, 0, 0, 255, // G: force white
+          0, 0, 0, 0, 255, // B: force white
+          0, 0, 0, 1, 0, //  A: preserve original alpha (logo shape)
+        ]),
     );
     canvas.restore();
 
