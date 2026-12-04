@@ -50,17 +50,17 @@ class DefaultFirebaseOptions {
   }
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyAIwJt5xAXvDhD15_FAVvkq3uGPbNmmtKg',
-    appId: '1:528430613397:android:1ebd61fb6899c0a395ac9c',
-    messagingSenderId: '528430613397',
+    apiKey: 'a',
+    appId: 'b',
+    messagingSenderId: 'c',
     projectId: 'simettrica-2ffec',
     storageBucket: 'simettrica-2ffec.firebasestorage.app',
   );
 
   static const FirebaseOptions ios = FirebaseOptions(
-    apiKey: 'AIzaSyCum4MIIVlL8WeA5XFJykBworX9gKIgL_o',
-    appId: '1:528430613397:ios:95347c1cd051bf1195ac9c',
-    messagingSenderId: '528430613397',
+    apiKey: 'a',
+    appId: 'b',
+    messagingSenderId: 'c',
     projectId: 'simettrica-2ffec',
     storageBucket: 'simettrica-2ffec.firebasestorage.app',
     iosBundleId: 'br.com.simettrica',
